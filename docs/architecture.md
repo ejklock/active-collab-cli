@@ -188,6 +188,8 @@ flowchart TD
   vector in `render/buckets::group_by_bucket` order, and one header row per non-empty bucket
   (label, count, estimate, week and total sums) is counted inside the height of the bucket's
   first task, so card offsets, `first_visible`, selection and clicks stay on task indices.
+  The cards' due text and colour, in the list and both kanban layouts, count days from the
+  same `due_today`; only a screen without it (browse) reads the wall clock in `view`.
 - **the view layer is responsive and theme-centralized**: `view()` splits the frame
   vertically into three regions — a one-line identity header (`app_header_style`:
   white on cyan, bold), a variable-height content area, and a footer.  The footer
