@@ -47,14 +47,16 @@ type SkillInfo = { id: string; name: string; description?: string; autoinvoke?: 
 
 const skillFile = fileURLToPath(new URL("./skills/active-collab/SKILL.md", import.meta.url))
 
-const runSetup = async (mcp: Record<string, unknown> = {}, skills: Record<string, SkillInfo> = {}, passes = 1) => {
+const runSetup = async (mcp: Record<string, unknown> = {}, skills: Record<string, SkillInfo> = {}, passes = 1, failure: { mcp?: Error; skill?: Error } = {}) => {
   const calls = { mcp: 0, skill: 0 }
+  let adds = 0
   const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
   const ctx = {
     mcp: {
       transform: async (fn: (e: unknown) => void): Promise<unknown> => {
         calls.mcp += 1
         await tick()
+        if (failure.mcp) throw failure.mcp
         fn({ get: (n: string) => mcp[n], set: (n: string, c: unknown) => void (mcp[n] = c) })
         return {}
       },
@@ -63,13 +65,14 @@ const runSetup = async (mcp: Record<string, unknown> = {}, skills: Record<string
       transform: async (fn: (d: unknown) => void): Promise<unknown> => {
         calls.skill += 1
         await tick()
-        fn({ get: (id: string) => skills[id], add: (i: SkillInfo) => void (skills[i.id] = i), list: () => Object.values(skills) })
+        if (failure.skill) throw failure.skill
+        fn({ get: (id: string) => skills[id], add: (i: SkillInfo) => void ((adds += 1), (skills[i.id] = i)), list: () => Object.values(skills) })
         return {}
       },
     },
   }
   for (let pass = 0; pass < passes; pass += 1) await plugin.setup(ctx as never)
-  return { mcp, skills, calls }
+  return { mcp, skills, calls, adds: () => adds }
 }
 
 test("the default export has the id active-collab, a setup function and the named server", () => {
@@ -131,6 +134,29 @@ test("running setup twice on one draft keeps a single active-collab skill", asyn
 test("setup calls each transform once per run", async () => {
   assert.deepEqual((await runSetup()).calls, { mcp: 1, skill: 1 })
   assert.deepEqual((await runSetup({}, {}, 2)).calls, { mcp: 2, skill: 2 })
+})
+
+test("setup adds the shipped skill exactly once to an empty draft", async () => {
+  assert.equal((await runSetup()).adds(), 1)
+})
+
+test("running setup twice on one draft adds the shipped skill once in total", async () => {
+  assert.equal((await runSetup({}, {}, 2)).adds(), 1)
+})
+
+test("setup does not add the shipped skill when the draft holds a user active-collab skill", async () => {
+  const user = { id: "active-collab", name: "mine", path: "/u/SKILL.md", content: "x" }
+  assert.equal((await runSetup({}, { "active-collab": user })).adds(), 0)
+})
+
+test("setup rejects with the error when the MCP transform rejects", async () => {
+  const error = new Error("mcp transform failed")
+  await assert.rejects(runSetup({}, {}, 1, { mcp: error }), error)
+})
+
+test("setup rejects with the error when the skill transform rejects", async () => {
+  const error = new Error("skill transform failed")
+  await assert.rejects(runSetup({}, {}, 1, { skill: error }), error)
 })
 
 test("the skill info does not depend on the working directory", () => {

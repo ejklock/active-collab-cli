@@ -14,7 +14,7 @@ OpenCode 2.4.2 refuses the npm package `active-collab-agent` at every start: `~/
 
 ### Scope
 
-Included: a default export in `packages/active-collab-agent/index.ts` that OpenCode 2 loads, which registers the `active-collab` MCP server and the skills directory; its unit tests; the package README.
+Included: a default export in `packages/active-collab-agent/index.ts` that OpenCode 2 loads, which registers the `active-collab` MCP server and the one shipped skill, `active-collab`; its unit tests; a changelog entry.
 
 Kept: the named `server` export and its `config` hook, so OpenCode 1.x keeps loading the package; the Pi skill declaration.
 
@@ -24,7 +24,7 @@ Excluded: the other agent packages (`hc-teleport-agent`, `jira-cli-agent`, `bitb
 
 - The default export carries both shapes: `{ id, server, setup }`, where `server` is the 1.x factory and `setup` uses the OpenCode 2 `ctx.mcp.transform` and `ctx.skill.transform` editors. Not taken: a 2-only default export as in se-project commit 6068b04, which drops OpenCode 1.x users.
 - A user's own `active-collab` MCP entry still wins over the default, and the skills directory is listed once. Not taken: overwriting the entry.
-- On OpenCode 2.4.2 the skill draft has no directory source: its `add` validates a `Skill.Info` `{ id, name, description?, autoinvoke?, path, content }` (schema read from the 2.4.2 binary; a live probe showed the draft methods `list, get, add, update, remove`). So `setup` reads each shipped `skills/<name>/SKILL.md`, takes `name` and `description` from its frontmatter and the body as `content`, and adds it unless a skill with that id is already listed. Not taken: registering only the MCP server on 2.x and asking users to add the skills path by hand.
+- On OpenCode 2.4.2 the skill draft has no directory source: its `add` validates a `Skill.Info` `{ id, name, description?, autoinvoke?, path, content }` (schema read from the 2.4.2 binary; a live probe showed the draft methods `list, get, add, update, remove`). So `setup` reads the one shipped `skills/active-collab/SKILL.md`, takes `name` and `description` from its frontmatter and the body as `content`, and adds it unless a skill with that id is already listed; a second shipped skill would need its own read. Not taken: registering only the MCP server on 2.x and asking users to add the skills path by hand.
 
 ### Acceptance
 
