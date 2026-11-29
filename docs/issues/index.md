@@ -33,7 +33,6 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0103 — r on a browse task list in the TUI stays on Loading forever](0103-r-on-a-browse-task-list-in-the-tui-stays-on-loading-forever.md) - open
 * [0105 — The vertical kanban edge-cut test never cuts a box at the top](0105-the-vertical-kanban-edge-cut-test-never-cuts-a-box-at-the-top.md) - open
 * [0106 — An edit reply that lands after Back never reloads the ac mine screen](0106-an-edit-reply-that-lands-after-back-never-reloads-the-ac-mine-screen.md) - open
-* [0108 — Load active-collab-agent as an OpenCode 2 plugin](0108-load-active-collab-agent-as-an-opencode-2-plugin.md) - open
 * [0109 — Refresh the mine screen's date on reload](0109-refresh-the-mine-screen-s-date-on-reload.md) - open
 
 ## Closed
@@ -117,3 +116,4 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0101 — r on the ac mine TUI screen stays on Loading forever](0101-r-on-the-ac-mine-tui-screen-stays-on-loading-forever.md) - closed
 * [0104 — The TUI due-date text shows raw catalog keys in English](0104-the-tui-due-date-text-shows-raw-catalog-keys-in-english.md) - closed
 * [0107 — Attach local files to comments and tasks from the CLI, MCP and TUI](0107-attach-local-files-to-comments-and-tasks-from-the-cli-mcp-and-tui.md) - closed
+* [0108 — Load active-collab-agent as an OpenCode 2 plugin](0108-load-active-collab-agent-as-an-opencode-2-plugin.md) - closed

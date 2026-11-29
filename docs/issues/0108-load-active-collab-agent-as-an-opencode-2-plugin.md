@@ -2,7 +2,7 @@
 type: Issue
 title: Load active-collab-agent as an OpenCode 2 plugin
 description: OpenCode 2.4.2 refuses the package's 1.x-only factory, so the default export gains an OpenCode 2 setup beside it.
-status: open
+status: closed
 timestamp: 2026-11-29T01:49:16Z
 ---
 
