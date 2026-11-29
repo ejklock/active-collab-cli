@@ -12656,6 +12656,35 @@ mod kanban_vertical_frame_tests {
             assert_ne!(fg, Some(theme::ANGIE_DARK.warning), "{screen}");
         }
     }
+
+    #[test]
+    fn list_due_text_counts_days_from_the_date_the_screen_was_opened() {
+        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
+        set_language("en");
+        let model = init_mine_in_view(
+            Header::from_instances(&[], None),
+            Some(due_rows()),
+            today(),
+            MineView::List,
+        )
+        .0;
+        let model = update(
+            model,
+            Msg::LoadedMineTasks {
+                rows: due_rows(),
+                loaded_at: "2026-11-25T10:00:00".into(),
+            },
+        )
+        .0;
+        let mut model = model;
+        model.reflow_tasks(90);
+        let mut terminal = Terminal::new(TestBackend::new(100, 30)).unwrap();
+        terminal
+            .draw(|frame| view(&model, frame, &mut vec![], &mut vec![]))
+            .unwrap();
+        let screen = buf_to_string(terminal.backend().buffer());
+        assert!(screen.contains("overdue 5 days"), "{screen}");
+    }
 }
 
 #[test]

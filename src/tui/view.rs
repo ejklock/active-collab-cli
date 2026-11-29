@@ -178,7 +178,9 @@ pub fn view(
             view_modal: _,
             stale_after_edit: _,
         } => {
-            let today = chrono::Local::now().date_naive();
+            // The date the screen was opened with keeps due colours consistent
+            // with the bucket order; only screens without one read the clock.
+            let today = due_today.unwrap_or_else(|| chrono::Local::now().date_naive());
             if let (Some(focus), false) = (kanban, *loading) {
                 targets.clear();
                 let draw = match focus.layout {
