@@ -1303,11 +1303,14 @@ pub enum Msg {
         loaded_at: String,
     },
     /// SWR revalidation completed for the mine task list.
-    /// Replaces the current tasks, clears revalidating, and stamps last_loaded.
+    /// Replaces the current tasks, clears revalidating, stamps last_loaded, and
+    /// carries the date the due-date buckets and due text count from.
     LoadedMineTasks {
         rows: Vec<MineTableRow>,
         /// ISO wall-clock string stamped by the shell when the load completed.
         loaded_at: String,
+        /// The local date the shell read when the load completed.
+        today: chrono::NaiveDate,
     },
     /// The week and total hours of the listed mine tasks arrived after their rows.
     LoadedMineHours {
@@ -1927,9 +1930,14 @@ fn update_loaded(model: Model, msg: Msg) -> (Model, Vec<Cmd>) {
         Msg::LoadedTasksByProject { groups, loaded_at } => {
             (handle_loaded_tasks(model, groups, loaded_at), vec![])
         }
-        Msg::LoadedMineTasks { rows, loaded_at } => {
-            (handle_loaded_mine_tasks(model, rows, loaded_at), vec![])
-        }
+        Msg::LoadedMineTasks {
+            rows,
+            loaded_at,
+            today,
+        } => (
+            handle_loaded_mine_tasks(model, rows, loaded_at, today),
+            vec![],
+        ),
         Msg::LoadedMineHours { hours } => (handle_loaded_mine_hours(model, hours), vec![]),
         Msg::LoadedDetail(load) => handle_loaded_detail(model, load),
         Msg::UserMapResolved(map) => (handle_user_map_resolved(model, map), vec![]),
@@ -2813,7 +2821,15 @@ fn handle_loaded_tasks(mut model: Model, groups: Vec<ProjectGroup>, loaded_at: S
     model
 }
 
-fn handle_loaded_mine_tasks(mut model: Model, rows: Vec<MineTableRow>, loaded_at: String) -> Model {
+/// Replaces the mine tasks with the reloaded rows and moves the screen's
+/// due-date date to `today`, the date the shell read for this load, so the
+/// buckets, their headers and each card's due text count from the reload day.
+fn handle_loaded_mine_tasks(
+    mut model: Model,
+    rows: Vec<MineTableRow>,
+    loaded_at: String,
+    today: chrono::NaiveDate,
+) -> Model {
     if let Some(Screen::Tasks {
         tasks: ref mut t,
         loading: ref mut l,
@@ -2828,6 +2844,9 @@ fn handle_loaded_mine_tasks(mut model: Model, rows: Vec<MineTableRow>, loaded_at
     }) = model.tasks_screen_mut()
     {
         let earlier = std::mem::take(t);
+        if due_today.is_some() {
+            *due_today = Some(today);
+        }
         *t = order_by_bucket(rows_to_task_rows(rows), *due_today);
         keep_earlier_hours(t, &earlier);
         *sel = reselect(*sel, &earlier, t);

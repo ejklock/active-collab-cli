@@ -2220,6 +2220,7 @@ fn loaded_mine_tasks_replaces_rows_clears_revalidating_stamps_last_loaded() {
         Msg::LoadedMineTasks {
             rows: fresh_rows,
             loaded_at: loaded_at.clone(),
+            today: chrono::Local::now().date_naive(),
         },
     );
 
@@ -2476,7 +2477,14 @@ fn loaded_mine_tasks_on_cold_model_clears_loading() {
 
     let rows = sample_mine_rows();
     let loaded_at = "2026-06-26T12:00:01Z".to_string();
-    let (updated, _) = update(model, Msg::LoadedMineTasks { rows, loaded_at });
+    let (updated, _) = update(
+        model,
+        Msg::LoadedMineTasks {
+            rows,
+            loaded_at,
+            today: chrono::Local::now().date_naive(),
+        },
+    );
 
     match updated.stack.last() {
         Some(Screen::Tasks {
@@ -8296,6 +8304,7 @@ fn mine_snapshot_cached_rows_paint_first_and_revalidated_rows_replace_their_hour
         Msg::LoadedMineTasks {
             rows: vec![mine_snapshot_row(1, Some(4.0), Some(1.5), Some(7.25))],
             loaded_at: "2026-06-26T12:00:00Z".to_string(),
+            today: chrono::Local::now().date_naive(),
         },
     );
     match updated.top() {
@@ -8455,6 +8464,7 @@ fn apply_mine_rows(model: Model, rows: Vec<MineTableRow>) -> Model {
         Msg::LoadedMineTasks {
             rows,
             loaded_at: "2026-06-26T12:00:00Z".into(),
+            today: chrono::Local::now().date_naive(),
         },
     )
     .0
@@ -8601,6 +8611,7 @@ fn reload_mine(model: Model, rows: Vec<MineTableRow>) -> Model {
         Msg::LoadedMineTasks {
             rows,
             loaded_at: "2026-11-11T12:00:00Z".into(),
+            today: grouping_today(),
         },
     );
     assert!(cmds.is_empty());
@@ -8652,6 +8663,78 @@ fn mine_list_groups_keeps_the_same_task_selected_when_a_reload_moves_it() {
     let (tasks, selected) = mine_tasks_of(&model);
     assert_eq!(selected, 2);
     assert_eq!(tasks[selected].task_id, 1);
+}
+
+fn reload_mine_on(model: Model, rows: Vec<MineTableRow>, today: chrono::NaiveDate) -> Model {
+    update(
+        model,
+        Msg::LoadedMineTasks {
+            rows,
+            loaded_at: "2026-11-12T08:00:00Z".into(),
+            today,
+        },
+    )
+    .0
+}
+
+fn mine_due_today(model: &Model) -> Option<chrono::NaiveDate> {
+    model.stack.iter().find_map(|screen| match screen {
+        Screen::Tasks { due_today, .. } => *due_today,
+        _ => None,
+    })
+}
+
+/// Rows due on the opening day (id 1), the next day (id 2) and the day before (id 3).
+fn rows_around_the_opening_day() -> Vec<MineTableRow> {
+    vec![
+        dated_row(2, Some("2026-11-12")),
+        dated_row(1, Some("2026-11-11")),
+        dated_row(3, Some("2026-11-10")),
+    ]
+}
+
+#[test]
+fn mine_reload_on_the_same_day_keeps_the_date_and_the_bucket_order() {
+    let model = grouped_mine_model(rows_around_the_opening_day());
+    assert_eq!(mine_task_ids(&model), [3, 1, 2]);
+    let model = reload_mine_on(model, rows_around_the_opening_day(), grouping_today());
+    assert_eq!(mine_due_today(&model), Some(grouping_today()));
+    assert_eq!(mine_task_ids(&model), [3, 1, 2]);
+}
+
+#[test]
+fn mine_reload_on_a_later_day_counts_the_buckets_from_the_new_date() {
+    let next_day = grouping_today().succ_opt().unwrap();
+    let mut model = grouped_mine_model(rows_around_the_opening_day());
+    model.top_mut().unwrap().set_selected(1);
+    assert_eq!(selected_instance_and_id(&model), ("a".to_string(), 1));
+    let model = reload_mine_on(model, rows_around_the_opening_day(), next_day);
+    assert_eq!(mine_due_today(&model), Some(next_day));
+    let buckets = {
+        let (tasks, _) = mine_tasks_of(&model);
+        let screen_today = mine_due_today(&model).unwrap();
+        crate::render::buckets::group_by_bucket(tasks, screen_today)
+            .iter()
+            .map(|bucket| bucket.items.iter().map(|t| t.task_id).collect::<Vec<_>>())
+            .filter(|ids| !ids.is_empty())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(buckets, [vec![3, 1], vec![2]]);
+    assert_eq!(selected_instance_and_id(&model), ("a".to_string(), 1));
+}
+
+#[test]
+fn mine_reload_on_a_later_day_updates_the_mine_screen_under_a_detail() {
+    let next_day = grouping_today().succ_opt().unwrap();
+    let model = grouped_mine_model(rows_around_the_opening_day());
+    let (model, _) = update(model, Msg::Select);
+    assert!(
+        matches!(model.top(), Some(Screen::Detail { .. })),
+        "precondition: a detail is on top of the mine screen"
+    );
+    let model = reload_mine_on(model, rows_around_the_opening_day(), next_day);
+    assert!(matches!(model.top(), Some(Screen::Detail { .. })));
+    assert_eq!(mine_due_today(&model), Some(next_day));
 }
 
 fn selected_instance_and_id(model: &Model) -> (String, i64) {
@@ -10366,6 +10449,7 @@ mod kanban_model_tests {
             Msg::LoadedMineTasks {
                 rows: shrunk,
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         );
         assert_eq!(focus(&model).column, 1);
@@ -10489,6 +10573,7 @@ mod kanban_reload_tests {
             Msg::LoadedMineTasks {
                 rows,
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         )
         .0
@@ -10593,6 +10678,7 @@ mod mine_refresh_tests {
             Msg::LoadedMineTasks {
                 rows: rows(ids),
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         )
         .0
@@ -10852,6 +10938,7 @@ mod kanban_vertical_navigation_tests {
                     row(4, Phase::InProgress),
                 ],
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         );
         assert_eq!(selected_task_id(&model), Some(3));
@@ -10901,6 +10988,7 @@ mod vertical_cold_launch_tests {
             Msg::LoadedMineTasks {
                 rows,
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         )
         .0
@@ -11091,6 +11179,7 @@ mod mine_picker_tests {
             Msg::LoadedMineTasks {
                 rows: rows(),
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         )
         .0
@@ -11261,6 +11350,7 @@ mod mine_reload_tests {
             Msg::LoadedMineTasks {
                 rows,
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         )
         .0

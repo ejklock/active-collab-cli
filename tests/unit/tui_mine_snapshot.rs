@@ -339,6 +339,7 @@ fn mine_snapshot_keeps_the_earlier_hours_after_only_the_rows_message() {
     let msg = Msg::LoadedMineTasks {
         rows: vec![row(1, Some(5.0), None, None)],
         loaded_at: "2026-06-26T12:00:00Z".to_owned(),
+        today: chrono::Local::now().date_naive(),
     };
     apply_to_snapshot(msg, model, &db_path);
     let read = read_mine_snapshot(&[target()], &db_path).expect("snapshot must load");

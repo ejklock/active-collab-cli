@@ -2197,6 +2197,7 @@ fn reflow_tasks_list_swap_invalidates_cache_selected_change_does_not() {
         Msg::LoadedMineTasks {
             rows: new_rows,
             loaded_at,
+            today: chrono::Local::now().date_naive(),
         },
     );
 
