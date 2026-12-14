@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Pin the Docker dev image's Rust toolchain to match CI stable so local clippy stops emitting false-negatives"
-description: The local gate `docker compose run --rm dev cargo clippy --all-targets -- -D warnings` runs an older Rust than CI's dtolnay/rust-toolchain@stable (rust 1.97.0 at v0.4.0), so newer/expanded lints do not fire locally. On PR #25 this produced a green-local / red-CI failure — clippy::useless_borrows_in_formatting denied a redundant & at tests/unit/app.rs:915 that local clippy never flagged (fixed in c0816d2). Because the pinned dev image lags CI, the local clippy gate is an unreliable oracle and every Rust PR risks an extra CI round-trip. Pin/bump the Dockerfile's Rust toolchain to track CI stable (or add a scheduled bump) so the local gate matches the authoritative CI gate.
-status: open
+title: Pin the Docker dev image's Rust toolchain to match CI stable so local clippy stops emitting false-negatives
+description: The local gate `docker compose run --rm dev cargo clippy --all-targets -- -D warnings` runs an older Rust than CI's dtolnay/rust-toolchain@stable (rust 1.97.0 at v0.4.0), so newer/expanded lints do not fire locally. On PR
+status: closed
 labels: [tooling, ci, docker, tech-debt, chore]
-blocked_by:
-tracker:
 timestamp: 2026-07-09T00:00:00Z
 ---
 

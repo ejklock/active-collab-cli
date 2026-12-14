@@ -2,7 +2,7 @@
 type: Issue
 title: "The ac alias only half works: help says active-collab, make install ships a Linux binary, and a stale ac wins the PATH"
 description: <One sentence — the change and its motivation.>
-status: Proposed
+status: closed
 timestamp: 2026-07-31T14:59:12Z
 ---
 

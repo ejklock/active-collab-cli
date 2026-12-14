@@ -1,8 +1,8 @@
 ---
 type: Issue
 title: TUI assignee-picker gains a live search/filter field
-description: "Add a filter field to the TUI assignee-picker modal so the user narrows the candidate list by typed text instead of scrolling the whole user directory. Extends issue 0068."
-status: open
+description: Add a filter field to the TUI assignee-picker modal so the user narrows the candidate list by typed text instead of scrolling the whole user directory. Extends issue 0068.
+status: closed
 timestamp: 2026-09-14T00:00:00Z
 ---
 

@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "Detail contextual footer + status line — mode-aware instruction line, a thin transient status row, compose status moved out of the inline block"
+title: Detail contextual footer + status line — mode-aware instruction line, a thin transient status row, compose status moved out of the inline block
 description: Slice 2 of comment-card navigation. Replace the Detail branch of hint_for_screen with a mode-aware hint (browsing / composing / confirming-delete / own-comment-focused, keyed off the Detail state incl. focused_comment from issue 0035); add a thin footer status row that surfaces a single derived transient string (Enviando…, localized write error, Copiado ✓) and is blank when idle; FooterPlan::compute sizes the extra row and re-checks the too-small guard; remove the inline compose status from compose_block_lines so the status has one home.
-status: open
+status: closed
 labels: [tui, footer, status, comments, i18n, slice]
 blocked_by: [0035]
-tracker:
 timestamp: 2026-06-28T00:00:00Z
 ---
 

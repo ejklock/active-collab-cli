@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "ARCH — one layout source of truth for the Anexos/Artefatos panel (asset_panel module)"
+title: ARCH — one layout source of truth for the Anexos/Artefatos panel (asset_panel module)
 description: Behavior-preserving deepening; replace the three parallel encodings of the asset-panel row composition (renderer pushes rows, height counts them, model hit-test walks them) with a single pure layout function in a new src/tui/screens/asset_panel.rs, consumed by all three as thin adapters.
-status: open
+status: closed
 labels: [refactor, tui, detail, assets, layout, maintainability]
-blocked_by:
-tracker:
 timestamp: 2026-06-27T00:00:00Z
 ---
 

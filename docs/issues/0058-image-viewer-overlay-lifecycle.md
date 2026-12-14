@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Image viewer slice 1 — image-asset classification, ViewImage affordance, DetailOverlay::ImageViewer, pure load lifecycle"
+title: Image viewer slice 1 — image-asset classification, ViewImage affordance, DetailOverlay::ImageViewer, pure load lifecycle
 description: Slice 1 of the image attachment viewer. Classify image assets (png/jpg/jpeg/gif/webp/bmp by derived filename) and emit a structural ViewImage affordance. Add the DetailOverlay::ImageViewer { asset, status } variant (extends ADR 0047). Wire the pure lifecycle — activating ViewImage sets Loading and emits Cmd::LoadImage; Msg::ImageLoaded → Ready; Msg::ImageLoadErr → Error; Esc/q → None. NO ratatui-image yet — view() renders a placeholder/error only. Fully unit-testable in the pure core.
-status: open
+status: closed
 labels: [tui, images, attachments, overlay, slice]
-blocked_by:
-tracker:
 timestamp: 2026-07-14T00:00:00Z
 ---
 

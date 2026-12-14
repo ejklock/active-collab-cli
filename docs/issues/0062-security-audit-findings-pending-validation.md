@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Security audit findings (pending independent validation) — terminal-escape injection + token cleartext scheme-downgrade"
+title: Security audit findings (pending independent validation) — terminal-escape injection + token cleartext scheme-downgrade
 description: Output of an on-demand /security-audit recon pass over the shipped Rust `ac` binary (legacy Python tree excluded). Two candidate findings surfaced by a single analyst — C1 terminal ANSI/control-character injection from untrusted task/comment bodies rendered to the terminal, C2 API-token disclosure in cleartext because host-gating pins the host but not the URL scheme. These are UNVALIDATED candidates. A fresh, independent agent must run the Phase-3 disprove pass (build the exact triggering input, confirm the sink is reachable, confirm the impact, check for a mitigating layer) before either is treated as real or routed to a fix.
-status: open
+status: closed
 labels: [security, audit, needs-validation, candidate]
-blocked_by:
-tracker:
 timestamp: 2026-07-29T00:00:00Z
 ---
 

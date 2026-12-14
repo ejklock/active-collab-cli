@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "ac get/current --download-attachments — fetch task assets to a local temp dir for agent analysis"
+title: ac get/current --download-attachments — fetch task assets to a local temp dir for agent analysis
 description: Implement ADR 0066 end-to-end. Add ActiveCollabClient::fetch_asset_bytes (host-gated seam reuse). Add controller::downloadable_assets (attachments + inline <img> only, excludes anchor hyperlinks), controller::sanitize_attachment_filename (pure, path-traversal-safe), controller::download_task_attachments (per-asset outcome, size-capped, containment-checked writes). Wire --download-attachments / --attachments-dir into DisplayArgs, DisplayFlags, and do_get_task's json/human output paths for both get and current. Update the active-collab skill doc in the same change.
-status: open
+status: closed
 labels: [cli, attachments, agent, security, slice]
-blocked_by:
-tracker:
 timestamp: 2026-07-21T00:00:00Z
 ---
 

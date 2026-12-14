@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Comment compose adopts tui-textarea — caret/selection/undo editor behind Msg::ComposeInput(Input)"
+title: Comment compose adopts tui-textarea — caret/selection/undo editor behind Msg::ComposeInput(Input)
 description: Replace Compose.buffer (String, append/backspace only) with a tui_textarea::TextArea. The shell keeps intercepting Ctrl+S (submit) / Esc (cancel) and converts every other compose-mode key into the backend-neutral tui_textarea::Input, carried by one Msg::ComposeInput(Input); update() applies it to the TextArea (pure) and derives the body via editor.lines().join. Render the TextArea widget into the modal's inner Rect. The New/Edit/Submitting/Error lifecycle and the write path are unchanged.
-status: open
+status: closed
 labels: [tui, compose, comments, editor, tui-textarea, slice]
-blocked_by:
-tracker:
 timestamp: 2026-07-14T00:00:00Z
 ---
 

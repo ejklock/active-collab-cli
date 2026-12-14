@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Comment-card keyboard focus — j/k focuses a comment card, highlight + scroll-into-view, actions stay on click"
+title: Comment-card keyboard focus — j/k focuses a comment card, highlight + scroll-into-view, actions stay on click
 description: Slice 1 of comment-card navigation. Add focused_comment + a comment_spans line-range cache to Screen::Detail (mirroring the Tasks card-layout cache, ADR 0031); j/k (and Up/Down) move the focus across comment cards via Msg::FocusNextComment/FocusPrevComment, clamped at both ends; moving focus derives a new scroll offset so the focused card is fully visible; the focused card renders with a highlight style; PageUp/PageDown still scroll lines and leave focus unchanged; edit/delete stay on the existing Ctrl/Cmd+click affordances. Empty thread = no focus.
-status: open
+status: closed
 labels: [tui, comments, navigation, focus, keyboard, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-28T00:00:00Z
 ---
 
