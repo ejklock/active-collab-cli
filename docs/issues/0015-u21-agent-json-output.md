@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "U21 — curated minified --json contract for get/current/mine/browse + agent skill"
+title: U21 — curated minified --json contract for get/current/mine/browse + agent skill
 description: Add a pure src/agent_json.rs that shapes the ADR 0011 schemas; rewire get/current --json to the curated cache-aware path; add --json to mine/browse forcing non-interactive output; document the contract as a companion skill.
-status: open
+status: closed
 labels: [cli, json, agent, llm, contract]
-blocked_by:
-tracker:
 timestamp: 2026-06-26T00:00:00Z
 ---
 

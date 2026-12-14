@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Non-TTY `comment` command — post a comment to a task as the logged-in user (-m or stdin, --json result)"
+title: Non-TTY `comment` command — post a comment to a task as the logged-in user (-m or stdin, --json result)
 description: Add a one-shot, non-interactive `comment` subcommand so an LLM/agent/script can post a comment to a task. Resolves the task from an explicit ref (URL or PROJECT_ID/TASK_ID) or the current git branch; takes the body from -m/--message or stdin; posts via the existing host-gated client.create_comment seam as the logged-in user (token owner); prints a human confirmation or, with --json, a minified {"ok":true,"comment_id":N,"task_id":N,"project_id":N}. Empty body / no task / no instance / HTTP error all exit non-zero with no false success.
-status: open
+status: closed
 labels: [cli, comments, write, agent, json, non-interactive, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-29T00:00:00Z
 ---
 

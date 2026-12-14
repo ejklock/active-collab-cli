@@ -2,7 +2,7 @@
 type: Issue
 title: Installers drop the short ac command — restore it as an alias next to active-collab
 description: <One sentence — the change and its motivation.>
-status: Proposed
+status: closed
 timestamp: 2026-07-31T14:07:35Z
 ---
 

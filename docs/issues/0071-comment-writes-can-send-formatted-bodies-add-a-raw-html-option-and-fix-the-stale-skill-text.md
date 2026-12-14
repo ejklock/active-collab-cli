@@ -2,7 +2,7 @@
 type: Issue
 title: Comment writes can send formatted bodies — add a raw HTML option and fix the stale skill text
 description: Let ac comment post a raw HTML body through an opt-in flag, so a comment can show visible section gaps and bold headings, and correct the embedded active-collab skill text and CHANGELOG that still tell agents to pass HTML, which the 0.8.0 encoder escapes. Extends issue 0066.
-status: open
+status: closed
 timestamp: 2026-09-25T15:14:12Z
 ---
 

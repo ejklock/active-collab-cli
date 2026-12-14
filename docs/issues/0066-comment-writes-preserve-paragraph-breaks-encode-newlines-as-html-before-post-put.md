@@ -2,7 +2,7 @@
 type: Issue
 title: Comment writes preserve paragraph breaks — encode newlines as HTML before POST/PUT
 description: "Encode comment bodies as HTML before POST/PUT so paragraph breaks survive ActiveCollab rendering: add a pure encoder at the client write boundary (HTML-escape, blank-line to <p>, single newline to <br>) applied by both create_comment and update_comment. Extends ADR 0033."
-status: open
+status: closed
 timestamp: 2026-09-14T14:26:32Z
 ---
 
