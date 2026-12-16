@@ -3,12 +3,11 @@ type: PRD
 title: Task comment authoring — create, edit, and delete comments from the TUI
 description: The app gains its first WRITE capability. From the detail view of an open task the user can compose and post a new comment (multi-line), edit one of their own comments, and delete one of their own comments. Every mutation goes to ActiveCollab over an authenticated write, and the on-screen thread is re-derived from the server after each mutation so what the user sees always matches the server. Read/browse stays unchanged.
 status: Accepted
-superseded_by:
-tags: [tui, comments, write, mutation, authoring]
+tags: [authoring, comments, mutation, tui, write]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0002. Task comment authoring — create, edit, and delete comments
+# 0002. Task comment authoring — create, edit, and delete comments from the TUI
 
 <!-- Status lives in frontmatter. This PRD specifies the capability; the HOW is
      ADR 0033-0036, the observable behavior is BDR 0024. -->

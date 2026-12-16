@@ -6,7 +6,7 @@ tags: [architecture, rust]
 timestamp: 2026-06-25T00:00:00Z
 ---
 
-# Architecture
+# Architecture — Rust app structure and data flow
 
 Living diagrams of the Rust app ([ADR 0002](/adr/0002-rewrite-in-rust-with-ratatui.md),
 [ADR 0006](/adr/0006-promote-crate-to-repo-root.md),

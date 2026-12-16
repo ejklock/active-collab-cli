@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "R5 — mine/list command (table + TUI entry)"
+title: R5 — mine/list command (table + TUI entry)
 description: Aggregate open tasks across instances; table for non-TTY, TUI for TTY.
 status: closed
 labels: [rust, cli, tui, parity]
 blocked_by: [5]
-tracker:
 timestamp: 2026-06-25T00:00:00Z
 ---
 

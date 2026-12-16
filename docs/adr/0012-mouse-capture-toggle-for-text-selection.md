@@ -2,12 +2,14 @@
 type: ADR
 title: Toggle terminal mouse capture so native text selection works on demand
 description: Add a keyboard-toggled selection mode that disables crossterm mouse capture (restoring the terminal's native click-drag selection) and shows a footer indicator, then re-enables capture so the V2/V4 click affordances return.
+owner: Evaldo Klock
 status: Superseded
-supersedes:
 superseded_by: 0021
-tags: [tui, ux, ratatui, crossterm, mouse, selection]
+tags: [crossterm, mouse, ratatui, selection, tui, ux]
 timestamp: 2026-06-26T00:00:00Z
 ---
+
+> **SUPERSEDED — do not act on this record.** Replaced by [0021](0021-app-managed-text-selection-clipboard.md).
 
 # 0012. Toggle terminal mouse capture for native text selection
 

@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "R6 — browse TUI to parity (screens + loader + non-stacking refresh)"
+title: R6 — browse TUI to parity (screens + loader + non-stacking refresh)
 description: projects → tasks → detail over tokio, with async loader and single-flight refresh.
 status: closed
 labels: [rust, tui, async, parity]
 blocked_by: [6]
-tracker:
 timestamp: 2026-06-25T00:00:00Z
 ---
 

@@ -1,15 +1,14 @@
 ---
 type: ADR
 title: The comment-write seam returns a typed CommentWriteOutcome — the client classifies 401 / success / failure once, retiring the duplicated HTTP_UNAUTHORIZED status compare at the shell and CLI call sites
-description: The comment-mutation methods (create_comment, update_comment, delete_comment) return a raw HTTP status tuple, so BOTH callers — the TUI shell's spawn_comment_write and the CLI's comment_core — independently re-classify the status: each re-checks status == HTTP_UNAUTHORIZED for 401 and (200..=299) for success. The 401 detection (ADR 0042) is thus duplicated across two call sites over a raw status the client hands back un-judged, and the write seam (ADR 0033) is the odd one out — the read methods already classify once (fetch_open_tasks returns a typed Unauthorized error; fetch_task's status is mapped once into the controller's FetchResult enum). Make the client own the write-seam classification: the three comment-mutation methods return a typed CommentWriteOutcome { Ok(Option<Value>), Unauthorized, Failed(u16) }; the shell and CLI match the typed outcome instead of comparing raw status. Behavior identical — same Msg::AuthExpired, same CLI re-auth message and exit code; the existing comment-write specs are the characterization net.
+description: "The comment-mutation methods (create_comment, update_comment, delete_comment) return a raw HTTP status tuple, so BOTH callers — the TUI shell's spawn_comment_write and the CLI's comment_core — independently re-classify the status: each re-checks status == HTTP_UNAUTHORIZED for 401 and (200..=299) for success. The 401 detection (ADR 0042) is thus duplicated across two call sites over a raw status the client hands back un-judged, and the write seam (ADR 0033) is the odd one out — the read methods already classify once (fetch_open_tasks returns a typed Unauthorized error; fetch_task's status is mapped once into the controller's FetchResult enum). Make the client own the write-seam classification: the three comment-mutation methods return a typed CommentWriteOutcome { Ok(Option<Value>), Unauthorized, Failed(u16) }; the shell and CLI match the typed outcome instead of comparing raw status. Behavior identical — same Msg::AuthExpired, same CLI re-auth message and exit code; the existing comment-write specs are the characterization net."
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [client, http, auth, comments, refactor, locality, depth]
+tags: [auth, client, comments, depth, http, locality, refactor]
 timestamp: 2026-07-01T00:00:00Z
 ---
 
-# 0054. The comment-write seam returns a typed CommentWriteOutcome
+# 0054. The comment-write seam returns a typed CommentWriteOutcome — the client classifies 401 / success / failure once, retiring the duplicated HTTP_UNAUTHORIZED status compare at the shell and CLI call sites
 
 ## Context
 

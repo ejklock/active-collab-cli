@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Detail click resolution becomes one deep tui/hit_test module (resolve_detail_click → DetailClickTarget); the five scattered click functions are deleted"
+title: Detail click resolution becomes one deep tui/hit_test module (resolve_detail_click → DetailClickTarget); the five scattered click functions are deleted
 description: Extract affordance_at, body_link_cmd_at, asset_panel_cmd_at, click_to_line_col, and dispatch_affordance_click from src/tui/model.rs into a deep, pure src/tui/hit_test.rs. Its single entry resolve_detail_click maps a Ctrl/Cmd+click to a typed DetailClickTarget via one viewport→line_idx translation (with the lines.len() guard for every kind) and one positional lookup over DetailContent.affordances; handle_click_detail maps the typed target to the TEA effect. Behavior (modifier policy + every existing click spec) is unchanged.
 status: closed
 labels: [tui, hit-test, affordance, refactor, locality, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-29T00:00:00Z
 ---
 

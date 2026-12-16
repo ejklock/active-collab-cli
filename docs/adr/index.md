@@ -70,14 +70,14 @@
 * [0071 — Task list joins the bounded set of editable task fields](0071-task-list-joins-the-bounded-set-of-editable-task-fields.md) - Accepted
 * [0072 — ac mcp exposes downloads as a third tool with honest annotations](0072-ac-mcp-exposes-downloads-as-a-third-tool-with-honest-annotations.md) - Accepted
 * [0073 — Attachment downloads take comment attachments and the TUI saves to Downloads](0073-attachment-downloads-take-comment-attachments-and-the-tui-saves-to-downloads.md) - Accepted
-* [0074 — Agent plugins for four harnesses ship from this repository](0074-agent-plugins-for-four-harnesses-ship-from-this-repository.md) - Accepted (npm publishing bullet superseded by [0075](0075-the-release-workflow-publishes-the-npm-package-on-each-release-tag.md))
+* [0074 — Agent plugins for four harnesses ship from this repository](0074-agent-plugins-for-four-harnesses-ship-from-this-repository.md) - Accepted
 * [0075 — The release workflow publishes the npm package on each release tag](0075-the-release-workflow-publishes-the-npm-package-on-each-release-tag.md) - Accepted
-* [0076 — ac mcp serves its skill over the skills extension and runs long calls as tasks](0076-ac-mcp-serves-its-skill-over-the-skills-extension-and-runs-long-calls-as-tasks.md) - Accepted (long-call list and cancel contract superseded by [0077](0077-ac-mcp-runs-uploads-as-tasks-with-per-file-progress-and-a-cancel-the-core-honors.md))
+* [0076 — ac mcp serves its skill over the skills extension and runs long calls as tasks](0076-ac-mcp-serves-its-skill-over-the-skills-extension-and-runs-long-calls-as-tasks.md) - Accepted
 * [0077 — ac mcp runs uploads as tasks with per-file progress and a cancel the core honors](0077-ac-mcp-runs-uploads-as-tasks-with-per-file-progress-and-a-cancel-the-core-honors.md) - Accepted
 
 ## Superseded
 
-_History only. Do not act on these records — run `living-docs read` for what is in force._
+_History only. Do not act on these records._
 
 * [0001 — Replace the curses TUI with Textual](0001-replace-curses-tui-with-textual.md) - Superseded by [0002](0002-rewrite-in-rust-with-ratatui.md)
 * [0012 — Toggle terminal mouse capture so native text selection works on demand](0012-mouse-capture-toggle-for-text-selection.md) - Superseded by [0021](0021-app-managed-text-selection-clipboard.md)

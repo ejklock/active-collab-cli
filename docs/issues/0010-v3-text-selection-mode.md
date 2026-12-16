@@ -4,8 +4,6 @@ title: "V3 — selection mode: toggle mouse capture for native text selection"
 description: An `s` key toggles a selection mode that disables mouse capture (terminal regains native selection) with a footer indicator, then re-enables it.
 status: closed
 labels: [tui, ux, mouse, selection]
-blocked_by:
-tracker:
 timestamp: 2026-06-26T00:00:00Z
 ---
 

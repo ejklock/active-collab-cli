@@ -1,15 +1,14 @@
 ---
 type: ADR
 title: The Detail screen's mutually-exclusive overlays become one typed DetailOverlay enum — making "composing and confirming-delete at once" unrepresentable
-description: Screen::Detail today carries two independent Option fields — compose: Option<Compose> and confirm_delete: Option<i64> — for two mutually-exclusive overlay modes. Nothing structural prevents both being Some at once (an invalid state); the mutual exclusion is upheld only by convention and a single manual two-field clear in handle_comment_mutation_ok. Replace the two Options with one overlay: DetailOverlay { None, Compose(Compose), ConfirmDelete { comment_id } } field so the illegal combined state cannot be constructed, the key-routing guards and modal rendering read one field, and clearing the overlay is one assignment. focused_comment stays a separate orthogonal field.
+description: "Screen::Detail today carries two independent Option fields — compose: Option<Compose> and confirm_delete: Option<i64> — for two mutually-exclusive overlay modes. Nothing structural prevents both being Some at once (an invalid state); the mutual exclusion is upheld only by convention and a single manual two-field clear in handle_comment_mutation_ok. Replace the two Options with one overlay: DetailOverlay { None, Compose(Compose), ConfirmDelete { comment_id } } field so the illegal combined state cannot be constructed, the key-routing guards and modal rendering read one field, and clearing the overlay is one assignment. focused_comment stays a separate orthogonal field."
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, model, state-machine, refactor, make-illegal-states-unrepresentable, tea]
+tags: [make-illegal-states-unrepresentable, model, refactor, state-machine, tea, tui]
 timestamp: 2026-06-30T00:00:00Z
 ---
 
-# 0047. The Detail screen's overlays become one typed `DetailOverlay`
+# 0047. The Detail screen's mutually-exclusive overlays become one typed DetailOverlay enum — making "composing and confirming-delete at once" unrepresentable
 
 ## Context
 

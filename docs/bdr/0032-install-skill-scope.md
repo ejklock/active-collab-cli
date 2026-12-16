@@ -3,13 +3,11 @@ type: BDR
 title: "`install-skill.sh --scope project|global` selects per-project vs user-level install paths"
 description: install-skill.sh accepts --scope project|global (default project). Project scope writes the thin pointer under the --dir base (unchanged). Global scope writes each supported harness's user-level path (claude ~/.claude/skills, pi ~/.pi/agent/skills, codex ~/.codex/skills); opencode, copilot, and cursor are unsupported under global — a single named one exits 2, and --harness all skips them and installs the rest. --dir combined with --scope global errors. An invalid --scope value exits 2. A TTY-only prompt asks scope when neither --scope nor --dir is given; a non-TTY run defaults to project.
 status: Accepted
-superseded_by:
-supersedes:
-tags: [cli, agent, installer, skill, non-interactive]
+tags: [agent, cli, installer, non-interactive, skill]
 timestamp: 2026-07-03T00:00:00Z
 ---
 
-# 0032. `install-skill.sh --scope project|global`
+# 0032. `install-skill.sh --scope project|global` selects per-project vs user-level install paths
 
 > **Amended by [ADR 0059](/adr/0059-rename-skill-to-active-collab.md):** the skill was
 > renamed `ac-json` → `active-collab`. The scope behavior below is unchanged; read every

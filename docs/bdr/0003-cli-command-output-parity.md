@@ -3,8 +3,7 @@ type: BDR
 title: "CLI command-output parity: messages, exit codes, and bare-invocation"
 description: The Rust CLI reproduces the Python cli.py command surface, output strings, and exit codes exactly.
 status: Accepted
-superseded_by:
-tags: [cli, parity, i18n, ux]
+tags: [cli, i18n, parity, ux]
 timestamp: 2026-06-25T00:00:00Z
 ---
 

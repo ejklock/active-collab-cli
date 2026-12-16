@@ -1,15 +1,14 @@
 ---
 type: ADR
 title: render.rs splits into a layered stack — a pure text_measure core, a wrap module over it, and two output adapters (cli_render, detail_render) — retiring the 2234-line god-module
-description: src/render.rs (2234 lines) does three unrelated jobs behind one module — non-TTY CLI string rendering (render_task_to_str/render_meta_to_str/render_comments_to_str/html_to_text, the get/current/mine parity path), TUI detail content layout (build_detail_content + header/body/comment/asset builders), and the greedy word-wrap engine (greedy_wrap + WrapCell/WrapLine + wrap_text/wrap_rich) — on top of a set of display-width primitives (display_width, slice_by_display_cols, box_inner_content, fit_to_display_width, PANEL_HPAD/BODY_LEFT_CHROME_COLS, the box-drawing chars) that other modules reach across the seam to borrow (model.rs, screens/tasks.rs). Carve render.rs into a layered stack: a tiny pure text_measure module owns the width/slice/box primitives and chrome constants (no richtext dependency); a wrap module owns the greedy engine over text_measure; and two thin output adapters, cli_render (plain strings) and detail_render (TUI DetailContent), sit on top. box_inner_content becomes text_measure's public interface, retiring the box_inner_content_pub pass-through. No behavior change — the split is structural; the existing CLI parity and TUI buffer suites are the characterization net.
+description: "src/render.rs (2234 lines) does three unrelated jobs behind one module — non-TTY CLI string rendering (render_task_to_str/render_meta_to_str/render_comments_to_str/html_to_text, the get/current/mine parity path), TUI detail content layout (build_detail_content + header/body/comment/asset builders), and the greedy word-wrap engine (greedy_wrap + WrapCell/WrapLine + wrap_text/wrap_rich) — on top of a set of display-width primitives (display_width, slice_by_display_cols, box_inner_content, fit_to_display_width, PANEL_HPAD/BODY_LEFT_CHROME_COLS, the box-drawing chars) that other modules reach across the seam to borrow (model.rs, screens/tasks.rs). Carve render.rs into a layered stack: a tiny pure text_measure module owns the width/slice/box primitives and chrome constants (no richtext dependency); a wrap module owns the greedy engine over text_measure; and two thin output adapters, cli_render (plain strings) and detail_render (TUI DetailContent), sit on top. box_inner_content becomes text_measure's public interface, retiring the box_inner_content_pub pass-through. No behavior change — the split is structural; the existing CLI parity and TUI buffer suites are the characterization net."
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [render, tui, cli, refactor, locality, depth, module-structure, ratatui]
+tags: [cli, depth, locality, module-structure, ratatui, refactor, render, tui]
 timestamp: 2026-06-30T00:00:00Z
 ---
 
-# 0049. render.rs splits into text_measure ← wrap ← {cli_render, detail_render}
+# 0049. render.rs splits into a layered stack — a pure text_measure core, a wrap module over it, and two output adapters (cli_render, detail_render) — retiring the 2234-line god-module
 
 ## Context
 

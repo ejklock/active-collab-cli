@@ -2,14 +2,13 @@
 type: ADR
 title: The task title renders as a "Título" row inside the Detalhes panel, not a loose header
 description: Move the detail-view task title from a loose line floating above the bordered Detalhes box into a labeled "Título" meta row immediately after "Tarefa", so the title sits inside a frame and the Projeto value is shown alongside it.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, detail, layout, ux]
+tags: [detail, layout, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0022. Detail task title as a Detalhes meta row
+# 0022. The task title renders as a "Título" row inside the Detalhes panel, not a loose header
 
 ## Context
 

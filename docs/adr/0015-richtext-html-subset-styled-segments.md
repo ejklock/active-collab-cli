@@ -2,14 +2,13 @@
 type: ADR
 title: Render comment/description HTML as styled segments over a known tag subset
 description: Replace the flatten-everything html_to_text path in the TUI detail render with a small HTML→styled-segment mapper that preserves a fixed subset of formatting (bold, italic, code, headings, lists, blockquote, links) as ratatui styles; CLI plain-text output keeps html_to_text for parity.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, render, ratatui, html, richtext]
+tags: [html, ratatui, render, richtext, tui]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0015. Rich-text: map an HTML tag subset to styled segments
+# 0015. Render comment/description HTML as styled segments over a known tag subset
 
 ## Context
 

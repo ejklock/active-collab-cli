@@ -1,15 +1,14 @@
 ---
 type: ADR
 title: One greedy word-wrap engine — plain and rich wrap share a single core over a cell abstraction, and the canonical semantics fixes the rich blank-line drop
-description: src/render.rs carries two parallel word-wrap engines — wrap_text (plain &str → Vec<String>) and wrap_rich (styled RichLine → Vec<RichLine>). They implement the identical greedy display-width algorithm plus hard-split, differing only in the cell they carry (char vs (char, RichStyle)), yet diverge on edge cases the duplication let drift: the rich engine DROPS blank lines between paragraphs (a\n\nb → two lines, losing the gap), plain tokenizes on unicode whitespace while rich tokenizes on ascii, and the word-measure composition differs. Extract one generic greedy_wrap core over a WrapCell/WrapLine abstraction; both engines become thin adapters; the core defines one canonical wrap contract (blank newline-segments preserved, ascii-whitespace tokenization, per-character display-width measure) that fixes the rich blank-line bug. wrap_text is TUI-only (never on the CLI byte-for-byte parity path), so the reconciliation is safe.
+description: "src/render.rs carries two parallel word-wrap engines — wrap_text (plain &str → Vec<String>) and wrap_rich (styled RichLine → Vec<RichLine>). They implement the identical greedy display-width algorithm plus hard-split, differing only in the cell they carry (char vs (char, RichStyle)), yet diverge on edge cases the duplication let drift: the rich engine DROPS blank lines between paragraphs (a\\n\\nb → two lines, losing the gap), plain tokenizes on unicode whitespace while rich tokenizes on ascii, and the word-measure composition differs. Extract one generic greedy_wrap core over a WrapCell/WrapLine abstraction; both engines become thin adapters; the core defines one canonical wrap contract (blank newline-segments preserved, ascii-whitespace tokenization, per-character display-width measure) that fixes the rich blank-line bug. wrap_text is TUI-only (never on the CLI byte-for-byte parity path), so the reconciliation is safe."
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, richtext, render, wrap, refactor, locality, depth, ratatui]
+tags: [depth, locality, ratatui, refactor, render, richtext, tui, wrap]
 timestamp: 2026-06-30T00:00:00Z
 ---
 
-# 0048. One greedy word-wrap engine over a cell abstraction
+# 0048. One greedy word-wrap engine — plain and rich wrap share a single core over a cell abstraction, and the canonical semantics fixes the rich blank-line drop
 
 ## Context
 

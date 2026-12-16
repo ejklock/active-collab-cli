@@ -2,14 +2,13 @@
 type: ADR
 title: The flat commands.rs splits into a commands/ directory of deep modules — one input-resolution master (resolve), one presentation master (presenter), and one orchestration module per command family (setup / task / comment / mine), behind a thin re-exporting mod.rs
 description: commands.rs is a 1035-line flat module where every command core (get_core, current_core, comment_core, mine_core, the setup family) serves three masters at once — it resolves input (parse_task_ref / parse_branch_ref / pick_instance / the branch-or-ref fallback), orchestrates the client + cache, and formats presentation (i18n text, JSON-vs-text, the out/err writers, exit codes). The presentation master leaks worst — the ADR 0042 401 re-auth literal "Token invalid or revoked — run `ac setup add` to re-authenticate." is copied into three command families (load_task, comment_core, mine_core), so a change to the re-auth guidance is a three-place edit. Split the file into src/commands/{mod,resolve,presenter,setup,task,comment,mine}.rs — resolve owns input resolution, presenter single-homes the user-facing strings (the re-auth message lands in one presenter::reauth_message()), each family module owns its orchestration, and mod.rs is a thin root that `pub use` re-exports the public surface so main.rs and tui/mod.rs call sites are untouched. Behavior identical; the existing command specs are the characterization net.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [commands, cli, refactor, locality, depth, module-structure]
+tags: [cli, commands, depth, locality, module-structure, refactor]
 timestamp: 2026-07-03T00:00:00Z
 ---
 
-# 0055. The flat commands.rs splits into a commands/ directory of deep modules
+# 0055. The flat commands.rs splits into a commands/ directory of deep modules — one input-resolution master (resolve), one presentation master (presenter), and one orchestration module per command family (setup / task / comment / mine), behind a thin re-exporting mod.rs
 
 ## Context
 

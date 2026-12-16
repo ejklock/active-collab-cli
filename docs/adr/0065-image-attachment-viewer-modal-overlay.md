@@ -1,15 +1,14 @@
 ---
 type: ADR
 title: Image attachments open in a dedicated full-area viewer overlay (ratatui-image) — pure lifecycle in the Model, non-pure protocol state quarantined in the shell
-description: Add an in-TUI viewer for image attachments. Image assets (png/jpg/jpeg/gif/webp/bmp by filename) gain a structural ViewImage affordance; activating it opens a new DetailOverlay::ImageViewer variant (extending ADR 0047's typed overlay, mutually exclusive with compose/confirm by construction). The viewer renders as a near-full detail-content-area overlay (not the ~70% text modal) via ratatui-image, whose protocol picker auto-detects Kitty/iTerm2/Sixel and falls back to Unicode half-blocks — forced to half-blocks under tmux/screen. The load-bearing split: the pure Model holds only the viewer's pure lifecycle (asset ref + Loading|Ready|Error status); the non-pure ratatui-image StatefulProtocol + decoded bytes live in a shell-owned side table keyed to the active overlay, built from bytes fetched over the authenticated client seam, and torn down (with a forced full redraw) on close. Non-image assets keep ADR 0025 external open.
+description: "Add an in-TUI viewer for image attachments. Image assets (png/jpg/jpeg/gif/webp/bmp by filename) gain a structural ViewImage affordance; activating it opens a new DetailOverlay::ImageViewer variant (extending ADR 0047's typed overlay, mutually exclusive with compose/confirm by construction). The viewer renders as a near-full detail-content-area overlay (not the ~70% text modal) via ratatui-image, whose protocol picker auto-detects Kitty/iTerm2/Sixel and falls back to Unicode half-blocks — forced to half-blocks under tmux/screen. The load-bearing split: the pure Model holds only the viewer's pure lifecycle (asset ref + Loading|Ready|Error status); the non-pure ratatui-image StatefulProtocol + decoded bytes live in a shell-owned side table keyed to the active overlay, built from bytes fetched over the authenticated client seam, and torn down (with a forced full redraw) on close. Non-image assets keep ADR 0025 external open."
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, images, attachments, overlay, ratatui, ratatui-image, viewer, tea]
+tags: [attachments, images, overlay, ratatui, ratatui-image, tea, tui, viewer]
 timestamp: 2026-07-14T00:00:00Z
 ---
 
-# 0065. Image attachments open in a dedicated full-area viewer overlay
+# 0065. Image attachments open in a dedicated full-area viewer overlay (ratatui-image) — pure lifecycle in the Model, non-pure protocol state quarantined in the shell
 
 ## Context
 

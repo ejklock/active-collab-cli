@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Single-home the detail offset-clamp height in detail_geometry::content_height_clamped — the ADR 0045 deferred fold"
+title: Single-home the detail offset-clamp height in detail_geometry::content_height_clamped — the ADR 0045 deferred fold
 description: The clamped body-viewport height (viewport_rows.saturating_sub(DETAIL_CHROME_ROWS) as usize).max(1) is written inline in two model.rs functions (detail_max_offset, scroll_offset_for_card). ADR 0045 single-homed the row→line geometry in src/tui/detail_geometry.rs but explicitly deferred this distinct quantity. Add detail_geometry::content_height_clamped(viewport_rows) -> usize = (content_height(viewport_rows) as usize).max(1) and route both call sites through it, so the clamp height lives once next to content_height. Behavior unchanged.
 status: closed
 labels: [tui, geometry, viewport, refactor, locality, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-30T00:00:00Z
 ---
 

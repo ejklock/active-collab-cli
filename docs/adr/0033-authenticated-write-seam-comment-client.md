@@ -2,14 +2,13 @@
 type: ADR
 title: Authenticated write seam — host-gated POST/PUT/DELETE on Http, comment-mutation methods on the client
 description: The app has only authed_get (reads) and an unauthenticated post_json (the pre-auth issue-token call). Comment create/edit/delete need authenticated writes. Add Http::authed_post / authed_put / authed_delete that reuse the existing host_gated_token_header (so the token never crosses to a foreign host) and return (status, bytes) like authed_get. Expose create_comment / update_comment / delete_comment on ActiveCollabClient mapping to POST /api/v1/comments/{parent_type}/{parent_id}, PUT /api/v1/comments/{comment_id}, DELETE /api/v1/comments/{comment_id}. The client keeps URL/parse logic; Http stays a thin transport.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [http, client, write, comments, security, api]
+tags: [api, client, comments, http, security, write]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0033. Authenticated write seam — host-gated POST/PUT/DELETE + comment client methods
+# 0033. Authenticated write seam — host-gated POST/PUT/DELETE on Http, comment-mutation methods on the client
 
 ## Context
 

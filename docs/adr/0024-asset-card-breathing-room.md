@@ -2,12 +2,14 @@
 type: ADR
 title: Anexos/Artefatos card breathing room — per-link separators, interior padding, named height ceiling
 description: Give the detail asset card visual breathing room — a blank separator row between consecutive links, one row of interior vertical padding top and bottom, and a leading horizontal pad — and raise the panel's magic height cap to a named ceiling so the common multi-link case is not clipped. The renderer and the height function stay in lock-step.
+owner: Evaldo Klock
 status: Superseded
-supersedes:
 superseded_by: 0029
-tags: [tui, ux, ratatui, detail, assets, layout]
+tags: [assets, detail, layout, ratatui, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
+
+> **SUPERSEDED — do not act on this record.** Replaced by [0029](0029-assets-inline-in-scrollable-detail-content.md).
 
 # 0024. Anexos/Artefatos card breathing room
 

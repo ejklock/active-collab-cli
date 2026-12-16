@@ -1,14 +1,13 @@
 ---
 type: BDR
-title: "Anexos/Artefatos labels read as anchor text, a real filename, or the host"
+title: Anexos/Artefatos labels read as anchor text, a real filename, or the host
 description: Each asset row's label is the anchor text when present, else a genuine downloadable filename, else the URL host — never a query-string tail like "edit?tab=t.0".
 status: Accepted
-superseded_by:
-tags: [tui, detail, assets, ux]
+tags: [assets, detail, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0017. Asset label derivation
+# 0017. Anexos/Artefatos labels read as anchor text, a real filename, or the host
 
 ## Context
 

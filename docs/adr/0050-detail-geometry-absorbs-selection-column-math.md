@@ -2,14 +2,13 @@
 type: ADR
 title: detail_geometry absorbs the selection column math — one deep selected_text(...) interface owns row→line and column→text, retiring the box_inner_content_pub reach-in
 description: ADR 0045 single-homed the detail viewport row→line_idx mapping in the pure detail_geometry module, but only the ROW half moved. The COLUMN half — mapping a Selection's frame columns to inner-content display columns and slicing the boxed line — stayed in model.rs::extract_selected_text/extract_line_slice, which reaches across the seam into render internals (box_inner_content_pub, BODY_LEFT_CHROME_COLS, display_width, slice_by_display_cols) and mixes model's own DETAIL_CONTENT_BLOCK_BORDER_COLS into the offset. box_inner_content_pub is a pass-through adapter that exists solely for this one caller. Deepen detail_geometry with a single selected_text(offset, viewport_rows, sel, lines) -> String that owns both halves — the row loop, the column offset, the box unwrap, and the display-width slice — over the text_measure primitives (ADR 0049); move the Selection type and DETAIL_CHROME_ROWS into detail_geometry so it is self-contained; delete model's two extract functions and the box_inner_content_pub wrapper. No behavior change — the existing V6 selection/copy specs are the characterization net.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, geometry, viewport, selection, refactor, locality, depth, ratatui]
+tags: [depth, geometry, locality, ratatui, refactor, selection, tui, viewport]
 timestamp: 2026-06-30T00:00:00Z
 ---
 
-# 0050. detail_geometry absorbs the selection column math
+# 0050. detail_geometry absorbs the selection column math — one deep selected_text(...) interface owns row→line and column→text, retiring the box_inner_content_pub reach-in
 
 ## Context
 

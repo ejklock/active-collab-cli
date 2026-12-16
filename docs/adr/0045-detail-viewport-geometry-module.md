@@ -2,14 +2,13 @@
 type: ADR
 title: Detail viewport↔content geometry is one pure module — the row→line_idx mapping and text_top live once, shared by hit-test, selection, and copy
 description: ADR 0044 single-homed the click-resolution coordinate translation in hit_test, but the same detail viewport→line_idx mapping (the magic literal text_top=2, content_height = viewport_rows - DETAIL_CHROME_ROWS, the in-content bounds check, line_idx = offset + (row - text_top)) is still copied in is_in_body_area and extract_selected_text (the V6 selection/copy paths). Extract a pure src/tui/detail_geometry.rs that owns this mapping; hit_test, is_in_body_area, and extract_selected_text all consume it, so the geometry lives once and text_top stops being a scattered magic number.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, geometry, viewport, refactor, locality, depth, ratatui]
+tags: [depth, geometry, locality, ratatui, refactor, tui, viewport]
 timestamp: 2026-06-30T00:00:00Z
 ---
 
-# 0045. Detail viewport↔content geometry is one pure module
+# 0045. Detail viewport↔content geometry is one pure module — the row→line_idx mapping and text_top live once, shared by hit-test, selection, and copy
 
 ## Context
 

@@ -1,15 +1,13 @@
 ---
 type: BDR
-title: "Detail Projeto row resolves an unknown project name over the network and caches it"
+title: Detail Projeto row resolves an unknown project name over the network and caches it
 description: When the detail load has no cached name for the task's project, it fetches the name once from GET /api/v1/projects/{id}, shows it in the Projeto row, and writes it back to the per-instance cache; the "(desconhecido)" fallback appears only when the server itself yields no name. Refines Scenario 3 of BDR 0016.
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, detail, controller, cache, swr, network]
+tags: [cache, controller, detail, network, swr, tui]
 timestamp: 2026-07-03T00:00:00Z
 ---
 
-# 0030. Detail Projeto row resolved on cache miss
+# 0030. Detail Projeto row resolves an unknown project name over the network and caches it
 
 ## Context
 

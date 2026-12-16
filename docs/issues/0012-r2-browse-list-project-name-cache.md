@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "R2 — cache the per-instance project directory so list refresh stops re-fetching it"
+title: R2 — cache the per-instance project directory so list refresh stops re-fetching it
 description: Add a ProjectNamesCache (TTL, SWR); list refresh always fetches open tasks but serves project names from cache unless stale.
 status: closed
 labels: [tui, performance, cache, controller]
-blocked_by:
-tracker:
 timestamp: 2026-06-26T00:00:00Z
 ---
 

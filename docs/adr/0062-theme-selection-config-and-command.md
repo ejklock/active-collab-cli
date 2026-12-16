@@ -2,14 +2,13 @@
 type: ADR
 title: Theme selection — persisted config, env override, and `ac setup theme`
 description: Wire the three palettes from ADR 0060 to the user. Persist the choice in the existing settings key/value table under `theme`, allow an `ACTIVE_COLLAB_THEME` env override, apply it at startup via `theme::set_active` (mirroring the language init path), and add an `ac setup theme [angie|slate|nord]` command that mirrors `setup language`. The interactive Settings-screen row is deferred until that screen lands on main.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, ux, ratatui, design-system, theme, config, cli, i18n]
+tags: [cli, config, design-system, i18n, ratatui, theme, tui, ux]
 timestamp: 2026-07-06T00:00:00Z
 ---
 
-# 0062. Theme selection — config, env, and `ac setup theme`
+# 0062. Theme selection — persisted config, env override, and `ac setup theme`
 
 ## Context
 

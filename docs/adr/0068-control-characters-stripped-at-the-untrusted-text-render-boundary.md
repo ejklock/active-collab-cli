@@ -2,10 +2,9 @@
 type: ADR
 title: Control characters stripped at the untrusted-text render boundary
 description: A single pure sanitizer (src/sanitize.rs) removes C0/C1 control characters — everything except newline and tab — from every server-supplied string before it reaches a terminal, applied at the CLI string-building boundary and at the three richtext entity-decode sites, closing the ANSI/terminal escape injection confirmed as issue 0062 C1.
-status: Proposed # Proposed | Accepted | Superseded | Deprecated
-supersedes:                 # NNNN of the ADR this replaces, if any
-superseded_by:              # NNNN, set when a later ADR replaces this one
-tags: [security, render, terminal, injection, ansi, tui, cli]
+owner: Evaldo Klock
+status: Proposed
+tags: [ansi, cli, injection, render, security, terminal, tui]
 timestamp: 2026-07-30T14:37:22Z
 ---
 

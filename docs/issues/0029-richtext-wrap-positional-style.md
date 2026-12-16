@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Rich-line wrap threads style positionally — fix repeated/substring word emphasis, delete style_of_word_in_rich_line"
+title: Rich-line wrap threads style positionally — fix repeated/substring word emphasis, delete style_of_word_in_rich_line
 description: Replace wrap_rich's flatten-then-rematch styling (style_of_word_in_rich_line returns the first span whose text contains the word) with per-character style threading, so repeated words and substring words keep their own emphasis. Delete the substring lookup. Preserve the public wrap_rich contract and single-span wrap behavior.
 status: closed
 labels: [tui, render, richtext, wrap, correctness, bug]
-blocked_by:
-tracker:
 timestamp: 2026-06-28T00:00:00Z
 ---
 

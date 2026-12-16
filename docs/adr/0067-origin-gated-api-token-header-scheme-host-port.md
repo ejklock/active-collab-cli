@@ -2,10 +2,9 @@
 type: ADR
 title: Origin-gated API token header (scheme + host + port)
 description: The x-angie-authapitoken header is attached only when the request URL's full origin — scheme, host, and port — equals the instance base URL's origin, instead of the host alone, closing the cleartext scheme-downgrade token disclosure confirmed as issue 0062 C2.
-status: Proposed # Proposed | Accepted | Superseded | Deprecated
-supersedes:                 # NNNN of the ADR this replaces, if any
-superseded_by:              # NNNN, set when a later ADR replaces this one
-tags: [security, http, token, credentials, origin, assets]
+owner: Evaldo Klock
+status: Proposed
+tags: [assets, credentials, http, origin, security, token]
 timestamp: 2026-07-30T14:35:37Z
 ---
 

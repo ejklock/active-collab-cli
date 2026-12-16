@@ -2,14 +2,13 @@
 type: ADR
 title: install-skill.sh gains a --scope project|global selector; global writes each harness's user-level path
 description: The skill installer adds a --scope selector (default project, unchanged) so a stub can be installed once at the user level instead of per-project. Global scope maps each harness to its real user-level skills directory (claude ~/.claude/skills, pi ~/.pi/agent/skills, codex ~/.codex/skills); harnesses with no standard user-level skills dir (opencode, copilot, cursor) are explicitly unsupported under global and the installer says so. An interactive prompt asks project-vs-global only on a TTY, so curl | sh stays non-interactive.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [cli, agent, llm, skill, distribution, installer]
+tags: [agent, cli, distribution, installer, llm, skill]
 timestamp: 2026-07-03T00:00:00Z
 ---
 
-# 0058. `install-skill.sh` gains a `--scope project|global` selector
+# 0058. install-skill.sh gains a --scope project|global selector; global writes each harness's user-level path
 
 > **Amended by [ADR 0059](/adr/0059-rename-skill-to-active-collab.md):** the skill was
 > renamed `ac-json` → `active-collab`. The `--scope project|global` behavior below is

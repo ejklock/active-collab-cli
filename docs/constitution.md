@@ -6,7 +6,7 @@ status: Ratified
 timestamp: 2026-06-25T00:00:00Z
 ---
 
-# Product Constitution
+# active-collab-cli Constitution
 
 <!-- Status lives in frontmatter. Singular file — no NNNN, not indexed as a concept.
      Root of trace: every PRD/ADR/BDR/issue resolves back here. -->

@@ -2,14 +2,13 @@
 type: ADR
 title: Detail screen as fixed, independently-scrollable sections (focus + Tab + numeric jump)
 description: Restructure the Detail screen from one combined scroll region into fixed bordered sections — Header, Description (body), Comments, Artifacts — each with its own scrollbar, navigated with the industry-standard pane-focus model (Tab/Shift+Tab cycle, 1/2/3 jump, highlighted active border, scroll keys routed to the focused pane).
+owner: Evaldo Klock
 status: Reverted
-supersedes:
-superseded_by:
-tags: [tui, ux, ratatui, detail, scroll, focus]
+tags: [detail, focus, ratatui, scroll, tui, ux]
 timestamp: 2026-06-25T16:30:00Z
 ---
 
-# 0010. Detail screen as fixed, independently-scrollable sections
+# 0010. Detail screen as fixed, independently-scrollable sections (focus + Tab + numeric jump)
 
 > **Reverted (2026-06-26).** This decision was implemented (slice U6b) and
 > user-tested, then reverted (slice U6c) at the user's request: the per-section

@@ -2,10 +2,9 @@
 type: ADR
 title: Drive the TUI from an async event loop (EventStream + tokio::select!)
 description: Replace the blocking event::read() TEA loop with tokio::select! over crossterm EventStream, a tokio::sync::mpsc channel, and a frame heartbeat, so background network results render the instant they arrive instead of waiting for the next keypress.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [architecture, tui, async, ratatui, tokio, performance]
+tags: [architecture, async, performance, ratatui, tokio, tui]
 timestamp: 2026-06-25T12:00:00Z
 ---
 

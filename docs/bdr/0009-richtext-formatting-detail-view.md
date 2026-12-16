@@ -3,12 +3,11 @@ type: BDR
 title: "Rich-text detail: comment/description HTML renders with bold, italic, code, headings, lists, quotes, links"
 description: The detail view maps a fixed HTML subset to ratatui styles and line structure instead of flattening; the CLI plain-text path is unchanged.
 status: Accepted
-superseded_by:
-tags: [tui, render, html, richtext]
+tags: [html, render, richtext, tui]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0009. Rich-text formatting in the detail view
+# 0009. Rich-text detail: comment/description HTML renders with bold, italic, code, headings, lists, quotes, links
 
 <!-- Status lives in frontmatter. Observable behavior delivered by slice R3. -->
 

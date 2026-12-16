@@ -2,14 +2,13 @@
 type: ADR
 title: Render body links as inline text + visible URL, clickable via the visible region
 description: Replace the indirected "↗ Link N" body-link label (V4) with ActiveCollab-style inline "text [url]" rendering; make the visible link region the app's click target (robust column mapping) and rely on terminal native URL detection for Cmd/Ctrl+click, with OSC 8 as an optional enhancement.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, render, links, ratatui, ux]
+tags: [links, ratatui, render, tui, ux]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0020. Body links: inline URL, clickable via the visible region
+# 0020. Render body links as inline text + visible URL, clickable via the visible region
 
 ## Context
 

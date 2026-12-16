@@ -3,13 +3,11 @@ type: BDR
 title: A revoked API token (HTTP 401) produces actionable re-authentication guidance — CLI prints a clear message and exits non-zero; the TUI shows a status-line pointing to `ac setup add`
 description: Observable behavior for handling an invalidated/revoked ActiveCollab API token. When an authenticated request returns HTTP 401, the app no longer renders an empty task/list silently; instead it tells the user the token is invalid and to re-authenticate with `ac setup add`. The CLI exits non-zero; the TUI surfaces the guidance in the thin status line. Other non-200 responses (404/5xx) keep their current behavior — only 401 is treated as an auth failure.
 status: Accepted
-supersedes:
-superseded_by:
-tags: [auth, http, error-handling, cli, tui, resilience]
+tags: [auth, cli, error-handling, http, resilience, tui]
 timestamp: 2026-06-29T00:00:00Z
 ---
 
-# 0029. Token invalidation → re-authentication guidance
+# 0029. A revoked API token (HTTP 401) produces actionable re-authentication guidance — CLI prints a clear message and exits non-zero; the TUI shows a status-line pointing to `ac setup add`
 
 Implements [ADR 0042](/adr/0042-detect-401-and-guide-reauthentication.md). The
 ActiveCollab token does not expire and has no refresh endpoint; it is invalidated only

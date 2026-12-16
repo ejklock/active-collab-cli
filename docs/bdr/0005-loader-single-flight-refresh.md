@@ -3,8 +3,7 @@ type: BDR
 title: "Loader and single-flight refresh: effects as Cmd, one in-flight load per screen"
 description: Async fetches show a loader and a refresh requested while a load is in flight is dropped, not queued — modeled as pure Cmd effects so the guard is unit-testable.
 status: Accepted
-superseded_by:
-tags: [tui, async, parity, performance]
+tags: [async, parity, performance, tui]
 timestamp: 2026-06-25T00:00:00Z
 ---
 

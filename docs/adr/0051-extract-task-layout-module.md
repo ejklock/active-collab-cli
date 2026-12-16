@@ -2,14 +2,13 @@
 type: ADR
 title: Task-card layout is one pure task_layout module — card content, height, inner width, and first-visible live once, shared by reflow_tasks and draw_tasks, retiring the two-place content string
 description: The Tasks-screen card layout is split across two modules with a duplicated source of truth. task_card_height lives in model.rs and formats the card content string ("#{number}  {name}") to measure its wrapped height; task_card_content in screens/tasks.rs formats the IDENTICAL string to render it. The height cache (model) and the render (view) each derive from their own copy — change the content format and the height is silently wrong. tasks.rs also re-declares the box-drawing chars render already owns and reimplements the CARD_CHROME formula. The Detail side already has the pure detail_geometry + draw-only screens/detail.rs discipline; the Tasks side does not. Extract a pure src/tui/task_layout.rs owning card_content (single source), card_height, inner_w/CARD_CHROME, and first_visible (+ binary/linear); model.rs::reflow_tasks and screens/tasks.rs::draw_tasks both derive from it, and tasks.rs becomes a draw-only adapter over it. Box chars come from text_measure (ADR 0049). No behavior change — the existing Tasks buffer/layout specs are the characterization net.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, tasks, layout, refactor, locality, depth, ratatui]
+tags: [depth, layout, locality, ratatui, refactor, tasks, tui]
 timestamp: 2026-06-30T00:00:00Z
 ---
 
-# 0051. Task-card layout is one pure task_layout module
+# 0051. Task-card layout is one pure task_layout module — card content, height, inner width, and first-visible live once, shared by reflow_tasks and draw_tasks, retiring the two-place content string
 
 ## Context
 

@@ -1,15 +1,14 @@
 ---
 type: ADR
 title: Detail hit-targets are emitted structurally into one affordance registry; click-time re-derivation is retired
-description: ADR 0032 made link STYLE structural (a RichStyle::Link run emitted by the layout) but left the HIT-TARGET re-derived at click time — body_link_cmd_at re-scans rendered lines via resolve_wrapped_url (+ inverse-wrap helpers, which carry the obs-35 latent over-join bug) and asset_panel_cmd_at re-calls section_lines()/asset_index_for_section_row(). Finish what ADR 0028/0032 started: extend the existing DetailContent.affordances registry (already the source for comment Edit/Delete) to carry OpenUrl/OpenAsset hit-targets emitted at layout time, turn the three click hit-tests into positional lookups, and delete resolve_wrapped_url + its inverse-wrap helpers.
+description: "ADR 0032 made link STYLE structural (a RichStyle::Link run emitted by the layout) but left the HIT-TARGET re-derived at click time — body_link_cmd_at re-scans rendered lines via resolve_wrapped_url (+ inverse-wrap helpers, which carry the obs-35 latent over-join bug) and asset_panel_cmd_at re-calls section_lines()/asset_index_for_section_row(). Finish what ADR 0028/0032 started: extend the existing DetailContent.affordances registry (already the source for comment Edit/Delete) to carry OpenUrl/OpenAsset hit-targets emitted at layout time, turn the three click hit-tests into positional lookups, and delete resolve_wrapped_url + its inverse-wrap helpers."
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, render, assets, link, hit-test, affordance, refactor, locality, ratatui]
+tags: [affordance, assets, hit-test, link, locality, ratatui, refactor, render, tui]
 timestamp: 2026-06-29T00:00:00Z
 ---
 
-# 0043. Detail hit-targets are emitted structurally; click-time re-derivation is retired
+# 0043. Detail hit-targets are emitted structurally into one affordance registry; click-time re-derivation is retired
 
 ## Context
 

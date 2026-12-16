@@ -1,15 +1,13 @@
 ---
 type: BDR
 title: "Comment-card keyboard navigation and a contextual two-region footer: j/k focuses a comment card (highlight + scroll-into-view), and the footer shows a mode-aware hint plus a thin transient status line"
-description: In the detail view, j/k (and Up/Down) move a focus cursor across the comment cards — the focused card is highlighted and scrolled fully into view; PageUp/PageDown still scroll raw lines and leave focus unchanged; edit/delete stay on the existing Ctrl/Cmd+click affordances of the focused card. The footer becomes two stacked regions: a contextual instruction line that changes by Detail mode (browsing / composing / confirming-delete / own-comment-focused) and a thin status line below it that surfaces transient state (Enviando…, write error, Copiado ✓) and is blank when idle. The compose status moves out of the inline compose block into the footer status line.
+description: "In the detail view, j/k (and Up/Down) move a focus cursor across the comment cards — the focused card is highlighted and scrolled fully into view; PageUp/PageDown still scroll raw lines and leave focus unchanged; edit/delete stay on the existing Ctrl/Cmd+click affordances of the focused card. The footer becomes two stacked regions: a contextual instruction line that changes by Detail mode (browsing / composing / confirming-delete / own-comment-focused) and a thin status line below it that surfaces transient state (Enviando…, write error, Copiado ✓) and is blank when idle. The compose status moves out of the inline compose block into the footer status line."
 status: Accepted
-superseded_by:
-supersedes:
-tags: [tui, comments, navigation, focus, footer, status, keyboard]
+tags: [comments, focus, footer, keyboard, navigation, status, tui]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0025. Comment-card navigation and a contextual two-region footer
+# 0025. Comment-card keyboard navigation and a contextual two-region footer: j/k focuses a comment card (highlight + scroll-into-view), and the footer shows a mode-aware hint plus a thin transient status line
 
 ## Context
 

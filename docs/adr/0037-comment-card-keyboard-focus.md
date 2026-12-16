@@ -2,14 +2,13 @@
 type: ADR
 title: Comment cards gain a keyboard focus cursor (highlight + scroll-into-view) over the global scroll, with actions left on the click affordances
 description: The detail thread renders comments as bordered cards in one globally-scrollable Vec<line>, with edit/delete only reachable by Ctrl/Cmd+click (ADR 0036 deferred a keyboard path). Add a focus cursor over the comment cards — j/k (and Up/Down) move a focused_comment index, the focused card is highlighted and scrolled into view — but keep edit/delete on the existing [editar]/[excluir] click targets of the focused card. This layers the deferred keyboard navigability without resurrecting the reverted per-section focus-scroll model (ADR 0010); focus is a selection cursor over the single global scroll, not independent panels.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, comments, navigation, focus, keyboard, render]
+tags: [comments, focus, keyboard, navigation, render, tui]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0037. A keyboard focus cursor over the comment cards
+# 0037. Comment cards gain a keyboard focus cursor (highlight + scroll-into-view) over the global scroll, with actions left on the click affordances
 
 ## Context
 

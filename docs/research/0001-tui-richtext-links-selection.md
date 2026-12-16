@@ -1,13 +1,13 @@
 ---
 type: Research
-title: "Rich-text rendering, link interaction, and mouse text-selection for the detail view — evidence and options"
+title: Rich-text rendering, link interaction, and mouse text-selection for the detail view — evidence and options
 description: How ActiveCollab itself renders comment/description rich text (its canonical allowed-tag whitelist and its plain-text converter), and an evaluation of Rust/ratatui options for richer rendering, clickable links, and mouse-selection feedback in the TUI detail view.
-tags: [tui, richtext, links, selection, ratatui, activecollab, research]
+tags: [activecollab, links, ratatui, research, richtext, selection, tui]
 visibility: private
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0001. Rich-text, links, and selection in the detail view — evidence
+# 0001. Rich-text rendering, link interaction, and mouse text-selection for the detail view — evidence and options
 
 ## Question
 

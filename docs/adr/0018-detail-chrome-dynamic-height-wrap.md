@@ -2,14 +2,13 @@
 type: ADR
 title: Detail chrome wraps via dynamic region heights, and the task name moves off the un-wrappable frame title
 description: Make the Detail user-header, footer, and assets rows word-wrap with Layout heights computed from the wrapped line count, and relocate the task-name header out of the ratatui Block title (single-line, un-wrappable) into a wrapped header line so a long name reflows instead of truncating.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, responsiveness, detail, wrap, layout, view]
+tags: [detail, layout, responsiveness, tui, view, wrap]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0018. Detail chrome — dynamic-height word-wrap; task name off the frame title
+# 0018. Detail chrome wraps via dynamic region heights, and the task name moves off the un-wrappable frame title
 
 ## Context
 

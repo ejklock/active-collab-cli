@@ -1,15 +1,14 @@
 ---
 type: ADR
 title: Refactor render.rs — decompose the meta-table god function, drop dead seams, relocate asset extraction
-description: A behavior-preserving maintainability pass — split the 100-line build_meta_table_rows into named helpers, remove the three #[allow(dead_code)] backward-compat line-builder wrappers (repointing their tests), and move extract_assets (data aggregation) out of the rendering module into the controller/domain layer.
+description: A behavior-preserving maintainability pass — split the 100-line build_meta_table_rows into named helpers, remove the three
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [refactor, render, controller, maintainability, complexity]
+tags: [complexity, controller, maintainability, refactor, render]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0016. Refactor render.rs — decompose, de-dead-code, relocate
+# 0016. Refactor render.rs — decompose the meta-table god function, drop dead seams, relocate asset extraction
 
 ## Context
 

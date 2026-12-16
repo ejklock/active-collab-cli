@@ -2,14 +2,13 @@
 type: ADR
 title: The agent skill is served by an `ac skill` CLI command; per-harness integrations are thin pointers to it
 description: A new `ac skill [name]` / `ac skill list` command prints the curated agent skill markdown embedded in the binary from the one canonical .claude/skills/ac-json/SKILL.md; every other harness (Codex, OpenCode, pi, Copilot, Cursor) integrates via a thin stub that defers to `ac skill ac-json` instead of copying the contract, and install-skill.sh writes those stubs at each harness's path.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [cli, agent, llm, skill, distribution, structure]
+tags: [agent, cli, distribution, llm, skill, structure]
 timestamp: 2026-07-03T00:00:00Z
 ---
 
-# 0057. The agent skill is served by an `ac skill` command; per-harness integrations are thin pointers
+# 0057. The agent skill is served by an `ac skill` CLI command; per-harness integrations are thin pointers to it
 
 > **Amended by [ADR 0059](/adr/0059-rename-skill-to-active-collab.md):** the skill was
 > renamed `ac-json` → `active-collab` (the command stays `ac`). Throughout this record,

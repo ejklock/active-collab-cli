@@ -2,14 +2,13 @@
 type: ADR
 title: First-paint-from-cache SWR on browse/mine entry (task-list snapshot cache)
 description: Cache the built open-tasks list per instance-set so entering browse/mine paints the last-known list instantly, then always revalidates in the background and swaps. Unblocks mine (which today fetches before the TUI opens) and refines ADR 0014's "never cache open tasks" — scoped to the entry paint only; refresh stays always-fetch.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, performance, cache, swr, controller, store, entry]
+tags: [cache, controller, entry, performance, store, swr, tui]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0017. First-paint-from-cache SWR on browse/mine entry
+# 0017. First-paint-from-cache SWR on browse/mine entry (task-list snapshot cache)
 
 ## Context
 

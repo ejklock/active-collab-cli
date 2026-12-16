@@ -3,8 +3,7 @@ type: BDR
 title: "Task list navigation: mouse, scroll, and bounded selection"
 description: How the TUI task list responds to keyboard, scroll, and mouse — selection stays in bounds and only Quit exits.
 status: Accepted
-superseded_by:
-tags: [tui, input, navigation]
+tags: [input, navigation, tui]
 timestamp: 2026-06-25T00:00:00Z
 ---
 

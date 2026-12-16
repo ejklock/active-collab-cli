@@ -2,14 +2,13 @@
 type: ADR
 title: The detail footer becomes two regions — a context-aware instruction line plus a thin transient status line
 description: hint_for_screen returns one hardcoded hint per screen and the compose status (Submitting / error) renders inline in the scrollable content, away from the eye. Split the footer into a contextual instruction line that changes by mode (browsing vs composing vs own-comment-focused) and a thin status line below it that surfaces transient state (Submitting, write error, clipboard-copied) in a fixed place. The instruction line keys off the Detail mode (compose / confirm_delete / focused own comment); the status line is a single derived string, cleared when idle.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, footer, render, comments, status, i18n]
+tags: [comments, footer, i18n, render, status, tui]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0038. A contextual footer instruction line plus a thin status line
+# 0038. The detail footer becomes two regions — a context-aware instruction line plus a thin transient status line
 
 ## Context
 

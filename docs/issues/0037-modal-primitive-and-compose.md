@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Reusable modal primitive + migrate the comment compose to it (centered overlay, dimmed backdrop)"
-description: Slice 1 of the comment modal. Add src/tui/widgets/modal.rs — a pure modal_area(frame, w, h) -> centered/clamped Rect + a render_modal helper that dims the backdrop (Modifier::DIM over the content cells), Clears the modal Rect, and draws a bordered box with title/body/in-box hint+status. Migrate the compose mode: reflow_detail stops appending compose_block_lines to the scrollable lines; view() renders a compose modal when compose.is_some() (title Novo/Editar comentário, the buffer, in-box Ctrl+S/Esc hint + Enviando…/error status). Compose key map + semantics unchanged.
+title: Reusable modal primitive + migrate the comment compose to it (centered overlay, dimmed backdrop)
+description: "Slice 1 of the comment modal. Add src/tui/widgets/modal.rs — a pure modal_area(frame, w, h) -> centered/clamped Rect + a render_modal helper that dims the backdrop (Modifier::DIM over the content cells), Clears the modal Rect, and draws a bordered box with title/body/in-box hint+status. Migrate the compose mode: reflow_detail stops appending compose_block_lines to the scrollable lines; view() renders a compose modal when compose.is_some() (title Novo/Editar comentário, the buffer, in-box Ctrl+S/Esc hint + Enviando…/error status). Compose key map + semantics unchanged."
 status: open
 labels: [tui, modal, overlay, compose, widget, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-28T00:00:00Z
 ---
 

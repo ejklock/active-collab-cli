@@ -4,8 +4,6 @@ title: "B1 — multi-instance project-name isolation: key the in-memory name map
 description: tasks_by_project flattens the per-instance project-name maps into one HashMap<i64,String> via extend(), so two instances sharing a numeric project_id with different names clobber each other and a group shows the wrong instance's name. Key the merged map by (instance_name, project_id) to honor the per-instance isolation ADR 0014 already decided and BDR 0008 Scenario 5 already specifies.
 status: closed
 labels: [controller, browse, cache, multi-instance, bugfix]
-blocked_by:
-tracker:
 timestamp: 2026-06-26T00:00:00Z
 ---
 

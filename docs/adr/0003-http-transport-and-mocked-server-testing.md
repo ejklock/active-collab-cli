@@ -2,10 +2,9 @@
 type: ADR
 title: HTTP transport (reqwest + rustls, no auto-redirect, host-gated token) tested against a mocked server
 description: How the Rust rewrite makes network calls and how the HTTP layer — including the token host-isolation NFR — is verified.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [architecture, http, security, testing, rust]
+tags: [architecture, http, rust, security, testing]
 timestamp: 2026-06-25T00:00:00Z
 ---
 

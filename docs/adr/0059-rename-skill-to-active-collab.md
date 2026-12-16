@@ -2,14 +2,13 @@
 type: ADR
 title: Rename the agent skill from ac-json to active-collab and sharpen its frontmatter description
 description: The single registered agent skill is renamed ac-json -> active-collab (the command stays `ac`; only the skill identifier changes) and its frontmatter description is rewritten to be trigger-rich so a harness activates it for the right requests. This updates the embedded registry name and include path, every per-harness install path (…/skills/active-collab/SKILL.md, .cursor/rules/active-collab.mdc), and the `ac skill active-collab` invocation. Amends the name/path parts of ADR 0057 and ADR 0058.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [cli, agent, llm, skill, naming, distribution]
+tags: [agent, cli, distribution, llm, naming, skill]
 timestamp: 2026-07-03T00:00:00Z
 ---
 
-# 0059. Rename the agent skill `ac-json` → `active-collab`; sharpen its description
+# 0059. Rename the agent skill from ac-json to active-collab and sharpen its frontmatter description
 
 ## Context
 

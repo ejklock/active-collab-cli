@@ -1,15 +1,13 @@
 ---
 type: BDR
-title: "Assets open on Ctrl/Cmd+click; the numeric 1-9 open and d+1-9 download shortcuts are removed"
+title: Assets open on Ctrl/Cmd+click; the numeric 1-9 open and d+1-9 download shortcuts are removed
 description: In the detail view, a Ctrl/Cmd/Super+left-click on an Anexos/Artefatos asset row opens that asset; a plain click does not open it (reserved for text selection). The numeric 1-9 open and d+1-9 download keyboard shortcuts and their footer hints are removed, so the interaction scales beyond nine assets.
 status: Accepted
-superseded_by:
-supersedes:
-tags: [tui, ux, mouse, assets, keybindings]
+tags: [assets, keybindings, mouse, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0019. Assets open on Ctrl/Cmd+click; numeric shortcuts removed
+# 0019. Assets open on Ctrl/Cmd+click; the numeric 1-9 open and d+1-9 download shortcuts are removed
 
 ## Context
 

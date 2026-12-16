@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "R1 — Config + SQLite store parity"
+title: R1 — Config + SQLite store parity
 description: rusqlite-backed instances/settings/task-cache on the existing on-disk schema.
 status: closed
 labels: [rust, store, parity]
 blocked_by: [1]
-tracker:
 timestamp: 2026-06-25T00:00:00Z
 ---
 

@@ -3,13 +3,11 @@ type: BDR
 title: "Detail chrome responsiveness: header, task title, footer, and artifacts wrap on narrow widths"
 description: On a narrow terminal the Detail screen's chrome — the user header bar, the task-name header, the status/hint footer, and the Anexos/Artefatos block — wraps text to the next line instead of truncating with an ellipsis. Region heights grow to fit the wrapped lines. Includes the Test Design matrix.
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, responsiveness, detail, wrap, view, behavior]
+tags: [behavior, detail, responsiveness, tui, view, wrap]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0012. Detail chrome responsiveness — wrap instead of truncate
+# 0012. Detail chrome responsiveness: header, task title, footer, and artifacts wrap on narrow widths
 
 Realizes [ADR 0018](/adr/0018-detail-chrome-dynamic-height-wrap.md). Extends the
 responsiveness line ([S7], U9 responsive name, D1 border-by-width) to the four

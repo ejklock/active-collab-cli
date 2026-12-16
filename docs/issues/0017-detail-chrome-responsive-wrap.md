@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Detail chrome responsiveness — wrap header, task title, footer, and artifacts on narrow widths"
+title: Detail chrome responsiveness — wrap header, task title, footer, and artifacts on narrow widths
 description: Make the Detail user-header bar, task-name header, status/hint footer, and Anexos/Artefatos rows word-wrap (with dynamic region heights) instead of truncating; relocate the task name off the un-wrappable frame title.
 status: closed
 labels: [tui, responsiveness, detail, wrap, view]
-blocked_by:
-tracker:
 timestamp: 2026-06-26T00:00:00Z
 ---
 

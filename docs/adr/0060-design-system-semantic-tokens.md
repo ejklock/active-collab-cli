@@ -2,14 +2,13 @@
 type: ADR
 title: Semantic design-system tokens with swappable palettes (Angie / Slate / Nord, dark + light)
 description: Replace the ad-hoc `const` colors in theme.rs with a role-named token layer (`Palette`) and three concrete palettes in dark and light. Every `*_style()` builder reads the active palette instead of a literal color, so a theme is a values change, not a code change. Ships Angie (GitHub-dark) as the default — the look the README demo already promises — with Slate & Amber and Nord Frost as opt-in choices selectable from Settings.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, ux, ratatui, design-system, theme, tokens, color]
+tags: [color, design-system, ratatui, theme, tokens, tui, ux]
 timestamp: 2026-07-06T00:00:00Z
 ---
 
-# 0060. Semantic design-system tokens with swappable palettes
+# 0060. Semantic design-system tokens with swappable palettes (Angie / Slate / Nord, dark + light)
 
 ## Context
 

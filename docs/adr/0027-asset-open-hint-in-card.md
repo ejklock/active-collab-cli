@@ -2,14 +2,13 @@
 type: ADR
 title: Move the asset-open hint into the Anexos card as an italic footnote
 description: Remove the "Ctrl/Cmd+click open asset" hint from the Detail footer and render it instead as an italic footnote inside the Anexos/Artefatos card, where the assets it describes actually live. The card geometry stays in lock-step with the click hit-test so asset open mapping is unaffected.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, ux, ratatui, detail, assets]
+tags: [assets, detail, ratatui, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0027. Asset-open hint inside the Anexos card
+# 0027. Move the asset-open hint into the Anexos card as an italic footnote
 
 ## Context
 

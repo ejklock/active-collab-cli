@@ -3,8 +3,7 @@ type: BDR
 title: "Browse navigation: a screen stack with bounded selection across screens"
 description: The Rust browse TUI navigates projects → tasks → detail via a pushdown screen stack, with keyboard and mouse, reproducing the Python Screen/Transition behavior.
 status: Accepted
-superseded_by:
-tags: [tui, navigation, parity, ux]
+tags: [navigation, parity, tui, ux]
 timestamp: 2026-06-25T00:00:00Z
 ---
 

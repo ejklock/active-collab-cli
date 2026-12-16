@@ -2,14 +2,13 @@
 type: ADR
 title: TUI visual redesign — vibrant dashboard (user header, unified lists, scrollbar)
 description: Evolve the parity-faithful TUI into a vibrant dashboard look — a logged-in-user header bar, a unified browse/mine table design with column headers, responsive columns, a visible scrollbar, accent colors, asset labels rendered as evident links, and Detail content composed of stacked rounded panels in a single scroll.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, ux, ratatui, design, theme]
+tags: [design, ratatui, theme, tui, ux]
 timestamp: 2026-06-25T15:00:00Z
 ---
 
-# 0009. TUI visual redesign — vibrant dashboard
+# 0009. TUI visual redesign — vibrant dashboard (user header, unified lists, scrollbar)
 
 ## Context
 

@@ -1,15 +1,14 @@
 ---
 type: ADR
 title: After a comment mutation, re-derive the thread from the server (LoadDetail refresh) — no optimistic UI
-description: On a successful create/edit/delete the app re-fetches the task+comments via the existing Cmd::LoadDetail { refresh: true } path instead of mutating the local comments vector optimistically. The server owns the comment id, created_on, resolved author, and HTML-normalized body — fabricating those locally risks divergence from what the server actually stored and rendered. The refresh path already exists, is single-flight, and is fast; one round-trip after submit is an acceptable cost for guaranteed consistency. Optimistic UI is deferred to a measured follow-up.
+description: "On a successful create/edit/delete the app re-fetches the task+comments via the existing Cmd::LoadDetail { refresh: true } path instead of mutating the local comments vector optimistically. The server owns the comment id, created_on, resolved author, and HTML-normalized body — fabricating those locally risks divergence from what the server actually stored and rendered. The refresh path already exists, is single-flight, and is fast; one round-trip after submit is an acceptable cost for guaranteed consistency. Optimistic UI is deferred to a measured follow-up."
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, comments, consistency, refresh, mutation]
+tags: [comments, consistency, mutation, refresh, tui]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0035. Server-truth refresh after a comment mutation (no optimistic UI)
+# 0035. After a comment mutation, re-derive the thread from the server (LoadDetail refresh) — no optimistic UI
 
 ## Context
 

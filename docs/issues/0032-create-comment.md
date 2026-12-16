@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Create a comment on the open task — multi-line compose, authenticated POST, server-truth refresh"
+title: Create a comment on the open task — multi-line compose, authenticated POST, server-truth refresh
 description: Slice 1 of comment authoring. Add the authenticated write seam (Http::authed_post + ActiveCollabClient::create_comment), the multi-line compose mode on Screen::Detail (c opens; Enter=newline; Ctrl+S submits; Esc cancels), the Cmd::SubmitComment effect + spawn, and the on-success LoadDetail refresh. Render the compose area + footer hint. The first WRITE operation in the app.
 status: closed
 labels: [tui, comments, write, compose, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-28T00:00:00Z
 ---
 

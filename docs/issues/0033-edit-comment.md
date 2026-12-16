@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "Edit your own comment — permission-aware [editar] affordance, pre-filled compose, authenticated PUT"
+title: Edit your own comment — permission-aware [editar] affordance, pre-filled compose, authenticated PUT
 description: Slice 2 of comment authoring. Render an [editar] click target on each comment authored by the current user (created_by_id == instance.user_id); activating it opens the compose mode pre-filled with the comment body and carrying its comment_id; Ctrl+S issues Http::authed_put + ActiveCollabClient::update_comment (PUT /api/v1/comments/{comment_id}); on 2xx the thread refreshes. Reuses the slice-1 compose machine.
 status: closed
 labels: [tui, comments, edit, write, slice]
 blocked_by: [0032]
-tracker:
 timestamp: 2026-06-28T00:00:00Z
 ---
 

@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Fix inline Anexos/Artefatos rows rendering as plain text (no link style) and reading as not clickable"
+title: Fix inline Anexos/Artefatos rows rendering as plain text (no link style) and reading as not clickable
 description: Regression from the derived asset label (ADR 0023, commit 3a961d6). The inline asset row `[n] ↗ {label}` no longer contains a URL token, so link_segments() finds nothing and styled_line_with_runs applies no link style — asset rows render plain and read as not clickable. Fix structurally per ADR 0032 (emit a RichStyle::Link run from the layout); add the missing end-to-end Ctrl/Cmd+click open test.
 status: closed
 labels: [tui, render, assets, link, regression, bug]
-blocked_by:
-tracker:
 timestamp: 2026-06-28T00:00:00Z
 ---
 

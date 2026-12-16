@@ -1,15 +1,14 @@
 ---
 type: ADR
-title: "Curated, minified JSON output for agent/LLM consumption (--json contract)"
+title: Curated, minified JSON output for agent/LLM consumption (--json contract)
 description: Replace the raw pretty-printed --json dump of get/current with a single curated, minified JSON contract shared by get/current/mine/browse, derived from the same helpers as the human renderer so JSON and text never drift, with --json on mine/browse forced non-interactive.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [cli, json, agent, llm, contract]
+tags: [agent, cli, contract, json, llm]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0011. Curated, minified JSON output for agent/LLM consumption
+# 0011. Curated, minified JSON output for agent/LLM consumption (--json contract)
 
 This record supersedes the raw `--json` dump behaviour of `get` / `current`
 (a behavior, not a prior ADR).

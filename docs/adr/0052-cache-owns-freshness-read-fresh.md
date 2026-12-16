@@ -2,14 +2,13 @@
 type: ADR
 title: The cache layer owns freshness — ProjectNamesCache gains a read_fresh(max_age) that does the TTL check inside, mirroring TaskListCache::read, so the caller stops doing age arithmetic
 description: The project-names SWR freshness check is split across two homes. ProjectNamesCache::read returns the raw fetched_at epoch and the caller (controller::fresh_project_names_cache_read) applies the TTL comparison itself — now_epoch_secs() - cached.fetched_at <= PROJECT_NAMES_TTL_SECS — so the "is this entry fresh?" policy lives in the controller, not the cache. The sibling TaskListCache::read(scope, key, max_age_secs) already does the age check INSIDE and returns None when stale, hiding fetched_at entirely. Align ProjectNamesCache with that established deep shape — add read_fresh(instance, max_age_secs) -> Option<CachedProjectNames> that owns the now - fetched_at <= max_age comparison; the controller helper collapses to open-store + read_fresh with no arithmetic. Behavior-preserving; the existing controller/cache specs are the characterization net.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [cache, swr, controller, refactor, locality, depth, freshness]
+tags: [cache, controller, depth, freshness, locality, refactor, swr]
 timestamp: 2026-07-01T00:00:00Z
 ---
 
-# 0052. The cache layer owns freshness (read_fresh)
+# 0052. The cache layer owns freshness — ProjectNamesCache gains a read_fresh(max_age) that does the TTL check inside, mirroring TaskListCache::read, so the caller stops doing age arithmetic
 
 ## Context
 

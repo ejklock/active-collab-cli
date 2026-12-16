@@ -2,14 +2,13 @@
 type: ADR
 title: Comment edit/delete affordances render as structurally-emitted colored links (edit cyan, delete destructive red); the delete-confirm modal presents Sim/Não buttons
 description: The [editar]/[excluir] tokens appended to an own comment's card header are currently plain text — they carry a click affordance but no visual signal that they are actionable, so they read as part of the timestamp line. Make them read as links — underlined, colored — with the style emitted STRUCTURALLY from the layout that places the tokens (the build_comment_card span), not re-detected from the rendered text (ADR 0032 discipline). Edit is non-destructive → SOFT_CYAN; delete is destructive → DUE_RED. Separately, relabel the delete-confirm modal's [confirmar]/[cancelar] buttons to a plain yes/no choice ([Sim]/[Não] in pt-BR, English keys Yes/No), a clearer and more universal confirm affordance.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, comments, affordance, link, style, theme, modal, confirm, i18n]
+tags: [affordance, comments, confirm, i18n, link, modal, style, theme, tui]
 timestamp: 2026-06-29T00:00:00Z
 ---
 
-# 0041. Comment affordances as colored links + Sim/Não confirm
+# 0041. Comment edit/delete affordances render as structurally-emitted colored links (edit cyan, delete destructive red); the delete-confirm modal presents Sim/Não buttons
 
 ## Context
 

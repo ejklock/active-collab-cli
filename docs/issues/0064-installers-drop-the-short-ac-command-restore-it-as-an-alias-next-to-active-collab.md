@@ -1,7 +1,7 @@
 ---
 type: Issue
 title: Installers drop the short ac command — restore it as an alias next to active-collab
-description: <One sentence — the change and its motivation.>
+description: The release installers name the binary active-collab only, so a curl install leaves no ac on PATH while the README and the agent skill call ac; install.sh, install.ps1 and the Makefile now also install ac beside it.
 status: closed
 timestamp: 2026-07-31T14:07:35Z
 ---

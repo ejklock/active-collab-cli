@@ -3,13 +3,12 @@ type: BDR
 title: "App-managed text selection: drag highlights text and copies it to the clipboard with feedback"
 description: Mouse press-drag-release selects text in the detail body; the app draws a highlight over the selection and copies it to the system clipboard on release, showing a copied confirmation. Supersedes the V3 mouse-capture toggle behavior.
 status: Accepted
-superseded_by:
-supersedes: [6]
-tags: [tui, ux, mouse, selection, clipboard]
+supersedes: 6
+tags: [clipboard, mouse, selection, tui, ux]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0015. App-managed text selection with drawn highlight + clipboard copy
+# 0015. App-managed text selection: drag highlights text and copies it to the clipboard with feedback
 
 <!-- Status lives in frontmatter. Observable behavior delivered by slice V6. -->
 

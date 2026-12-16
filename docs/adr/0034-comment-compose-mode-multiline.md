@@ -1,15 +1,14 @@
 ---
 type: ADR
 title: Multi-line comment compose is a mode on the Detail screen, driven by mode-aware key mapping in the shell
-description: The TUI has no text-input mode; the pure update() reacts to a fixed Msg vocabulary and the shell maps each crossterm key to a Msg context-free. Comment compose needs the same keys (Enter, printable chars) to mean text, not navigation, while composing. Model compose as an Option<Compose> field on Screen::Detail (not a new Screen variant) so it shares the open task's context and Back/Esc semantics stay local. Keep update() pure: the shell's handle_input_event reads the model's compose state and picks map_compose_key_event vs map_browse_key_event; both still emit Msgs. Enter inserts a newline, Ctrl+S submits (Cmd::SubmitComment), Esc cancels.
+description: "The TUI has no text-input mode; the pure update() reacts to a fixed Msg vocabulary and the shell maps each crossterm key to a Msg context-free. Comment compose needs the same keys (Enter, printable chars) to mean text, not navigation, while composing. Model compose as an Option<Compose> field on Screen::Detail (not a new Screen variant) so it shares the open task's context and Back/Esc semantics stay local. Keep update() pure: the shell's handle_input_event reads the model's compose state and picks map_compose_key_event vs map_browse_key_event; both still emit Msgs. Enter inserts a newline, Ctrl+S submits (Cmd::SubmitComment), Esc cancels."
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, model, events, compose, comments, input, ratatui]
+tags: [comments, compose, events, input, model, ratatui, tui]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0034. Multi-line comment compose as a mode on the Detail screen
+# 0034. Multi-line comment compose is a mode on the Detail screen, driven by mode-aware key mapping in the shell
 
 ## Context
 

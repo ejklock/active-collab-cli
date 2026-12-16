@@ -3,13 +3,11 @@ type: BDR
 title: "`ac skill` prints the embedded agent skill markdown; `ac skill list` enumerates the registry"
 description: Running `ac skill <name>` prints that skill's full markdown to stdout and exits 0; `ac skill list` prints one `name<TAB>description` line per registered skill; a bare `ac skill` prints the single registered skill (or lists when more than one); an unknown name errors on stderr and exits 2. The output is the exact bytes embedded from the canonical .claude/skills/ac-json/SKILL.md, needs no configured instance or network, and `skill` is a known command so a bare invocation is not rewritten to `get`.
 status: Accepted
-superseded_by:
-supersedes:
-tags: [cli, agent, llm, skill, non-interactive]
+tags: [agent, cli, llm, non-interactive, skill]
 timestamp: 2026-07-03T00:00:00Z
 ---
 
-# 0031. `ac skill` serves the embedded agent skill
+# 0031. `ac skill` prints the embedded agent skill markdown; `ac skill list` enumerates the registry
 
 > **Amended by [ADR 0059](/adr/0059-rename-skill-to-active-collab.md):** the single
 > registered skill was renamed `ac-json` → `active-collab`. The command mechanics below

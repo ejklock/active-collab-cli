@@ -2,14 +2,13 @@
 type: ADR
 title: Squared legend panels — replace rounded box-drawing corners crate-wide
 description: Change the six box-drawing corner glyphs in text_measure.rs from rounded (╭ ╮ ╰ ╯) to squared (┌ ┐ └ ┘). Every panel, card and comment box already embeds its label in the top rule and stacks directly on the surface with one blank pad row; squaring the corners is the last step that makes them read as the crisp "legend" panels the design system specifies. One constant change flows to every screen because the glyphs are single-homed (ADR 0049/0051).
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, ux, ratatui, design-system, panels, box-drawing]
+tags: [box-drawing, design-system, panels, ratatui, tui, ux]
 timestamp: 2026-07-06T00:00:00Z
 ---
 
-# 0061. Squared legend panels
+# 0061. Squared legend panels — replace rounded box-drawing corners crate-wide
 
 ## Context
 

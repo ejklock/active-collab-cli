@@ -5,7 +5,6 @@ description: Make the Rust binary the shipped app; remove the Python package; up
 status: closed
 labels: [rust, cutover, docs, ci]
 blocked_by: [8]
-tracker:
 timestamp: 2026-06-25T00:00:00Z
 ---
 

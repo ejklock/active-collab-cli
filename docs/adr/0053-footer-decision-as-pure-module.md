@@ -2,14 +2,13 @@
 type: ADR
 title: The detail-footer decision is one pure footer module — hint selection, transient status, and layout plan live behind a single footer::plan(screen, …) -> FooterPlan, and view.rs becomes draw-only over it
 description: The "what should the footer say and how tall is it" decision is spread across five pure helpers in view.rs — hint_for_screen (with the ADR 0039 §5 one-home suppression), detail_hint (the ADR 0038 priority ladder), is_own_comment_focused, detail_status_line (auth_error > copied), and FooterPlan::compute (height + stacking geometry) — and view() wires them together inline, including a Screen::Detail destructuring to derive the status line. The priority invariants are enforced by runtime peeking scattered across functions, not by one interface. The Detail side already has the pure detail_geometry + draw-only screens/detail.rs discipline, and the Tasks side the pure task_layout split; the footer has neither. Extract a pure src/tui/footer.rs owning the whole decision behind one deep footer::plan(screen, last_loaded, copied_feedback, width) -> FooterPlan; view() calls it once and the render_footer draw helpers (Frame) stay in view.rs as the draw-only adapter. Behavior-preserving — the existing hint/status/footer specs are the characterization net.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, footer, view, refactor, locality, depth, ratatui]
+tags: [depth, footer, locality, ratatui, refactor, tui, view]
 timestamp: 2026-07-01T00:00:00Z
 ---
 
-# 0053. The detail-footer decision is one pure footer module
+# 0053. The detail-footer decision is one pure footer module — hint selection, transient status, and layout plan live behind a single footer::plan(screen, …) -> FooterPlan, and view.rs becomes draw-only over it
 
 ## Context
 

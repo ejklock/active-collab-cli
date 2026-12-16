@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Asset hit-target is emitted structurally into the affordance registry; asset_panel_cmd_at becomes a lookup (slice 1)"
+title: Asset hit-target is emitted structurally into the affordance registry; asset_panel_cmd_at becomes a lookup (slice 1)
 description: build_detail_content emits one OpenAsset(asset.url) affordance span per asset content row (every wrapped continuation line of an asset carries the same url), using the layout's own row→idx knowledge. asset_panel_cmd_at stops re-calling section_lines()/asset_index_for_section_row() at click time and becomes a positional lookup over DetailContent.affordances. Observable click behavior (Ctrl/Cmd+click on any asset row opens asset.url) is unchanged. AffordanceKind gains OpenAsset(String) (and OpenUrl(String), used by slice 0046).
 status: closed
 labels: [tui, render, assets, hit-test, affordance, refactor, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-29T00:00:00Z
 ---
 

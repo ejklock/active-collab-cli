@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "V5 — body links render inline as text + visible URL, clickable from the visible region"
+title: V5 — body links render inline as text + visible URL, clickable from the visible region
 description: Replace the indirected '↗ Link N' body-link label with ActiveCollab-style inline 'text [url]' rendering; make the visible link region the click target so activation is robust; retire the separate link list for body links.
 status: closed
 labels: [tui, render, links, ux]
-blocked_by:
-tracker:
 timestamp: 2026-06-26T00:00:00Z
 ---
 

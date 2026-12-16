@@ -3,12 +3,11 @@ type: BDR
 title: "Rich-text wrap: each wrapped word keeps its own source emphasis, even when the word repeats or is a substring of a styled token"
 description: When a rich line wraps to the viewport, every wrapped fragment carries the emphasis of its source span by position — a word that appears more than once in the line with different styles keeps each occurrence's style, and a short word that happens to be a substring of a larger styled token does not inherit that token's style. Single-span wrap behavior and the CLI plain path are unchanged.
 status: Accepted
-superseded_by:
-tags: [tui, render, richtext, wrap]
+tags: [render, richtext, tui, wrap]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0023. Rich-text wrap preserves each word's own emphasis (repeated + substring words)
+# 0023. Rich-text wrap: each wrapped word keeps its own source emphasis, even when the word repeats or is a substring of a styled token
 
 <!-- Status lives in frontmatter. Implements ADR 0030. -->
 

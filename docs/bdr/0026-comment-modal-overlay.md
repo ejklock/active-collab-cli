@@ -1,15 +1,13 @@
 ---
 type: BDR
-title: "Comment compose and delete-confirm open as a centered modal overlay over a dimmed thread, sharing one reusable modal primitive"
+title: Comment compose and delete-confirm open as a centered modal overlay over a dimmed thread, sharing one reusable modal primitive
 description: Opening a comment compose (new or edit) or a delete-confirm renders a centered, bordered modal box over the Detail thread; the thread behind it is dimmed (still visible, not hidden) and the modal captures input. The compose modal shows the multi-line buffer with an in-box hint (Ctrl+S enviar · Esc cancelar) and the transient status (Enviando… / error) inside the box; Ctrl+S submits, Esc cancels, Enter inserts a newline. The confirm modal shows [confirmar]/[cancelar] buttons; clicking a button, or pressing Enter (confirm) / Esc (cancel), acts. Neither the compose field nor the confirm prompt appears in the scrollable content anymore. Both modals are drawn by the same reusable primitive.
 status: Accepted
-superseded_by:
-supersedes:
-tags: [tui, modal, overlay, comments, compose, confirm, render]
+tags: [comments, compose, confirm, modal, overlay, render, tui]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0026. Comment compose and delete-confirm as a centered modal overlay
+# 0026. Comment compose and delete-confirm open as a centered modal overlay over a dimmed thread, sharing one reusable modal primitive
 
 ## Context
 

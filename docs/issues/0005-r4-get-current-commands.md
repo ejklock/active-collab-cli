@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "R4 — get + current commands (fetch + render)"
+title: R4 — get + current commands (fetch + render)
 description: Parse task ref/branch, cache-first fetch, render task + comments with display flags.
 status: closed
 labels: [rust, cli, parity]
 blocked_by: [4]
-tracker:
 timestamp: 2026-06-25T00:00:00Z
 ---
 

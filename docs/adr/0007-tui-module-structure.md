@@ -2,10 +2,9 @@
 type: ADR
 title: Organize the TUI as a layered module tree under src/tui/
 description: Extract the flat view/draw code from tui/mod.rs into a layered module tree — view.rs, screens/, drawer.rs, theme.rs — restoring the screen-oriented structure lost in the Rust rewrite.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [architecture, tui, module-structure, ratatui]
+tags: [architecture, module-structure, ratatui, tui]
 timestamp: 2026-06-25T00:00:00Z
 ---
 

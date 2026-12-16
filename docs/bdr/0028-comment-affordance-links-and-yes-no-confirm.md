@@ -1,15 +1,13 @@
 ---
 type: BDR
-title: "Comment edit/delete affordances read as colored underlined links (own comments only); the delete-confirm modal presents Sim/Não"
+title: Comment edit/delete affordances read as colored underlined links (own comments only); the delete-confirm modal presents Sim/Não
 description: On an own comment's card header, [editar] renders as a soft-cyan underlined link and [excluir] as a destructive-red underlined link; on others' comments neither appears. The styling is emitted by the layout over the affordance span (structural), so it stays correct regardless of the token text. Ctrl/Cmd+click on the styled token still opens edit / requests delete (unchanged). The delete-confirm modal shows [Sim] and [Não] buttons; clicking Sim confirms the delete, Não cancels; Enter confirms, Esc cancels. All button strings resolve through i18n.
 status: Accepted
-superseded_by:
-supersedes:
-tags: [tui, comments, affordance, link, style, modal, confirm, i18n]
+tags: [affordance, comments, confirm, i18n, link, modal, style, tui]
 timestamp: 2026-06-29T00:00:00Z
 ---
 
-# 0028. Comment affordance links + Sim/Não confirm
+# 0028. Comment edit/delete affordances read as colored underlined links (own comments only); the delete-confirm modal presents Sim/Não
 
 ## Context
 

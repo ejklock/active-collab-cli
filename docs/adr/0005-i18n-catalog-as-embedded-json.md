@@ -2,9 +2,8 @@
 type: ADR
 title: The i18n message catalog is a per-locale JSON file embedded at compile time
 description: Translations live in rust/locales/<locale>.json (Laravel-style flat map), embedded into the single binary via include_str! and parsed once.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
 tags: [architecture, i18n, rust, structure]
 timestamp: 2026-06-25T00:00:00Z
 ---

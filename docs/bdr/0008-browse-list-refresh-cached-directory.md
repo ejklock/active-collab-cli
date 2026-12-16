@@ -3,12 +3,11 @@ type: BDR
 title: "Browse-list refresh: open tasks always fetched, project directory served from cache"
 description: A list refresh always re-fetches the open-tasks listing but serves project names from a per-instance TTL cache, issuing list_projects only on a cache miss/stale entry.
 status: Accepted
-superseded_by:
-tags: [tui, performance, cache, refresh, swr]
+tags: [cache, performance, refresh, swr, tui]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0008. Browse-list refresh: fresh tasks, cached project directory
+# 0008. Browse-list refresh: open tasks always fetched, project directory served from cache
 
 <!-- Status lives in frontmatter. Observable behavior delivered by slice R2. -->
 

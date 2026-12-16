@@ -3,8 +3,7 @@ type: BDR
 title: "Token host-isolation: the instance token reaches only its own host"
 description: The ActiveCollab API token is attached only to its instance host and never follows a redirect to another host.
 status: Accepted
-superseded_by:
-tags: [security, http, auth, parity]
+tags: [auth, http, parity, security]
 timestamp: 2026-06-25T00:00:00Z
 ---
 

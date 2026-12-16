@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "R7 — i18n (en + pt-BR) + asset open/download"
+title: R7 — i18n (en + pt-BR) + asset open/download
 description: Full message catalogs through all output; open assets and download with host-scoped auth.
+status: closed
 labels: [rust, i18n, assets, parity, security]
 blocked_by: [7]
-status: closed
-tracker:
 timestamp: 2026-06-25T00:00:00Z
 ---
 

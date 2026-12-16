@@ -1,15 +1,13 @@
 ---
 type: BDR
-title: "A non-interactive `comment` command posts a comment to a task as the logged-in user, from a -m flag or stdin, with a --json write result"
+title: A non-interactive `comment` command posts a comment to a task as the logged-in user, from a -m flag or stdin, with a --json write result
 description: Running `ac comment [TASK_REF] [-m TEXT] [--html] [--json] [--instance NAME]` posts a comment to the resolved task as the logged-in user (the instance token owner). The task is the explicit ref (URL or PROJECT_ID/TASK_ID) or, when omitted, the current git branch's task. The body comes from -m/--message or, absent that, from piped stdin (multi-line preserved); an empty body is a usage error (exit 2) with no write. By default the body is encoded to HTML (blank line to paragraph, newline to line break) before posting; --html sends it unchanged. Success prints a human confirmation, or with --json a minified {"ok":true,"comment_id":N,"task_id":N,"project_id":N}; failures (no body, no task, no instance, HTTP error) exit non-zero with no false success. The token reaches only the instance host.
 status: Accepted
-superseded_by:
-supersedes:
-tags: [cli, comments, write, agent, json, non-interactive]
+tags: [agent, cli, comments, json, non-interactive, write]
 timestamp: 2026-06-29T00:00:00Z
 ---
 
-# 0027. Non-interactive comment creation as the logged-in user
+# 0027. A non-interactive `comment` command posts a comment to a task as the logged-in user, from a -m flag or stdin, with a --json write result
 
 ## Context
 

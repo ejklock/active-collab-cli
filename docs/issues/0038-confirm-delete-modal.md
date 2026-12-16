@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "Migrate the delete-confirm to the reusable modal (buttons + Enter/Esc), out of the comment card"
-description: Slice 2 of the comment modal. build_detail_content stops rendering the inline [confirmar]/[cancelar] tokens in the comment card; view() renders a confirm modal via the slice-1 primitive when confirm_delete is Some(id) — title Excluir comentário?, body, and [confirmar]/[cancelar] buttons registered as modal click targets (reusing the Confirm/Cancel handlers). The confirm modal also accepts keys: Enter confirms, Esc cancels. Proves the modal primitive's reuse (second adapter = real seam).
+title: Migrate the delete-confirm to the reusable modal (buttons + Enter/Esc), out of the comment card
+description: "Slice 2 of the comment modal. build_detail_content stops rendering the inline [confirmar]/[cancelar] tokens in the comment card; view() renders a confirm modal via the slice-1 primitive when confirm_delete is Some(id) — title Excluir comentário?, body, and [confirmar]/[cancelar] buttons registered as modal click targets (reusing the Confirm/Cancel handlers). The confirm modal also accepts keys: Enter confirms, Esc cancels. Proves the modal primitive's reuse (second adapter = real seam)."
 status: open
 labels: [tui, modal, overlay, confirm, delete, slice]
 blocked_by: [0037]
-tracker:
 timestamp: 2026-06-28T00:00:00Z
 ---
 

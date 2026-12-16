@@ -2,14 +2,14 @@
 type: ADR
 title: App-managed text selection with a drawn highlight and clipboard copy
 description: Replace the V3 mouse-capture toggle (ADR 0012) with app-managed selection — keep mouse capture on, track press/drag/release, draw a reverse-video highlight over selected cells, and copy the selected text to the system clipboard via arboard — so the operator gets real visual feedback while selecting.
+owner: Evaldo Klock
 status: Accepted
-supersedes: [0012]
-superseded_by:
-tags: [tui, ux, ratatui, crossterm, mouse, selection, clipboard]
+supersedes: 0012
+tags: [clipboard, crossterm, mouse, ratatui, selection, tui, ux]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0021. App-managed text selection with drawn highlight + clipboard copy
+# 0021. App-managed text selection with a drawn highlight and clipboard copy
 
 ## Context
 
