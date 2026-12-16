@@ -11,6 +11,14 @@ pre-cutover Python package's history is preserved verbatim under
 version numbers are a separate line and do not continue into the Rust crate
 (issue 0055).
 
+## [0.12.11] - 2026-12-16
+
+### Fixed
+
+- The `ac mine` TUI, left open past midnight, refreshes its date on reload:
+  a task due the day before moves from "due today" to "overdue 1 day"
+  instead of keeping the date the screen opened with.
+
 ## [0.12.10] - 2026-11-29
 
 ### Fixed
