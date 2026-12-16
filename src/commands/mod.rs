@@ -8,6 +8,7 @@ mod resolve;
 mod setup;
 mod skill;
 mod task;
+mod task_create;
 pub(crate) mod time;
 
 pub(crate) use attach::{task_attach_core, upload_files, UploadFailure, UploadReporter};
@@ -32,6 +33,8 @@ pub(crate) use skill::{skill_output, SKILLS};
 pub(crate) use task::{current_core, get_core, task_set_core, DisplayFlags};
 #[cfg(test)]
 pub(crate) use task::{do_get_task, load_task};
+use task::{resolve_assignee_arg, resolve_task_list};
+pub(crate) use task_create::{task_create_core, TaskCreateRequest};
 pub(crate) use time::time_log_core;
 
 #[cfg(test)]

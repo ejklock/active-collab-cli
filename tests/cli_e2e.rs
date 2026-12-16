@@ -1,5 +1,6 @@
 use serde_json::Value;
-use std::process::Output;
+use std::io::Write;
+use std::process::{Output, Stdio};
 use wiremock::MockServer;
 
 #[path = "support/ac_env.rs"]
@@ -8,7 +9,7 @@ mod ac_env;
 mod mock_collab;
 
 use ac_env::Env;
-use mock_collab::{mount_routes, Fixture, COMMENT_TEXT};
+use mock_collab::{mount_routes, Fixture, COMMENT_TEXT, CREATED_TASK_ID};
 
 const TASK_ROUTE: &str = "/api/v1/projects/10/tasks/101";
 
@@ -166,4 +167,74 @@ async fn task_set_list_with_an_unknown_name_fails_and_sends_no_update() {
     assert!(!output.status.success(), "{output:?}");
     assert!(stderr_of(&output).contains("nowhere"), "{output:?}");
     assert_eq!(task_puts(&server).await.len(), 0);
+}
+
+async fn created_tasks(server: &MockServer) -> Vec<Value> {
+    server
+        .received_requests()
+        .await
+        .unwrap()
+        .iter()
+        .filter(|request| {
+            request.method.as_str() == "POST" && request.url.path() == "/api/v1/projects/10/tasks"
+        })
+        .map(|request| serde_json::from_slice(&request.body).unwrap())
+        .collect()
+}
+
+#[tokio::test]
+async fn task_create_reads_a_dash_body_from_stdin_and_prints_the_ref() {
+    let (server, env) = seeded_env().await;
+    let mut child = env
+        .command()
+        .args(["task", "create", "--project", "10", "--name", "New"])
+        .args(["--list", "review", "--body", "-", "--json"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"from stdin")
+        .unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let json: Value = serde_json::from_str(&stdout_of(&output)).unwrap();
+    assert_eq!(json["ref"], format!("10/{CREATED_TASK_ID}"), "{json}");
+    assert_eq!(
+        created_tasks(&server).await,
+        vec![serde_json::json!({ "name": "New", "body": "<p>from stdin</p>", "task_list_id": 6 })]
+    );
+}
+
+#[tokio::test]
+async fn task_create_without_a_body_does_not_wait_on_an_open_stdin() {
+    let (server, env) = seeded_env().await;
+    let mut child = env
+        .command()
+        .args(["task", "create", "--project", "10", "--name", "New"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .spawn()
+        .unwrap();
+    let held_open = child.stdin.take();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    let status = loop {
+        if let Some(status) = child.try_wait().unwrap() {
+            break status;
+        }
+        if std::time::Instant::now() > deadline {
+            child.kill().unwrap();
+            panic!("task create waited on stdin");
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    };
+    drop(held_open);
+    assert!(status.success());
+    assert_eq!(
+        created_tasks(&server).await,
+        vec![serde_json::json!({ "name": "New" })]
+    );
 }

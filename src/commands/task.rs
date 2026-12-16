@@ -580,7 +580,7 @@ async fn read_task_lists(
 /// Resolve `--list` against the project's task lists, read once. Exit code 2
 /// for an unknown or ambiguous list (the candidates are printed), 1 for a
 /// failed read.
-async fn resolve_task_list(
+pub(super) async fn resolve_task_list(
     arg: &str,
     project_id: i64,
     client: &ActiveCollabClient,
@@ -619,7 +619,7 @@ async fn resolve_task_list(
 
 /// Resolve `--assignee` to a user id, printing the usage error (exit 2) when
 /// it names no user or several.
-async fn resolve_assignee_arg(
+pub(super) async fn resolve_assignee_arg(
     arg: &str,
     client: &ActiveCollabClient,
     err: &mut dyn Write,

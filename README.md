@@ -27,6 +27,8 @@ for Linux, macOS and Windows. No interpreter or runtime is required.
   attachments.
 - `ac time log` and `ac time report`: log hours, and export a period's hours as
   XLSX or CSV.
+- `ac task create`: add a task to a project, with a description, task list,
+  assignee and estimate.
 - `--json` on every read command, for scripts and agents.
 - `ac mcp`: the same commands as MCP tools (`ac_read`, `ac_write`,
   `ac_download_attachments`), installed in one step by the
@@ -392,7 +394,8 @@ piped one-liner stays non-interactive and defaults to project. To install into a
 pi profile, use `--scope project --dir ~/.pi/agent-profiles/<name>`.
 
 > The skill grants an agent no access beyond the CLI commands you already run
-> yourself, including the ones that write (`ac comment`, `ac time log`, `ac task set`).
+> yourself, including the ones that write (`ac comment`, `ac time log`,
+> `ac task set`, `ac task create`).
 
 ### Plugins
 
@@ -442,7 +445,7 @@ exactly what the matching `--json` command prints.
 | Tool | Operations |
 |---|---|
 | `ac_read` | `get`, `current`, `mine` |
-| `ac_write` | `comment`, `log_time`, `set_task`, `time_report` |
+| `ac_write` | `comment`, `log_time`, `set_task`, `create_task`, `time_report`, `attach_task` |
 | `ac_download_attachments` | downloads a task's attachments to a local directory (`ref`, `attachments_dir`, `instance`) |
 
 `ac_download_attachments` writes files on the machine running `ac mcp`, so it is

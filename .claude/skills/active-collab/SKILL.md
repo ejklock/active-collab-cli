@@ -1,6 +1,6 @@
 ---
 name: active-collab
-description: Read ActiveCollab task data — a task, your assignments, comments, or projects — as machine-readable JSON from the `ac` CLI, non-interactively without the TUI. Use when an agent or script needs to fetch a task by id or URL, list the logged-in user's open tasks, read the task for the current git branch, or browse projects, and wants structured JSON instead of the interactive terminal UI. Covers `ac get`, `ac current`, `ac mine`, and `ac browse` with `--json` — the curated minified schemas, the round-trippable `ref`, and the cache/`--no-comments` flags. Also covers posting a comment with `ac comment`, whose body is plain text by default (a blank line starts a new paragraph, a newline is a line break) and can be posted as raw HTML unchanged with the opt-in `--html` flag.
+description: Read ActiveCollab task data — a task, your assignments, comments, or projects — as machine-readable JSON from the `ac` CLI, non-interactively without the TUI. Use when an agent or script needs to fetch a task by id or URL, list the logged-in user's open tasks, read the task for the current git branch, or browse projects, and wants structured JSON instead of the interactive terminal UI. Covers `ac get`, `ac current`, `ac mine`, and `ac browse` with `--json` — the curated minified schemas, the round-trippable `ref`, and the cache/`--no-comments` flags. Also covers posting a comment with `ac comment`, whose body is plain text by default (a blank line starts a new paragraph, a newline is a line break) and can be posted as raw HTML unchanged with the opt-in `--html` flag, and creating a task with `ac task create`.
 ---
 
 # ac --json — agent read contract
@@ -25,7 +25,7 @@ exactly what the matching `--json` command prints.
 | Tool | Operations | Instead of |
 |---|---|---|
 | `ac_read` | `get` · `current` · `mine` | `ac get` · `ac current` · `ac mine` with `--json` |
-| `ac_write` | `comment` · `log_time` · `set_task` · `time_report` · `attach_task` | `ac comment` · `ac time log` · `ac task set` · `ac time report` · `ac task attach` |
+| `ac_write` | `comment` · `log_time` · `set_task` · `create_task` · `time_report` · `attach_task` | `ac comment` · `ac time log` · `ac task set` · `ac task create` · `ac time report` · `ac task attach` |
 | `ac_download_attachments` | no `operation`; takes `ref` | `ac get --download-attachments --json` |
 
 The parameters of each operation are in the section `MCP server — ac mcp` below.
@@ -243,6 +243,31 @@ In the TUI compose of a new comment, Ctrl+O opens a path field: Enter adds the
 file, Backspace on an empty field removes the last one, Esc closes the field.
 After a failed send the text stays: fix it or the files and send again.
 
+## Creating a task — `ac task create`
+
+`ac task create --project <PROJECT_ID> --name "<name>"` creates a task as the
+logged-in user. Optional fields:
+
+| Flag | Effect |
+|---|---|
+| `-m`, `--body <text>` | the description, encoded like a comment body; `-` reads it from stdin |
+| `--html` | send the body unchanged, as in `ac comment` |
+| `--list <id\|name>` | the task list of the project, matched as in `ac task set --list` |
+| `--assignee <id\|name>` | a user id, or a display name matched exactly, ignoring case |
+| `--estimate <hours>` | zero or more; set with the instance's default job type |
+
+Unlike `ac comment`, a missing body is not read from stdin: the task is created
+without a description. An empty name, a bad project id or estimate, or an unknown
+or ambiguous list or assignee exits 2 and creates nothing.
+
+```bash
+ac task create --project 665 --name "Fix the footer" -m "Seen on mobile." --list "To do" --estimate 2 --json
+# {"estimate":2.0,"name":"Fix the footer","ok":true,"project_id":665,"ref":"665/75159","task_id":75159,"task_list":"To do","task_list_id":8852,"url":"https://collab.example.com/projects/665/tasks/75159"}
+```
+
+Creating is not idempotent. After an error that is not an exit 2, such as a
+timeout, check the project before you repeat the command: the task may exist.
+
 ## MCP server — `ac mcp`
 
 `ac mcp` serves the same commands as MCP tools over stdio, so a harness calls
@@ -259,7 +284,7 @@ every other operation needs `instance` only when several instances are configure
 | Tool | Hint | Operations (parameters) |
 |---|---|---|
 | `ac_read` | read-only | `get` (`ref`, `no_comments`, `refresh`, `no_dependencies` to skip the parents/children lookup) · `current` (optional `branch`, else the git branch of the server's working directory) · `mine` (optional `labels`, an array of label names that must all match, and `task_list`, a list id or name, and `phase`, one of the four phase keys; same rules as `--label`, `--task-list` and `--phase`) |
-| `ac_write` | destructive | `comment` (`ref`, `body`, `html`, `attachments`: local paths) · `attach_task` (`ref`, `attachments`) · `log_time` (`ref`, `hours`, `date`, `summary`, `job_type`) · `set_task` (`ref`, `status`, `assignee`, `estimate`, `list`) · `time_report` (`period` or `start` + `end`, `format`) |
+| `ac_write` | destructive | `comment` (`ref`, `body`, `html`, `attachments`: local paths) · `attach_task` (`ref`, `attachments`) · `log_time` (`ref`, `hours`, `date`, `summary`, `job_type`) · `set_task` (`ref`, `status`, `assignee`, `estimate`, `list`) · `create_task` (`project_id`, `name`, `body`, `html`, `list`, `assignee`, `estimate`) · `time_report` (`period` or `start` + `end`, `format`) |
 | `ac_download_attachments` | writes files, idempotent | `ref`, `attachments_dir` (default: the per-task temp path), `instance`; no `operation` field. Fetches the attachments of the task and of its comments, plus inline images. Returns what `ac get --download-attachments --json` prints. `ac_read` `get` does not download. |
 
 `ac task set <ref> --list <id|name>` (and `set_task` `list`) moves a task to another task list of its project: an all-digits value is a list id, any other value a list name matched exactly, ignoring case. An unknown or ambiguous list exits 2, prints the candidates and sends no write. The `--json` result then carries `task_list_id` and `task_list` (the list name). In the interactive TUI task detail, `l` opens a searchable picker that moves the task to another list.
