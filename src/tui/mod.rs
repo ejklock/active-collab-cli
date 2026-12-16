@@ -530,7 +530,12 @@ async fn load_mine_tasks(
     let rows =
         controller::attach_project_names(&db_path, crate::commands::mine_rows_of(&lists, &mapping));
     let loaded_at = crate::store::now_brt_iso();
-    let _ = tx.send(Msg::LoadedMineTasks { rows, loaded_at });
+    let today = chrono::Local::now().date_naive();
+    let _ = tx.send(Msg::LoadedMineTasks {
+        rows,
+        loaded_at,
+        today,
+    });
     let hours = crate::commands::collect_mine_hours(&lists, &http).await;
     let _ = tx.send(Msg::LoadedMineHours { hours });
 }

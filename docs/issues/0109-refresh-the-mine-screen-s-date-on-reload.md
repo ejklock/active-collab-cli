@@ -21,3 +21,7 @@ Excluded: a timer that redraws at midnight without a reload.
 ### Acceptance
 
 - After a reload on a later day, the bucket headers and the cards' due text both count from the new date; the pure `update` stays free of a clock read (the date arrives as data).
+
+### Decision
+
+- The date arrives with the reload: `Msg::LoadedMineTasks` gains a `today: chrono::NaiveDate` field that the shell fills in `load_mine_tasks` (`src/tui/mod.rs`) from `chrono::Local::now().date_naive()`, the same clock `run_mine` uses to open the screen. `handle_loaded_mine_tasks` stores it in `due_today` before `order_by_bucket`, so the bucket order, the headers and the card due text all count from the reload date. A separate date message was rejected: it would add an ordering dependency between two messages for one fact.

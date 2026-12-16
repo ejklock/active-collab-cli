@@ -10851,6 +10851,50 @@ mod mine_bucket_drawing {
             .unwrap_or_else(|| panic!("no line with {needle:?} in:\n{screen}")) as u16
     }
 
+    fn reload_on(model: Model, rows: Vec<MineTableRow>, today: chrono::NaiveDate) -> Model {
+        update(
+            model,
+            Msg::LoadedMineTasks {
+                rows,
+                loaded_at: "2026-11-12T08:00:00".into(),
+                today,
+            },
+        )
+        .0
+    }
+
+    #[test]
+    fn mine_reload_on_a_later_day_renders_the_overdue_header_and_due_text() {
+        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
+        set_language("en");
+        let rows = || vec![row(1, Some("2026-11-11"), None, None)];
+        let mut model = mine(rows(), 100, 30);
+        let before = draw(&mut model, 100, 30);
+        assert!(before.contains("Today (1)"), "{before}");
+        assert!(!before.contains("Overdue ("), "{before}");
+        assert!(before.contains(" today"), "{before}");
+
+        let next_day = today().succ_opt().unwrap();
+        let mut reloaded = reload_on(model, rows(), next_day);
+        let after = draw(&mut reloaded, 100, 30);
+        assert!(after.contains("Overdue (1)"), "{after}");
+        assert!(!after.contains("Today ("), "{after}");
+        assert!(after.contains("overdue 1 day"), "{after}");
+    }
+
+    #[test]
+    fn mine_reload_on_the_same_day_renders_the_same_headers_and_due_text() {
+        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
+        set_language("en");
+        let rows = || vec![row(1, Some("2026-11-11"), None, None)];
+        let model = mine(rows(), 100, 30);
+        let mut reloaded = reload_on(model, rows(), today());
+        let after = draw(&mut reloaded, 100, 30);
+        assert!(after.contains("Today (1)"), "{after}");
+        assert!(after.contains(" today"), "{after}");
+        assert!(!after.contains("overdue"), "{after}");
+    }
+
     #[test]
     fn mine_list_bucket_headers_appear_only_for_non_empty_buckets() {
         let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
@@ -11845,6 +11889,7 @@ mod kanban_chrome_tests {
             Msg::LoadedMineTasks {
                 rows: vec![row(1, false)],
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         );
         let screen = draw(&loaded, 120, 30);
@@ -11919,6 +11964,7 @@ mod mine_refresh_frame_tests {
             Msg::LoadedMineTasks {
                 rows: vec![row()],
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         )
         .0
@@ -12302,6 +12348,7 @@ mod kanban_vertical_frame_tests {
             Msg::LoadedMineTasks {
                 rows: rows(),
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         )
         .0
@@ -12412,6 +12459,7 @@ mod kanban_vertical_frame_tests {
             Msg::LoadedMineTasks {
                 rows: box_rows(),
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         )
         .0;
@@ -12634,6 +12682,7 @@ mod kanban_vertical_frame_tests {
             Msg::LoadedMineTasks {
                 rows: due_rows(),
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         )
         .0;
@@ -12673,6 +12722,7 @@ mod kanban_vertical_frame_tests {
             Msg::LoadedMineTasks {
                 rows: due_rows(),
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         )
         .0;
@@ -12775,6 +12825,7 @@ mod kanban_narrow_frame_tests {
             Msg::LoadedMineTasks {
                 rows: rows(),
                 loaded_at: "2026-11-25T10:00:00".into(),
+                today: today(),
             },
         )
         .0
