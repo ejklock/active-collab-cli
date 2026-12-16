@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "TUI surfaces HTTP 401 in the thin status line → guide the user to `ac setup add` (slice 3)"
+title: TUI surfaces HTTP 401 in the thin status line → guide the user to `ac setup add` (slice 3)
 description: On a detail load/refresh or a comment mutation that returns HTTP 401, the TUI sets an auth-error flag whose message renders in the existing thin status line (ADR 0038), pointing the user to re-authenticate with `ac setup add`, instead of silently showing an empty detail or the generic "failed to post comment" copy. No in-app re-auth modal. Reuses the HTTP_UNAUTHORIZED constant and the i18n message from issue 0042.
 status: closed
 labels: [auth, tui, error-handling, slice]
 blocked_by: 0042, 0043
-tracker:
 timestamp: 2026-06-29T00:00:00Z
 ---
 

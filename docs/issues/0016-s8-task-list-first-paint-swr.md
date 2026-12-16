@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "S8 — task-list first-paint-from-cache SWR on browse/mine entry"
+title: S8 — task-list first-paint-from-cache SWR on browse/mine entry
 description: Add a TaskListCache snapshot of the built open-tasks list; on entering browse/mine paint it instantly and always revalidate in the background. Unblock mine (today it fetches before the TUI opens). Refresh is unchanged.
 status: closed
 labels: [tui, performance, cache, swr, entry]
-blocked_by:
-tracker:
 timestamp: 2026-06-26T00:00:00Z
 ---
 

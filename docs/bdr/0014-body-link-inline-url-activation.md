@@ -1,14 +1,13 @@
 ---
 type: BDR
-title: "Body links render inline as text + visible URL and activate from the visible region"
+title: Body links render inline as text + visible URL and activate from the visible region
 description: The detail view renders a body link as 'text [url]' inline (the URL visible and copyable) and opens it when the visible link region is clicked; the indirected '↗ Link N' label is retired for body links.
 status: Accepted
-superseded_by:
-tags: [tui, render, links, ux]
+tags: [links, render, tui, ux]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0014. Body links: inline URL + activation from the visible region
+# 0014. Body links render inline as text + visible URL and activate from the visible region
 
 <!-- Status lives in frontmatter. Observable behavior delivered by slice V5. -->
 

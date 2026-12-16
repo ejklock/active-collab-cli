@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "C1 — bare `ac` in a TTY defaults to mine"
+title: C1 — bare `ac` in a TTY defaults to mine
 description: When no subcommand is given and both streams are a terminal, dispatch mine; otherwise keep help+exit-2.
 status: closed
 labels: [cli, tty, ux]
-blocked_by:
-tracker:
 timestamp: 2026-06-26T00:00:00Z
 ---
 

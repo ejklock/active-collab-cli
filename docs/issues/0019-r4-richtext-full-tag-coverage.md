@@ -4,8 +4,6 @@ title: "R4 — rich-text completeness: tables, strikethrough, underline, preform
 description: Extend the richtext HTML→styled-line mapper to the remaining ActiveCollab allowed tags (table/tr/td/th, strike/del, u, pre), mirroring ActiveCollab's own toPlainText mapping with real terminal styling instead of stripping them.
 status: closed
 labels: [tui, render, richtext]
-blocked_by:
-tracker:
 timestamp: 2026-06-26T00:00:00Z
 ---
 

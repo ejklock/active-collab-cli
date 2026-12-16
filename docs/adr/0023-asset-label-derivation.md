@@ -2,14 +2,13 @@
 type: ADR
 title: Derive the Anexos/Artefatos label from anchor text, then a real filename, then the host
 description: Stop labeling a non-file link by its URL tail (e.g. "edit?tab=t.0"); derive an asset's display label as anchor text when present, else a real downloadable filename, else the URL host — never a query-string tail.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, detail, assets, ux]
+tags: [assets, detail, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0023. Asset label: anchor text → real filename → host
+# 0023. Derive the Anexos/Artefatos label from anchor text, then a real filename, then the host
 
 ## Context
 

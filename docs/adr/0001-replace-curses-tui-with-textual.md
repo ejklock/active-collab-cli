@@ -2,12 +2,14 @@
 type: ADR
 title: Replace the curses TUI with Textual
 description: Re-platform the TUI rendering/input layer from curses onto Textual for cross-platform mouse and async.
+owner: Evaldo Klock
 status: Superseded
-supersedes:
 superseded_by: 0002
-tags: [architecture, tui, textual]
+tags: [architecture, textual, tui]
 timestamp: 2026-06-25T00:00:00Z
 ---
+
+> **SUPERSEDED — do not act on this record.** Replaced by [0002](0002-rewrite-in-rust-with-ratatui.md).
 
 # ADR 0001 — Replace the curses TUI with Textual
 

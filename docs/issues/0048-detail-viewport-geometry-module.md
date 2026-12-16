@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Detail viewport↔content geometry becomes one pure src/tui/detail_geometry.rs; the row→line_idx mapping and text_top=2 stop being copied across hit_test, is_in_body_area, and extract_selected_text"
+title: Detail viewport↔content geometry becomes one pure src/tui/detail_geometry.rs; the row→line_idx mapping and text_top=2 stop being copied across hit_test, is_in_body_area, and extract_selected_text
 description: Extract the detail content viewport mapping (DETAIL_TEXT_TOP, content_height, is_in_content, row_to_line_idx) into a pure src/tui/detail_geometry.rs taking primitives (offset, viewport_rows, row) — no Model. hit_test::viewport_to_line_col, is_in_body_area, and extract_selected_text all derive from it, so the mapping lives once and the text_top=2 magic literal is single-homed. Behavior (click resolution, in-body predicate, selection, copy) is unchanged.
 status: closed
 labels: [tui, geometry, viewport, refactor, locality, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-30T00:00:00Z
 ---
 

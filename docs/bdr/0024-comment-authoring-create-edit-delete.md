@@ -3,13 +3,11 @@ type: BDR
 title: "Comment authoring: create a multi-line comment, edit and delete your own, with a server-truth refresh after each mutation"
 description: From the detail view of an open task, pressing c opens a multi-line compose area (Enter inserts a newline, Ctrl+S submits, Esc cancels); submitting posts the comment and the thread reloads from the server to show it. Each of the user's own comments shows an [editar] and [excluir] affordance (absent on others' comments); [editar] opens the compose pre-filled and Ctrl+S saves; [excluir] asks to confirm, then removes it. After any successful create/edit/delete the thread is re-derived from a fresh server fetch. A failed write keeps the typed text, shows an inline error, and never crashes.
 status: Accepted
-superseded_by:
-supersedes:
-tags: [tui, comments, write, compose, edit, delete, mutation]
+tags: [comments, compose, delete, edit, mutation, tui, write]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0024. Comment authoring: create, edit, and delete with server-truth refresh
+# 0024. Comment authoring: create a multi-line comment, edit and delete your own, with a server-truth refresh after each mutation
 
 ## Context
 

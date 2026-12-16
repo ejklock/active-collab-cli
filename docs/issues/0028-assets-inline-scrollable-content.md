@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Assets render inline in the globally-scrollable detail content (retire the fixed asset panel + cap)"
+title: Assets render inline in the globally-scrollable detail content (retire the fixed asset panel + cap)
 description: Fold the Anexos/Artefatos list out of the fixed bottom panel and into the single globally-scrollable detail content so every attachment is reachable by scrolling; replace the fixed-panel asset click with the scroll-aware (offset) hit-test the body links use; retire ASSET_PANEL_MAX_ROWS, apply_cap, the panel height and block render; carry the D1d breathing room and the D1f italic hint inline.
 status: closed
 labels: [tui, ux, detail, assets, scroll, layout]
-blocked_by:
-tracker:
 timestamp: 2026-06-27T00:00:00Z
 ---
 

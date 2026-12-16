@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Replace Screen::Detail's two independent overlay Options (compose, confirm_delete) with one typed DetailOverlay enum so the composing-and-confirming-delete state is unrepresentable"
-description: Screen::Detail carries compose: Option<Compose> and confirm_delete: Option<i64> as two independent fields for two mutually-exclusive overlays; both can be Some at once (an illegal state) and mutual exclusion is upheld only by a manual two-field clear. Introduce enum DetailOverlay { None, Compose(Compose), ConfirmDelete { comment_id } } and a single overlay field, with accessors (compose/compose_mut/confirm_delete_id/is_compose/is_confirm). focused_comment stays separate. Pure representation change — key routing, compose lifecycle, delete-confirm flow, and modal/footer rendering are unchanged.
+title: Replace Screen::Detail's two independent overlay Options (compose, confirm_delete) with one typed DetailOverlay enum so the composing-and-confirming-delete state is unrepresentable
+description: "Screen::Detail carries compose: Option<Compose> and confirm_delete: Option<i64> as two independent fields for two mutually-exclusive overlays; both can be Some at once (an illegal state) and mutual exclusion is upheld only by a manual two-field clear. Introduce enum DetailOverlay { None, Compose(Compose), ConfirmDelete { comment_id } } and a single overlay field, with accessors (compose/compose_mut/confirm_delete_id/is_compose/is_confirm). focused_comment stays separate. Pure representation change — key routing, compose lifecycle, delete-confirm flow, and modal/footer rendering are unchanged."
 status: closed
 labels: [tui, model, state-machine, refactor, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-30T00:00:00Z
 ---
 

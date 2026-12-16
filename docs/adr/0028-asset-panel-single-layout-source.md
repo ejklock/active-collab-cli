@@ -2,14 +2,13 @@
 type: ADR
 title: Give the Anexos/Artefatos panel one layout source of truth (asset_panel module)
 description: A behavior-preserving deepening — replace the three parallel encodings of the asset-panel row composition (the renderer pushes rows, the height function counts them, the model hit-test walks them) with a single pure layout function in a new src/tui/screens/asset_panel.rs module. The renderer maps the layout to lines, the height is its length, and the click hit-test indexes it, so the renderer/height/hit-test can no longer drift.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [refactor, tui, ratatui, detail, assets, layout, maintainability, complexity]
+tags: [assets, complexity, detail, layout, maintainability, ratatui, refactor, tui]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0028. One layout source of truth for the Anexos/Artefatos panel
+# 0028. Give the Anexos/Artefatos panel one layout source of truth (asset_panel module)
 
 > **Amended by [ADR 0029](/adr/0029-assets-inline-in-scrollable-detail-content.md)
 > (2026-06-27).** The core decision — one composition source (`asset_panel::layout`

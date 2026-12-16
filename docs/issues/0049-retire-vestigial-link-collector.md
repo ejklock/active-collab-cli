@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Retire the vestigial LinkCollector — delete the write-only struct and the nine collector parameters threaded through the render/richtext rich-text pipeline"
+title: Retire the vestigial LinkCollector — delete the write-only struct and the nine collector parameters threaded through the render/richtext rich-text pipeline
 description: After ADR 0030/0032/0043 made link style and link hit-targets structural, LinkCollector (src/render.rs) is written only at construction and never read, yet it is threaded as &mut through nine functions in render.rs and richtext.rs (one already discards it, one names it _collector, structured_text_with_links is dead_code). Delete the struct, drop the parameter from every threading function, delete structured_text_with_links, and rename the two _with_collector build functions. Pure deletion — no rendered output changes.
 status: closed
 labels: [render, richtext, refactor, dead-code, deletion-test, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-30T00:00:00Z
 ---
 

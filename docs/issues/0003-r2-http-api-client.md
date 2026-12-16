@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "R2 — HTTP + ActiveCollab API client parity"
+title: R2 — HTTP + ActiveCollab API client parity
 description: reqwest+rustls client for token exchange, connectivity, and task/user fetches.
 status: closed
 labels: [rust, http, api, parity, security]
 blocked_by: [2]
-tracker:
 timestamp: 2026-06-25T00:00:00Z
 ---
 

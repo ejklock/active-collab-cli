@@ -3,8 +3,7 @@ type: PRD
 title: ActiveCollab task CLI + TUI in Rust (parity rewrite)
 description: Re-deliver the existing CLI/TUI capabilities as a single-binary Rust app with working cross-platform mouse and async.
 status: Completed
-superseded_by:
-tags: [rewrite, tui, cli, rust, distribution]
+tags: [cli, distribution, rewrite, rust, tui]
 timestamp: 2026-06-25T00:00:00Z
 ---
 

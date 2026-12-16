@@ -2,14 +2,13 @@
 type: ADR
 title: Detail click resolution is one deep tui/hit_test module — a single coordinate translation and one registry lookup behind a typed target
 description: ADR 0043 made DetailContent.affordances the single registry but left the click path as five scattered functions in model.rs (affordance_at, body_link_cmd_at, asset_panel_cmd_at, click_to_line_col, dispatch_affordance_click) that each re-derive the viewport→line_idx translation (two inline it, one is even missing the lines.len() guard), re-check the modifier gate, and repeat the lookup+unwrap. Collapse them into a deep src/tui/hit_test.rs whose one pure entry resolve_detail_click maps a click to a typed DetailClickTarget via a single coordinate translation and one positional registry lookup; the model maps the target to the TEA effect.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, hit-test, affordance, refactor, locality, depth, ratatui]
+tags: [affordance, depth, hit-test, locality, ratatui, refactor, tui]
 timestamp: 2026-06-29T00:00:00Z
 ---
 
-# 0044. Detail click resolution is one deep `tui/hit_test` module
+# 0044. Detail click resolution is one deep tui/hit_test module — a single coordinate translation and one registry lookup behind a typed target
 
 ## Context
 

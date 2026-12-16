@@ -1,7 +1,7 @@
 ---
 type: Issue
 title: "The ac alias only half works: help says active-collab, make install ships a Linux binary, and a stale ac wins the PATH"
-description: <One sentence — the change and its motivation.>
+description: "After 0064 restored the ac alias, three defects remained: help and version print active-collab when invoked as ac, make install puts a Linux binary on a macOS host, and a pre-existing ac (a stale copy or macOS /usr/sbin/ac) wins the PATH."
 status: closed
 timestamp: 2026-07-31T14:59:12Z
 ---

@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "Body-link hit-target is emitted structurally; resolve_wrapped_url + inverse-wrap helpers are deleted (slice 2)"
+title: Body-link hit-target is emitted structurally; resolve_wrapped_url + inverse-wrap helpers are deleted (slice 2)
 description: The body-line build path emits one OpenUrl(normalized) affordance span per wrapped fragment of an openable URL/email token, resolving and validating the target once at emit time. body_link_cmd_at becomes a positional lookup over DetailContent.affordances. resolve_wrapped_url and its inverse-wrap helpers (logical_position_in_wrap_group, url_at_in_wrap_group) are deleted, retiring the obs-35 latent over-join bug. Observable behavior (Ctrl/Cmd+click on any wrapped fragment opens the complete URL) is unchanged.
 status: closed
 labels: [tui, render, link, hit-test, affordance, refactor, slice]
 blocked_by: 0045
-tracker:
 timestamp: 2026-06-29T00:00:00Z
 ---
 

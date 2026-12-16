@@ -2,14 +2,13 @@
 type: ADR
 title: Rich-line wrap threads span style positionally (per character), retiring the substring style lookup
 description: wrap_rich flattened a RichLine to plain text and re-derived each wrapped word's style by scanning the source spans for the first one whose text contains the word. That substring lookup is positionally ambiguous — a word repeated in the same line with different emphasis always takes the first occurrence's style, and a short word that is a substring of a larger styled token inherits that token's style. Replace it by carrying each character's source style through the wrap, so every wrapped fragment's style is correct by construction and style_of_word_in_rich_line is deleted.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, render, richtext, wrap, correctness]
+tags: [correctness, render, richtext, tui, wrap]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0030. Rich-line wrap threads span style positionally (per character)
+# 0030. Rich-line wrap threads span style positionally (per character), retiring the substring style lookup
 
 ## Context
 

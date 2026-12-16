@@ -2,14 +2,13 @@
 type: ADR
 title: Extend the rich-text mapper to the full ActiveCollab allowed-tag set
 description: Grow the richtext HTML→styled-line mapper (ADR 0015) to cover the remaining tags ActiveCollab permits — tables, strike/del, underline, and pre/code-block — mirroring ActiveCollab's own toPlainText mapping with real terminal styling instead of stripping them.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, render, ratatui, html, richtext]
+tags: [html, ratatui, render, richtext, tui]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0019. Rich-text: cover the full ActiveCollab allowed-tag set
+# 0019. Extend the rich-text mapper to the full ActiveCollab allowed-tag set
 
 ## Context
 

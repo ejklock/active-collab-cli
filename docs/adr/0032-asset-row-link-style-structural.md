@@ -1,15 +1,14 @@
 ---
 type: ADR
 title: Asset-row link styling is structural (a RichStyle::Link run emitted by the layout), not text-pattern URL detection
-description: After ADR 0023 derived the Anexos/Artefatos label from anchor text / real filename / host, the inline asset row reads `[n] ↗ report.pdf` — it no longer contains a `[URL]` token or a raw URL, so link_segments() finds nothing to style and the row renders as plain text (and reads as not clickable). Fix the seam, not the symptom: the asset row's linkness is structural (the layout knows it is an asset), so section_lines() emits a RichStyle::Link run over the asset token and the RichStyle→Style mapping renders it with theme::link_style(). Text-pattern URL detection stays for body links (ADR 0020), where a URL token genuinely is present.
+description: "After ADR 0023 derived the Anexos/Artefatos label from anchor text / real filename / host, the inline asset row reads `[n] ↗ report.pdf` — it no longer contains a `[URL]` token or a raw URL, so link_segments() finds nothing to style and the row renders as plain text (and reads as not clickable). Fix the seam, not the symptom: the asset row's linkness is structural (the layout knows it is an asset), so section_lines() emits a RichStyle::Link run over the asset token and the RichStyle→Style mapping renders it with theme::link_style(). Text-pattern URL detection stays for body links (ADR 0020), where a URL token genuinely is present."
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, render, assets, richtext, link, regression, ratatui]
+tags: [assets, link, ratatui, regression, render, richtext, tui]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0032. Asset-row link styling is structural, not text-pattern URL detection
+# 0032. Asset-row link styling is structural (a RichStyle::Link run emitted by the layout), not text-pattern URL detection
 
 ## Context
 

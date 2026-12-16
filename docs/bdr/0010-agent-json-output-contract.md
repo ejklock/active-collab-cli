@@ -3,12 +3,11 @@ type: BDR
 title: "Agent JSON output: get/current/mine/browse emit one curated minified line, --json is non-interactive"
 description: The --json flag produces a single curated, minified JSON line per the ADR 0011 schemas, cache-aware and honoring --refresh/--no-comments; on mine/browse --json forces non-interactive output and never launches the TUI; the human text paths are unchanged.
 status: Accepted
-superseded_by:
-tags: [cli, json, agent, llm, contract, parity]
+tags: [agent, cli, contract, json, llm, parity]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0010. Agent JSON output contract
+# 0010. Agent JSON output: get/current/mine/browse emit one curated minified line, --json is non-interactive
 
 <!-- Status lives in frontmatter. Observable behavior delivered by slice U21 (J1-J3). -->
 

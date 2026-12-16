@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Memoize the Tasks-screen card layout — cache heights + prefix-sum offsets, binary-search first-visible, widen offsets to u32"
+title: Memoize the Tasks-screen card layout — cache heights + prefix-sum offsets, binary-search first-visible, widen offsets to u32
 description: draw_tasks re-wraps every task's title on every redraw (per event) to recompute card heights; total_rows and the cumulative-offset accumulator are u16 (saturate past ~16k rows); first_visible_card is a linear O(T) walk. Embed a memoized card-layout cache in Screen::Tasks (mirroring the Detail line cache), rebuild only on task-list/width change, binary-search first-visible, widen offsets to u32. Behavior-preserving.
 status: closed
 labels: [tui, performance, scalability, tasks, cache]
-blocked_by:
-tracker:
 timestamp: 2026-06-28T00:00:00Z
 ---
 

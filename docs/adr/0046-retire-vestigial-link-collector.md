@@ -2,14 +2,13 @@
 type: ADR
 title: Retire the vestigial LinkCollector — the rich-text body/comment pipeline stops threading a link collector
 description: ADR 0020 introduced LinkCollector to gather body/comment link URLs into a numbered registry; ADR 0030 (positional wrap style) and ADR 0032/0043 (structural link style + structural hit-targets emitted at layout time) removed every consumer of that registry, leaving LinkCollector as a write-only-on-init struct threaded as &mut through nine functions across render.rs and richtext.rs purely to satisfy the signature chain (close_anchor_rich already discards it with `let _ = collector;`, flush_open_contexts_rich takes `_collector`, and structured_text_with_links is itself dead_code). Delete the struct and all its parameters; the deletion concentrates the rich-text pipeline rather than moving complexity.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [render, richtext, refactor, dead-code, deletion-test, locality]
+tags: [dead-code, deletion-test, locality, refactor, render, richtext]
 timestamp: 2026-06-30T00:00:00Z
 ---
 
-# 0046. Retire the vestigial `LinkCollector`
+# 0046. Retire the vestigial LinkCollector — the rich-text body/comment pipeline stops threading a link collector
 
 ## Context
 

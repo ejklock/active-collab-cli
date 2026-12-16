@@ -2,14 +2,13 @@
 type: ADR
 title: Render the task list as per-task cards with a relative, colored due date
 description: Replace the single-column NOME task list with a bordered card per task showing the task number and name, the project, and a relative, color-coded due date. The due date is parsed from the existing list payload (no extra per-task fetch); the relative-to-today computation takes the current date as data so the pure core stays pure.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, ux, ratatui, task-list, cards]
+tags: [cards, ratatui, task-list, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0026. Task list as per-task cards with a relative, colored due date
+# 0026. Render the task list as per-task cards with a relative, colored due date
 
 ## Context
 

@@ -1,14 +1,13 @@
 ---
 type: BDR
-title: "Detail view shows the title as a Título row and a populated Projeto row"
+title: Detail view shows the title as a Título row and a populated Projeto row
 description: The detail Detalhes panel renders a Título row (the task title) right after Tarefa and a Projeto row carrying the resolved project name; the loose title line above the box is gone and Projeto is never blank when a name is known.
 status: Accepted
-superseded_by:
-tags: [tui, detail, layout, ux]
+tags: [detail, layout, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0016. Detail Título row + populated Projeto
+# 0016. Detail view shows the title as a Título row and a populated Projeto row
 
 ## Context
 

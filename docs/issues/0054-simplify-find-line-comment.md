@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Bring the comment-policy harness find_line_comment within the complexity budget — extract the duplicated quoted-literal skip (obs 34)"
+title: Bring the comment-policy harness find_line_comment within the complexity budget — extract the duplicated quoted-literal skip (obs 34)
 description: tests/comment_policy.rs find_line_comment (the gate harness that locates a line-comment start while skipping over string and char literals) carries cognitive 45 / cyclomatic 13 — above the ≤12 / ≤10 budget the gate itself enforces on the rest of the tree (obs 34). The complexity is driven by two near-identical inner loops that skip a double-quoted and a single-quoted literal (each handling backslash escapes). Extract one skip_quoted(bytes, from, quote) -> usize helper and reduce the main scan to a small match; behavior byte-for-byte preserved (all seven find_line_comment specs + the classify/scan specs stay green).
 status: closed
 labels: [tests, tooling, complexity, refactor, locality, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-30T00:00:00Z
 ---
 

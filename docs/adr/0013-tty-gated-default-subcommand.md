@@ -2,14 +2,13 @@
 type: ADR
 title: A bare `ac` invocation in a TTY defaults to `mine`
 description: When no subcommand is given and both stdin and stdout are a terminal, run `mine` (the personal task view) instead of printing help and exiting 2; non-TTY bare invocation keeps the help+exit-2 contract so pipes and scripts are unaffected.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [cli, ux, tty, clap]
+tags: [clap, cli, tty, ux]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0013. TTY-gated default subcommand (`ac` → `mine`)
+# 0013. A bare `ac` invocation in a TTY defaults to `mine`
 
 ## Context
 

@@ -3,12 +3,11 @@ type: BDR
 title: "Rich-text detail: tables, strikethrough, underline, and preformatted blocks render with structure"
 description: The detail view maps the remaining ActiveCollab allowed tags (table/tr/td/th, strike/del, u, pre) to styled lines instead of stripping them; the CLI plain-text path is unchanged.
 status: Accepted
-superseded_by:
-tags: [tui, render, html, richtext]
+tags: [html, render, richtext, tui]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0013. Rich-text: full ActiveCollab tag coverage in the detail view
+# 0013. Rich-text detail: tables, strikethrough, underline, and preformatted blocks render with structure
 
 <!-- Status lives in frontmatter. Observable behavior delivered by slice R4. -->
 

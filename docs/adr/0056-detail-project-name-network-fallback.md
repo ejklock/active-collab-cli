@@ -2,14 +2,13 @@
 type: ADR
 title: The detail load resolves an unknown project name over the network and writes it back to cache
 description: On a project-name cache miss the detail load no longer settles for the "(unknown)" fallback; it issues one GET /api/v1/projects/{id}, renders the resolved name, and writes it back into the per-instance ProjectNamesCache — extending ADR 0014's SWR to the single-project detail case and amending the "no network on detail load" property noted by ADR 0022.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, detail, controller, cache, swr, client, network]
+tags: [cache, client, controller, detail, network, swr, tui]
 timestamp: 2026-07-03T00:00:00Z
 ---
 
-# 0056. Detail project-name network fallback with cache write-back
+# 0056. The detail load resolves an unknown project name over the network and writes it back to cache
 
 ## Context
 

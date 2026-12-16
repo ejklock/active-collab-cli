@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Reconcile CHANGELOG.md with the Rust crate tag line — retire/segregate the legacy Python history"
+title: Reconcile CHANGELOG.md with the Rust crate tag line — retire/segregate the legacy Python history
 description: CHANGELOG.md still carries the pre-cutover Python history ([0.1.0]–[1.0.0], curses / __version__ entries) and was never updated for the Rust crate's own version line (tags v0.1.0→v0.4.0). Its top entry is [1.0.0] (the Python→Rust cutover note) while Cargo.toml ships 0.4.0, so the changelog's latest version is both ahead of and unrelated to the shipped crate version, and the numbered entries collide with the Rust tags (a legacy Python [0.4.0] curses entry vs the Rust v0.4.0 release). Because of this, the v0.4.0 release notes were placed on the GitHub Release only, leaving CHANGELOG.md silently stale. Decide and apply a reconciliation so the changelog tracks the Rust crate again.
 status: closed
 labels: [documentation, release, tech-debt, chore]
-blocked_by:
-tracker:
 timestamp: 2026-07-09T00:00:00Z
 ---
 

@@ -2,9 +2,8 @@
 type: ADR
 title: Promote the Rust crate to the repo root and remove Python
 description: At R8 cutover the Cargo crate is physically moved from rust/ to the repo root and the Python package is removed, making this a single-language repository.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
 tags: [architecture, cutover, rust, structure]
 timestamp: 2026-06-25T00:00:00Z
 ---

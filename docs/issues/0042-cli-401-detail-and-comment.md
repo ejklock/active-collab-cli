@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "CLI detail + comment detect HTTP 401 → actionable re-auth message + non-zero exit (slice 1)"
+title: CLI detail + comment detect HTTP 401 → actionable re-auth message + non-zero exit (slice 1)
 description: In the CLI read/write paths that already expose the HTTP status — load_task (get/current) and comment_core (comment) — branch on status == 401 and print an actionable re-authentication message instructing the user to run `ac setup add`, exiting non-zero, instead of the current "task not found"/generic-HTTP output. Introduces the shared HTTP_UNAUTHORIZED constant and the single i18n re-auth message. Other non-200 responses keep their current behavior.
 status: closed
 labels: [auth, cli, error-handling, i18n, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-29T00:00:00Z
 ---
 

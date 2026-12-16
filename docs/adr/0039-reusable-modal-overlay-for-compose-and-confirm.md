@@ -2,14 +2,13 @@
 type: ADR
 title: A reusable centered modal overlay (dimmed backdrop) renders the comment compose and the delete-confirm, replacing their inline-spliced rendering
 description: The comment compose field and the delete-confirm prompt are spliced into the Detail screen's scrollable `lines`, so they scroll with the thread, get pushed around, and have no focus framing. Introduce a reusable modal primitive in a new src/tui/widgets/modal.rs — a pure centered-Rect layout + a render helper that dims the backdrop (Modifier::DIM over the content cells), Clears the modal Rect, and draws a bordered box with title, body, and an in-box hint/status line. Migrate BOTH the compose mode and the delete-confirm to it (two adapters = a real seam). Amends the rendering of ADR 0034 (compose stays a mode; its rendering moves out of the scrollable lines), ADR 0036 (confirm stays click-driven and gains Enter/Esc; its rendering moves out of the comment card), and ADR 0038 (while a modal is open, the compose/confirm hint + transient status render inside the modal, not the footer).
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, modal, overlay, comments, compose, confirm, render, widget]
+tags: [comments, compose, confirm, modal, overlay, render, tui, widget]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0039. A reusable centered modal overlay for compose and confirm
+# 0039. A reusable centered modal overlay (dimmed backdrop) renders the comment compose and the delete-confirm, replacing their inline-spliced rendering
 
 ## Context
 

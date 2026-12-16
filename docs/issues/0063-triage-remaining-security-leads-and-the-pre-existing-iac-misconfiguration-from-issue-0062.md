@@ -1,11 +1,10 @@
 ---
 type: Issue
 title: Triage the remaining security leads and the pre-existing IaC misconfiguration from issue 0062
-description: "Issue 0062's two confirmed findings (C1 terminal-escape injection, C2 cleartext token scheme downgrade) are fixed under ADR 0067/0068. Three leads were never worked into an exploit, and the completed deterministic sweep surfaced one pre-existing high/critical IaC misconfiguration with no captured scanner detail. Triage each one — confirm with a reproduction and route to a fix, or reject with the specific code reason."
-status: Proposed # open | in-progress | closed | superseded
+description: Issue 0062's two confirmed findings (C1 terminal-escape injection, C2 cleartext token scheme downgrade) are fixed under ADR 0067/0068. Three leads were never worked into an exploit, and the completed deterministic sweep surfaced one pre-existing high/critical IaC misconfiguration with no captured scanner detail. Triage each one — confirm with a reproduction and route to a fix, or reject with the specific code reason.
+status: Proposed
 labels: [security, audit, needs-validation]
-blocked_by: []              # issue numbers this depends on
-tracker:                    # #NN once published to the tracker
+blocked_by: []
 timestamp: 2026-07-30T16:44:40Z
 ---
 

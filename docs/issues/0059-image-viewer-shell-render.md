@@ -5,7 +5,6 @@ description: Slice 2 of the image attachment viewer. Add ratatui-image + image d
 status: open
 labels: [tui, images, ratatui-image, shell, slice]
 blocked_by: [0058]
-tracker:
 timestamp: 2026-07-14T00:00:00Z
 ---
 

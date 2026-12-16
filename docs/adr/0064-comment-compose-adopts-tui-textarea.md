@@ -2,14 +2,13 @@
 type: ADR
 title: The comment compose editor adopts tui-textarea — a full caret/selection/undo editor behind one ComposeInput(Input) message
 description: ADR 0034 modelled compose as an append/backspace String buffer with no in-body caret movement, explicitly deferring "richer caret editing" as a PRD 0002 follow-up. Replace the String buffer with a tui_textarea::TextArea held in Compose, giving caret movement, selection, word ops, and undo/redo for free. Preserve the pure/shell split from ADR 0034 by keeping the shell as the "which keys are text" authority — it intercepts Ctrl+S (submit) and Esc (cancel) and converts every other compose-mode key into the backend-neutral tui_textarea::Input, carried by one Msg::ComposeInput(Input); update() applies it to the TextArea (a pure data op) and derives the body as editor.lines().join. The granular ComposeNewline/ComposeBackspace/ComposeInput(char) messages are folded into ComposeInput(Input). The pure core takes a data dependency on the tui-textarea crate (TextArea + Input types), not on crossterm.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, compose, comments, editor, input, ratatui, tui-textarea, tea]
+tags: [comments, compose, editor, input, ratatui, tea, tui, tui-textarea]
 timestamp: 2026-07-14T00:00:00Z
 ---
 
-# 0064. The comment compose editor adopts `tui-textarea`
+# 0064. The comment compose editor adopts tui-textarea — a full caret/selection/undo editor behind one ComposeInput(Input) message
 
 ## Context
 

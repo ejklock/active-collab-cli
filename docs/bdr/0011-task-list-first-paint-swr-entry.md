@@ -3,13 +3,11 @@ type: BDR
 title: "Task-list first-paint SWR on entry: paint the cached list instantly, always revalidate"
 description: Observable behavior of entering browse/mine — a warm snapshot paints immediately while a revalidation runs; a cold entry shows the loading placeholder and fetches; refresh is unchanged. Includes the Test Design matrix.
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, performance, cache, swr, entry, behavior]
+tags: [behavior, cache, entry, performance, swr, tui]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0011. Task-list first-paint SWR on entry
+# 0011. Task-list first-paint SWR on entry: paint the cached list instantly, always revalidate
 
 Realizes [ADR 0017](/adr/0017-task-list-first-paint-cache-swr-entry.md) — the
 entry half of backlog S8. The human/refresh behaviors of

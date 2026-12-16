@@ -3,13 +3,12 @@ type: BDR
 title: "Assets are part of the scrollable detail content: every attachment is reachable by scrolling and opens on Ctrl/Cmd+click at any scroll position"
 description: In the detail view the task's attachments render at the end of the single globally-scrollable content (a localized Anexos/Artefatos header, the labeled link rows with a blank row between consecutive links, and an italic Ctrl/Cmd+click footnote), not in a fixed bottom panel. No attachment is ever clipped — scrolling reaches them all. A Ctrl/Cmd/Super+click on a link row opens that asset regardless of scroll position; a plain click does not. There is no separate bordered card and no height ceiling.
 status: Accepted
-superseded_by:
 supersedes: [0018, 0021]
-tags: [tui, ux, detail, assets, scroll, layout]
+tags: [assets, detail, layout, scroll, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0022. Assets are part of the scrollable detail content
+# 0022. Assets are part of the scrollable detail content: every attachment is reachable by scrolling and opens on Ctrl/Cmd+click at any scroll position
 
 ## Context
 

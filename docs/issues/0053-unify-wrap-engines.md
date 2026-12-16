@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Unify the parallel plain/rich word-wrap engines into one greedy_wrap core over a cell abstraction — and fix the rich blank-line drop (ADR 0048)"
-description: src/render.rs carries two word-wrap engines implementing the identical greedy display-width algorithm — wrap_text (plain &str → Vec<String>) and wrap_rich (styled RichLine → Vec<RichLine>) — differing only in the cell they carry (char vs (char, RichStyle)), and drifted on edge cases: rich DROPS blank lines between paragraphs (a\n\nb loses the gap), plain tokenizes on unicode whitespace vs rich on ascii. Extract one generic greedy_wrap<C: WrapCell, L: WrapLine<Cell=C>> core; make both engines thin adapters; canonical contract preserves blank newline-segments (fixes rich), tokenizes on ascii-whitespace, measures per-character. Delete the six per-engine helpers. wrap_text is TUI-only (not on the CLI parity path), so the reconciliation is safe.
+title: Unify the parallel plain/rich word-wrap engines into one greedy_wrap core over a cell abstraction — and fix the rich blank-line drop (ADR 0048)
+description: "src/render.rs carries two word-wrap engines implementing the identical greedy display-width algorithm — wrap_text (plain &str → Vec<String>) and wrap_rich (styled RichLine → Vec<RichLine>) — differing only in the cell they carry (char vs (char, RichStyle)), and drifted on edge cases: rich DROPS blank lines between paragraphs (a\\n\\nb loses the gap), plain tokenizes on unicode whitespace vs rich on ascii. Extract one generic greedy_wrap<C: WrapCell, L: WrapLine<Cell=C>> core; make both engines thin adapters; canonical contract preserves blank newline-segments (fixes rich), tokenizes on ascii-whitespace, measures per-character. Delete the six per-engine helpers. wrap_text is TUI-only (not on the CLI parity path), so the reconciliation is safe."
 status: closed
 labels: [tui, richtext, render, wrap, refactor, locality, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-30T00:00:00Z
 ---
 

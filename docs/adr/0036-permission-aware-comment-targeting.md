@@ -2,14 +2,13 @@
 type: ADR
 title: Edit/delete target a comment via permission-aware inline affordances rendered only on the user's own comments
 description: The detail thread is a flat scrollable text blob, so edit/delete need a way to target one specific comment. Render an [editar] / [excluir] affordance in each comment's header line, as scroll-aware click targets, but only when created_by_id == instance.user_id (the user's own comment) — mirroring the existing Ctrl/Cmd+click asset model and the server's canEdit/canDelete authority. Clicking [editar] opens the compose mode pre-filled (ComposeKind::Edit{comment_id}); clicking [excluir] opens an inline confirm before the DELETE. The local own-comment check is an affordance filter, not a security boundary — the server enforces permission.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, comments, edit, delete, click, authorization, render]
+tags: [authorization, click, comments, delete, edit, render, tui]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0036. Permission-aware edit/delete affordances target a comment
+# 0036. Edit/delete target a comment via permission-aware inline affordances rendered only on the user's own comments
 
 ## Context
 

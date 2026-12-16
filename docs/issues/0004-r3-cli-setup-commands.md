@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "R3 — CLI scaffold + setup commands + bare-invocation"
+title: R3 — CLI scaffold + setup commands + bare-invocation
 description: clap-based CLI with setup add/list/remove/test/language and bare-invocation shortcuts.
 status: closed
 labels: [rust, cli, parity, i18n]
 blocked_by: [3]
-tracker:
 timestamp: 2026-06-25T00:00:00Z
 ---
 

@@ -4,11 +4,13 @@ title: "Selection mode: a key toggles mouse capture off so the terminal can sele
 description: Pressing `s` flips selection mode; entering it disables mouse capture (terminal regains native selection) and shows a footer indicator, leaving it re-enables capture and the click affordances.
 status: Superseded
 superseded_by: 0015
-tags: [tui, input, mouse, selection]
+tags: [input, mouse, selection, tui]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0006. Selection mode: mouse-capture toggle with footer feedback
+> **SUPERSEDED — do not act on this record.** Replaced by [0015](0015-app-managed-text-selection.md).
+
+# 0006. Selection mode: a key toggles mouse capture off so the terminal can select text
 
 <!-- Status lives in frontmatter. Observable behavior delivered by slice V3. -->
 

@@ -1,14 +1,13 @@
 ---
 type: BDR
-title: "Bare invocation in a TTY defaults to mine"
+title: Bare invocation in a TTY defaults to mine
 description: With no subcommand and both stdin and stdout a terminal, `ac` runs `mine`; if either stream is not a TTY it keeps the help+exit-2 contract. Amends BDR 0003 Scenario 3.
 status: Accepted
-superseded_by:
 tags: [cli, tty, ux]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0007. Bare invocation in a TTY defaults to `mine`
+# 0007. Bare invocation in a TTY defaults to mine
 
 <!-- Status lives in frontmatter. Amends BDR 0003 Scenario 3
      (no-args bare invocation). Delivered by slice C1. -->

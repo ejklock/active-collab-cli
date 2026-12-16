@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "R0 — Rust scaffold + Docker (dev/build) + ratatui mouse spike"
+title: R0 — Rust scaffold + Docker (dev/build) + ratatui mouse spike
 description: De-risking spike — prove ratatui+crossterm mouse/scroll with a Cargo+Docker scaffold.
 status: closed
 labels: [rust, spike, tui, docker]
 blocked_by: []
-tracker:
 timestamp: 2026-06-25T00:00:00Z
 ---
 

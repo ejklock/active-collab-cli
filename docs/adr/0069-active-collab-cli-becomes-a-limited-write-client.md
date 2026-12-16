@@ -2,6 +2,7 @@
 type: ADR
 title: active-collab-cli becomes a limited write client
 description: "active-collab-cli is a limited write client: beyond comments (PRD 0002), it may log time records and edit a bounded task field set (status, assignee, time estimate), each over the host-gated write seam (ADR 0033) with a typed outcome (ADR 0054) and server-truth refresh (ADR 0035). Task create/delete, bulk edits, and web-UI parity stay out of scope. Amends the constitution scope boundary."
+owner: Evaldo Klock
 status: Accepted
 timestamp: 2026-09-14T15:01:30Z
 ---

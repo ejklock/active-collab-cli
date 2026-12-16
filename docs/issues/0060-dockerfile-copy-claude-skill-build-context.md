@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Dockerfile builder stage omits .claude/ from the build context — cold `docker compose run dev` fails on skill.rs include_str!"
-description: The builder stage COPYs only src and locales, then runs cargo build --release, but src/commands/skill.rs embeds .claude/skills/active-collab/SKILL.md via include_str! (ADR 0057). .claude/ is never copied into the build context, so a cold image build fails ("couldn't read …/.claude/skills/active-collab/SKILL.md: No such file or directory"). It only works where a warm dev image already exists (the bind mount ./:/app supplies .claude at runtime). Add COPY .claude/skills ./.claude/skills to the builder stage before cargo build --release.
+title: Dockerfile builder stage omits .claude/ from the build context — cold `docker compose run dev` fails on skill.rs include_str!
+description: "The builder stage COPYs only src and locales, then runs cargo build --release, but src/commands/skill.rs embeds .claude/skills/active-collab/SKILL.md via include_str! (ADR 0057). .claude/ is never copied into the build context, so a cold image build fails (\"couldn't read …/.claude/skills/active-collab/SKILL.md: No such file or directory\"). It only works where a warm dev image already exists (the bind mount ./:/app supplies .claude at runtime). Add COPY .claude/skills ./.claude/skills to the builder stage before cargo build --release."
 status: open
 labels: [ci, docker, infra, bugfix]
-blocked_by:
-tracker:
 timestamp: 2026-07-14T00:00:00Z
 ---
 

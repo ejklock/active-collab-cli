@@ -2,10 +2,10 @@
 type: ADR
 title: Rewrite the application in Rust (ratatui + crossterm), built and shipped via Docker
 description: Replace the Python curses/Textual app with a single-binary Rust rewrite to fix cross-platform mouse, distribution, and async defects.
+owner: Evaldo Klock
 status: Accepted
 supersedes: 0001
-superseded_by:
-tags: [architecture, rewrite, tui, distribution, rust]
+tags: [architecture, distribution, rewrite, rust, tui]
 timestamp: 2026-06-25T00:00:00Z
 ---
 

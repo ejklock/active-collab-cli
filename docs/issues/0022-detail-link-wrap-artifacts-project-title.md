@@ -4,8 +4,6 @@ title: "D1 — detail polish: wrapped-link click, Anexos label, empty project, t
 description: Four detail-view fixes surfaced by real-terminal use after V5 — app-side click on a wrapped URL fragment, meaningful Anexos/Artefatos labels, a populated Projeto row, and the task title moved into the Detalhes panel as a Título row.
 status: closed
 labels: [tui, detail, render, links, ux]
-blocked_by:
-tracker:
 timestamp: 2026-06-27T00:00:00Z
 ---
 

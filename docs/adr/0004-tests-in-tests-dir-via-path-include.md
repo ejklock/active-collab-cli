@@ -1,15 +1,14 @@
 ---
 type: ADR
-title: Unit tests live under rust/tests/unit/ and are included into their module via #[path]
+title: Unit tests live under rust/tests/unit/ and are included into their module via
 description: Test code is kept out of the production source files and collected under a tests/ tree, without widening the crate's public API.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [architecture, testing, rust, structure]
+tags: [architecture, rust, structure, testing]
 timestamp: 2026-06-25T00:00:00Z
 ---
 
-# 0004. Unit tests live under rust/tests/unit/ and are included into their module via #[path]
+# 0004. Unit tests live under rust/tests/unit/ and are included into their module via
 
 ## Context
 

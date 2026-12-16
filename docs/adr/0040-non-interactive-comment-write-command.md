@@ -2,14 +2,13 @@
 type: ADR
 title: A non-interactive `comment` CLI command posts a comment as the logged-in user, reusing the authenticated client seam and extending the agent --json contract to a write
 description: Comment authoring (PRD 0002) only exists inside the interactive TUI compose modal, so an LLM/agent/script cannot post a comment non-interactively. Add a one-shot `comment` subcommand (parallel to get/current/mine) that resolves a task from an explicit ref or the current git branch, takes the body from a -m/--message flag or stdin, and posts it via the existing host-gated client.create_comment seam (ADR 0033) — attributing the comment to the logged-in user (the instance token owner). A --json flag emits a curated minified write result, extending the agent read contract (ADR 0011) to a write.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [cli, comments, write, agent, json, non-interactive, llm]
+tags: [agent, cli, comments, json, llm, non-interactive, write]
 timestamp: 2026-06-29T00:00:00Z
 ---
 
-# 0040. A non-interactive `comment` command for agent/LLM comment authoring
+# 0040. A non-interactive `comment` CLI command posts a comment as the logged-in user, reusing the authenticated client seam and extending the agent --json contract to a write
 
 ## Context
 

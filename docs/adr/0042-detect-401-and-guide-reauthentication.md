@@ -1,15 +1,14 @@
 ---
 type: ADR
 title: Detect HTTP 401 as a distinct condition and surface actionable re-authentication guidance (CLI message + non-zero exit; TUI status line)
-description: ActiveCollab's REST API has no refresh-token endpoint — its issue-token credential (an ApiSubscription row) is long-lived and durable, valid until it is revoked (logout, password reset, admin removal). So there is no token to "refresh"; the only recovery from an invalidated token is to re-authenticate (re-run issue-token, which the idempotent INSERT OR REPLACE setup already supports). The codebase currently collapses every non-200 (including 401) into empty data, so a revoked token shows an empty task/list with no explanation and no recovery path. Decision: detect a 401 from any authenticated request as a distinct, typed condition (never silently collapsed into empty), and translate it at each surface into actionable re-authentication guidance — the CLI prints a clear message and exits non-zero; the TUI shows a status-line message pointing the user to `ac setup add`. No in-app re-auth modal (deferred); re-auth happens by re-running setup.
+description: "ActiveCollab's REST API has no refresh-token endpoint — its issue-token credential (an ApiSubscription row) is long-lived and durable, valid until it is revoked (logout, password reset, admin removal). So there is no token to \"refresh\"; the only recovery from an invalidated token is to re-authenticate (re-run issue-token, which the idempotent INSERT OR REPLACE setup already supports). The codebase currently collapses every non-200 (including 401) into empty data, so a revoked token shows an empty task/list with no explanation and no recovery path. Decision: detect a 401 from any authenticated request as a distinct, typed condition (never silently collapsed into empty), and translate it at each surface into actionable re-authentication guidance — the CLI prints a clear message and exits non-zero; the TUI shows a status-line message pointing the user to `ac setup add`. No in-app re-auth modal (deferred); re-auth happens by re-running setup."
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [auth, http, error-handling, cli, tui, resilience, i18n]
+tags: [auth, cli, error-handling, http, i18n, resilience, tui]
 timestamp: 2026-06-29T00:00:00Z
 ---
 
-# 0042. Detect HTTP 401 and guide re-authentication
+# 0042. Detect HTTP 401 as a distinct condition and surface actionable re-authentication guidance (CLI message + non-zero exit; TUI status line)
 
 ## Context
 

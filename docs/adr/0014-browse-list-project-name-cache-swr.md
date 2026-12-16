@@ -2,14 +2,13 @@
 type: ADR
 title: Cache the per-instance project-name directory so a list refresh stops re-fetching it
 description: A browse/mine list refresh today re-fetches the entire project directory of every instance (uncached `list_projects`) on top of the open-tasks call. Add a per-instance ProjectNamesCache (TTL, SWR) so refresh re-fetches only the open-tasks listing and serves project names from cache unless stale.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, performance, cache, controller, swr]
+tags: [cache, controller, performance, swr, tui]
 timestamp: 2026-06-26T00:00:00Z
 ---
 
-# 0014. Browse-list project-name cache (SWR) — stop re-fetching the directory on refresh
+# 0014. Cache the per-instance project-name directory so a list refresh stops re-fetching it
 
 ## Context
 

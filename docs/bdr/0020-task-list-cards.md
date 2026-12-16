@@ -1,15 +1,13 @@
 ---
 type: BDR
-title: "The task list shows a bordered card per task with a relative, colored due date"
-description: In the Minhas Tarefas / browse task list, each task renders as a bordered card showing #task_number + name on the first line and a relative color-coded due date, the project name, and the status on the second line. The NOME column header is removed. Overdue dates render red, near-due yellow. A click anywhere on the card drills into the task.
+title: The task list shows a bordered card per task with a relative, colored due date
+description: In the Minhas Tarefas / browse task list, each task renders as a bordered card showing
 status: Accepted
-superseded_by:
-supersedes:
-tags: [tui, ux, task-list, cards]
+tags: [cards, task-list, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0020. Task list as per-task cards
+# 0020. The task list shows a bordered card per task with a relative, colored due date
 
 ## Context
 

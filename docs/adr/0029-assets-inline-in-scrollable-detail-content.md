@@ -2,14 +2,14 @@
 type: ADR
 title: Assets render inline in the globally-scrollable detail content (retire the fixed asset panel and its height cap)
 description: Fold the Anexos/Artefatos list out of the fixed bottom panel and into the single globally-scrollable detail content so every attachment is reachable by scrolling, never silently clipped. The asset_panel layout stays the single composition source (ADR 0028) but feeds inline content lines plus a scroll-aware line-to-asset-index map instead of a capped fixed block; Ctrl/Cmd+click resolves the asset through the same offset-aware translation the body links use. Removes the ASSET_PANEL_MAX_ROWS ceiling; carries forward the D1d breathing room and the D1f italic hint inline.
+owner: Evaldo Klock
 status: Accepted
-supersedes: [0024]
-superseded_by:
-tags: [tui, ux, ratatui, detail, assets, scroll, layout]
+supersedes: 0024
+tags: [assets, detail, layout, ratatui, scroll, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0029. Assets render inline in the globally-scrollable detail content
+# 0029. Assets render inline in the globally-scrollable detail content (retire the fixed asset panel and its height cap)
 
 ## Context
 

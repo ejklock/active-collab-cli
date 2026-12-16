@@ -2,14 +2,13 @@
 type: ADR
 title: Memoize the Tasks-screen card layout (prefix-sum offsets + binary-search first-visible) so per-event cost scales with the viewport, not the task count
 description: draw_tasks recomputes every card's height by re-wrapping every task's title on every redraw (per event), making the Tasks screen O(total task text) per keystroke; total_rows and the cumulative-offset accumulator are u16 and saturate past ~16k rows; first_visible_card is a linear O(T) walk. Embed a memoized card-layout cache (heights + prefix-sum offsets) in Screen::Tasks, rebuilt only on task-list or width change (mirroring the Detail line cache), widen offsets to u32, and make first_visible_card a binary search. Behavior-preserving scalability hardening; no observable render change.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, performance, scalability, ratatui, tasks, cache]
+tags: [cache, performance, ratatui, scalability, tasks, tui]
 timestamp: 2026-06-28T00:00:00Z
 ---
 
-# 0031. Memoize the Tasks-screen card layout (prefix-sum + binary search)
+# 0031. Memoize the Tasks-screen card layout (prefix-sum offsets + binary-search first-visible) so per-event cost scales with the viewport, not the task count
 
 ## Context
 

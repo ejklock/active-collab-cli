@@ -2,14 +2,13 @@
 type: ADR
 title: Open assets with Ctrl/Cmd+click; retire the numeric 1-9 open and d+1-9 download shortcuts
 description: Replace the numeric keyboard shortcuts for opening (1-9) and downloading (d then 1-9) detail assets with Ctrl/Cmd+click activation, consistent with the D1c body-link gate. The numeric scheme cannot address a tenth asset and its download-prefix mode is invisible; a pointer gesture scales to any count and matches how body links already open.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, ux, ratatui, crossterm, mouse, assets, keybindings]
+tags: [assets, crossterm, keybindings, mouse, ratatui, tui, ux]
 timestamp: 2026-06-27T00:00:00Z
 ---
 
-# 0025. Asset activation via Ctrl/Cmd+click; numeric shortcuts retired
+# 0025. Open assets with Ctrl/Cmd+click; retire the numeric 1-9 open and d+1-9 download shortcuts
 
 ## Context
 

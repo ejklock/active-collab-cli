@@ -1,11 +1,9 @@
 ---
 type: Issue
-title: "Close the plain/rich wrap test asymmetry — add direct wrap_rich geometry characterization specs (hard-split, exact-width boundary, zero-width, all-whitespace, embedded newline, empty fallback)"
+title: Close the plain/rich wrap test asymmetry — add direct wrap_rich geometry characterization specs (hard-split, exact-width boundary, zero-width, all-whitespace, embedded newline, empty fallback)
 description: wrap_text and wrap_rich are parallel greedy-wrap engines in src/render.rs. wrap_text has 11 direct named geometry specs; wrap_rich has only style-survival specs (ADR 0030 / BDR 0023) — its identical geometry branches (zero-width guard, all-whitespace passthrough, hard-split of a word wider than width, exact-width boundary, embedded-newline split, empty-result fallback) are covered only incidentally through build_detail_content. Add direct wrap_rich specs through its interface so those off-by-one-sensitive branches are pinned by named specs and the mutation floor, matching wrap_text. Characterization only — no production change.
 status: closed
 labels: [render, richtext, wrap, testing, characterization, slice]
-blocked_by:
-tracker:
 timestamp: 2026-06-30T00:00:00Z
 ---
 

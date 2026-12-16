@@ -2,14 +2,13 @@
 type: ADR
 title: Styled panel titles — accent + bold labels in the top rule
 description: Give the Details / Description / Comments panel titles the design-system treatment (accent + bold) by carrying a new RichStyle::PanelTitle run over the label span of each panel's top-border row. This reuses the exact mechanism that already styles the [edit]/[excluir] affordance tokens on a comment card's border row (ADR 0041), so it threads through the existing StyleRun pipeline with no new rendering path and no change to the strict lines == line_styles alignment. Comment-card headers are intentionally left as-is.
+owner: Evaldo Klock
 status: Accepted
-supersedes:
-superseded_by:
-tags: [tui, ux, ratatui, design-system, panels, richtext]
+tags: [design-system, panels, ratatui, richtext, tui, ux]
 timestamp: 2026-07-06T00:00:00Z
 ---
 
-# 0063. Styled panel titles
+# 0063. Styled panel titles — accent + bold labels in the top rule
 
 ## Context
 

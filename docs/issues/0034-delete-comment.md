@@ -1,11 +1,10 @@
 ---
 type: Issue
-title: "Delete your own comment — permission-aware [excluir] affordance, inline confirm, authenticated DELETE"
+title: Delete your own comment — permission-aware [excluir] affordance, inline confirm, authenticated DELETE
 description: Slice 3 of comment authoring. Render an [excluir] click target on each comment authored by the current user; activating it opens an inline confirm on the Detail screen (no write yet); confirming issues Http::authed_delete + ActiveCollabClient::delete_comment (DELETE /api/v1/comments/{comment_id}); on 2xx the thread refreshes without the comment; cancelling leaves it. Closes the comment-authoring feature.
 status: closed
 labels: [tui, comments, delete, write, slice]
 blocked_by: [0032]
-tracker:
 timestamp: 2026-06-28T00:00:00Z
 ---
 
