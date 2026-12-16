@@ -188,7 +188,7 @@ pub fn pick_default_job_type(job_types: &[JobType]) -> Option<i64> {
         .map(|job_type| job_type.id)
 }
 
-/// How `create_comment` prepares a caller-supplied body before it is posted.
+/// How a caller-supplied comment or task body is prepared before it is posted.
 /// `Text` runs it through `encode_comment_body`; `Html` sends it unchanged,
 /// so the caller who asks for raw HTML is responsible for its markup.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -197,7 +197,7 @@ pub enum BodyFormat {
     Html,
 }
 
-/// Encodes a plain-text comment body as the HTML ActiveCollab expects: text is
+/// Encodes a plain-text comment or task body as the HTML ActiveCollab expects: text is
 /// escaped, blank-line-separated paragraphs become `<p>...</p>` blocks, and a
 /// single in-paragraph newline becomes `<br>` — newlines carry no meaning in
 /// the rendered HTML, so without this the server flattens every paragraph
@@ -224,6 +224,26 @@ fn encode_comment_body(body: &str) -> String {
         .map(|paragraph| format!("<p>{}</p>", paragraph))
         .collect::<Vec<_>>()
         .join("")
+}
+
+/// `body` as the API takes it in the given `format`.
+fn prepare_body(body: &str, format: BodyFormat) -> String {
+    match format {
+        BodyFormat::Text => encode_comment_body(body),
+        BodyFormat::Html => body.to_string(),
+    }
+}
+
+/// The fields of a task to create; each `None` is left out of the request.
+pub struct NewTask<'a> {
+    pub name: &'a str,
+    pub body: Option<&'a str>,
+    pub format: BodyFormat,
+    pub assignee_id: Option<i64>,
+    pub estimate: Option<f64>,
+    /// The job type the estimate is in; the API wants one with an estimate.
+    pub job_type_id: Option<i64>,
+    pub task_list_id: Option<i64>,
 }
 
 #[derive(Clone)]
@@ -525,7 +545,7 @@ impl ActiveCollabClient {
 
     /// POST `payload` as JSON over the authenticated instance seam and parse
     /// the body as JSON when the status is 2xx. Shared tail for every
-    /// POST-based write (create_comment, create_time_record) so the
+    /// POST-based write (create_comment, create_time_record, create_task) so the
     /// authed_post + status-gated parse logic lives in one place.
     async fn post_json_write(&self, url: &str, payload: &Value) -> Result<(u16, Option<Value>)> {
         let (status, raw) = self
@@ -604,11 +624,7 @@ impl ActiveCollabClient {
     ) -> Result<CommentWriteOutcome> {
         let base = self.instance.base_url.trim_end_matches('/');
         let url = format!("{}/api/v1/comments/task/{}", base, task_id);
-        let encoded_body = match format {
-            BodyFormat::Text => encode_comment_body(body),
-            BodyFormat::Html => body.to_string(),
-        };
-        let mut payload = serde_json::json!({ "body": encoded_body });
+        let mut payload = serde_json::json!({ "body": prepare_body(body, format) });
         if !uploaded.is_empty() {
             payload["attach_uploaded_files"] = Value::from(uploaded.to_vec());
         }
@@ -658,6 +674,37 @@ impl ActiveCollabClient {
         let url = format!("{}/api/v1/{}/task/{}", base, action, task_id);
         let payload = serde_json::json!({});
         let (status, body) = self.put_json_write(&url, &payload).await?;
+        Ok(classify_task_write(status, body))
+    }
+
+    /// POST /api/v1/projects/{project_id}/tasks. Sends `name` plus only the
+    /// given fields, so the server applies its own default to every other one.
+    /// Classifies the response into a `TaskWriteOutcome`: (200..=299) ->
+    /// Ok(Some(reply)), 401 -> Unauthorized, else -> Failed(status).
+    pub async fn create_task(
+        &self,
+        project_id: i64,
+        task: &NewTask<'_>,
+    ) -> Result<TaskWriteOutcome> {
+        let base = self.instance.base_url.trim_end_matches('/');
+        let url = format!("{}/api/v1/projects/{}/tasks", base, project_id);
+        let mut payload = serde_json::json!({ "name": task.name });
+        if let Some(body) = task.body {
+            payload["body"] = Value::from(prepare_body(body, task.format));
+        }
+        if let Some(assignee_id) = task.assignee_id {
+            payload["assignee_id"] = Value::from(assignee_id);
+        }
+        if let Some(estimate) = task.estimate {
+            payload["estimate"] = Value::from(estimate);
+        }
+        if let Some(job_type_id) = task.job_type_id {
+            payload["job_type_id"] = Value::from(job_type_id);
+        }
+        if let Some(task_list_id) = task.task_list_id {
+            payload["task_list_id"] = Value::from(task_list_id);
+        }
+        let (status, body) = self.post_json_write(&url, &payload).await?;
         Ok(classify_task_write(status, body))
     }
 

@@ -53,7 +53,7 @@ pub enum Command {
     Comment(CommentArgs),
     /// Manage time tracking entries.
     Time(TimeOpts),
-    /// Edit task fields (status, assignee, estimate).
+    /// Create a task, edit its fields or attach files to it.
     Task(TaskOpts),
     /// Print an embedded agent skill (ac skill list | ac skill <name>).
     Skill(SkillArgs),
@@ -333,10 +333,44 @@ pub struct TaskOpts {
 
 #[derive(Subcommand, Debug)]
 pub enum TaskCmd {
+    /// Create a task in a project as the logged-in user.
+    Create(TaskCreateArgs),
     /// Set the status, assignee, time estimate, and/or task list on a task.
     Set(TaskSetArgs),
     /// Attach local files directly to a task.
     Attach(TaskAttachArgs),
+}
+
+#[derive(Args, Debug)]
+pub struct TaskCreateArgs {
+    /// Numeric id of the project the task goes in.
+    #[arg(long, value_name = "PROJECT_ID")]
+    pub project: i64,
+    /// Task name.
+    #[arg(long)]
+    pub name: String,
+    /// Task description, as plain text; `-` reads it from stdin.
+    #[arg(short = 'm', long)]
+    pub body: Option<String>,
+    /// Send the body unchanged, skipping the default plain-text-to-HTML
+    /// encoding. The caller is responsible for valid markup.
+    #[arg(long)]
+    pub html: bool,
+    /// Task list of the project: a numeric list id, or a list name matched exactly, ignoring case.
+    #[arg(long)]
+    pub list: Option<String>,
+    /// Assignee: a numeric user id, or a name matched against the instance's users.
+    #[arg(long)]
+    pub assignee: Option<String>,
+    /// Time estimate, in hours (zero or positive).
+    #[arg(long)]
+    pub estimate: Option<f64>,
+    /// Print curated minified JSON write result for agent/LLM consumption.
+    #[arg(long)]
+    pub json: bool,
+    /// Force a named instance.
+    #[arg(long)]
+    pub instance: Option<String>,
 }
 
 #[derive(Args, Debug)]

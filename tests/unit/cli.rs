@@ -522,6 +522,56 @@ fn parse_time_log_missing_hours_is_usage_error() {
     assert!(err.is_err());
 }
 
+fn parse_task_create(args: &[&str]) -> Option<TaskCreateArgs> {
+    let argv: Vec<&str> = ["task", "create"].iter().chain(args).copied().collect();
+    match parse(&argv).ok()?.command? {
+        Command::Task(TaskOpts {
+            subcommand: TaskCmd::Create(create),
+        }) => Some(create),
+        other => panic!("expected task create, got {other:?}"),
+    }
+}
+
+#[test]
+fn parse_task_create_with_all_flags() {
+    let create = parse_task_create(&[
+        "--project",
+        "665",
+        "--name",
+        "Draft the report",
+        "-m",
+        "-",
+        "--html",
+        "--list",
+        "In progress",
+        "--assignee",
+        "Jane Doe",
+        "--estimate",
+        "2.5",
+        "--json",
+        "--instance",
+        "work",
+    ])
+    .unwrap();
+    assert_eq!(create.project, 665);
+    assert_eq!(create.name, "Draft the report");
+    assert_eq!(create.body.as_deref(), Some("-"));
+    assert!(create.html);
+    assert_eq!(create.list.as_deref(), Some("In progress"));
+    assert_eq!(create.assignee.as_deref(), Some("Jane Doe"));
+    assert_eq!(create.estimate, Some(2.5));
+    assert!(create.json);
+    assert_eq!(create.instance.as_deref(), Some("work"));
+}
+
+#[test]
+fn parse_task_create_needs_a_numeric_project_and_a_name() {
+    assert!(parse_task_create(&["--project", "665", "--name", "n"]).is_some());
+    assert!(parse_task_create(&["--name", "n"]).is_none());
+    assert!(parse_task_create(&["--project", "665"]).is_none());
+    assert!(parse_task_create(&["--project", "Website", "--name", "n"]).is_none());
+}
+
 #[test]
 fn parse_task_set_with_all_flags() {
     let cli = parse(&[

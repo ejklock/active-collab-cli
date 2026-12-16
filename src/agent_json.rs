@@ -105,7 +105,7 @@ fn date_or_null(task: &Value, key: &str) -> Value {
     }
 }
 
-fn build_task_url(instance_base: &str, project_id: i64, task_id: i64) -> String {
+pub(crate) fn build_task_url(instance_base: &str, project_id: i64, task_id: i64) -> String {
     let base = instance_base.trim_end_matches('/');
     format!("{base}/projects/{project_id}/tasks/{task_id}")
 }
@@ -253,6 +253,43 @@ pub fn task_result(
     }
     line.push('}');
     line
+}
+
+/// A task just created, with only the optional fields the caller gave.
+pub struct CreatedTask<'a> {
+    pub task_id: i64,
+    pub project_id: i64,
+    pub name: &'a str,
+    pub assignee_id: Option<i64>,
+    pub estimate: Option<f64>,
+    pub task_list: Option<&'a TaskList>,
+}
+
+/// Build the write-result for a newly created task.
+///
+/// Returns a minified single-line JSON string whose `ref` is what `ac get`
+/// takes, with the same optional fields as `task_result`:
+/// `{"ok":true,"ref":"P/T","task_id":N,"project_id":N,"name":"...","url":"..."[,"assignee_id":N][,"estimate":H][,"task_list_id":N,"task_list":"name"]}`
+pub fn task_create_result(task: &CreatedTask<'_>, instance_base: &str) -> String {
+    let mut result = json!({
+        "ok": true,
+        "ref": format!("{}/{}", task.project_id, task.task_id),
+        "task_id": task.task_id,
+        "project_id": task.project_id,
+        "name": task.name,
+        "url": build_task_url(instance_base, task.project_id, task.task_id),
+    });
+    if let Some(assignee_id) = task.assignee_id {
+        result["assignee_id"] = json!(assignee_id);
+    }
+    if let Some(estimate) = task.estimate {
+        result["estimate"] = json!(estimate);
+    }
+    if let Some(list) = task.task_list {
+        result["task_list_id"] = json!(list.id);
+        result["task_list"] = json!(list.name);
+    }
+    result.to_string()
 }
 
 /// Build the browse schema for agent/LLM consumption.

@@ -21,6 +21,8 @@ const TOKEN_HEADER: &str = "x-angie-authapitoken";
 const FIRST_TASK_LIST: i64 = 4;
 const CREATED_COMMENT_ID: i64 = 555;
 const CREATED_TIME_RECORD_ID: i64 = 777;
+/// The id every created task gets.
+pub const CREATED_TASK_ID: i64 = 900;
 
 /// The text of the one comment a task with attachments carries.
 pub const COMMENT_TEXT: &str = "The file is attached.";
@@ -578,6 +580,14 @@ pub async fn mount_routes(server: &MockServer, fixture: &Fixture, log: Option<&R
             "POST",
             format!("/api/v1/projects/{project_id}/time-records"),
             Created(CREATED_TIME_RECORD_ID),
+            &log,
+        )
+        .await;
+        mount(
+            server,
+            "POST",
+            format!("/api/v1/projects/{project_id}/tasks"),
+            Created(CREATED_TASK_ID),
             &log,
         )
         .await;

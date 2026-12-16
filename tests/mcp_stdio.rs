@@ -144,11 +144,14 @@ fn expected_flat_schema(tool: &str) -> (BTreeSet<String>, BTreeSet<String>) {
                 "comment",
                 "log_time",
                 "set_task",
+                "create_task",
                 "time_report",
                 "attach_task",
             ]),
             set(&[
                 "ref",
+                "project_id",
+                "name",
                 "body",
                 "html",
                 "attachments",
@@ -276,6 +279,7 @@ async fn operation_description_names_every_operation_with_its_own_text() {
             "set_task",
             "Edit task fields; give at least one of status, assignee, estimate, list",
         ),
+        (&write, "create_task", "Create a task in a project"),
         (&write, "time_report", "Write your hours report to a file"),
         (&write, "attach_task", "Attach local files to a task"),
     ] {
@@ -308,6 +312,9 @@ async fn field_descriptions_name_exactly_the_operations_that_take_each_field() {
         description_of(&write, "hours"),
         "Positive hours. (log_time; required)"
     );
+    for field in ["project_id", "name"] {
+        assert_eq!(description_of(&write, field), "(create_task; required)");
+    }
     client.cancel().await.unwrap();
 }
 
@@ -474,6 +481,37 @@ async fn each_operation_matches_the_json_command() {
         r#""task_list_id":{review_id},"task_list":"{review}""#
     )));
 
+    let project = task.project_id.to_string();
+    let created = ok_text(
+        &client,
+        "ac_write",
+        json!({
+            "operation": "create_task", "project_id": task.project_id, "name": "New",
+            "body": "text", "list": review, "assignee": "ada lovelace", "estimate": 1.5
+        }),
+    )
+    .await;
+    assert_eq!(
+        created,
+        env.cli(&[
+            "task",
+            "create",
+            "--project",
+            &project,
+            "--name",
+            "New",
+            "--body",
+            "text",
+            "--list",
+            review,
+            "--assignee",
+            "ada lovelace",
+            "--estimate",
+            "1.5",
+            "--json"
+        ])
+    );
+
     let report = ok_text(
         &client,
         "ac_write",
@@ -611,6 +649,16 @@ async fn reports_core_failures_as_tool_errors_and_keeps_serving() {
             "ac_write",
             json!({ "operation": "comment", "ref": target, "body": "   " }),
             "no comment body",
+        ),
+        (
+            "ac_write",
+            json!({ "operation": "create_task", "project_id": task.project_id, "name": " " }),
+            "task name must not be empty",
+        ),
+        (
+            "ac_write",
+            json!({ "operation": "create_task", "project_id": task.project_id, "name": "n", "list": "Backlog" }),
+            "no task list matches",
         ),
     ];
     for (tool, args, expected) in failures {
@@ -790,6 +838,14 @@ async fn malformed_operation_arguments_are_protocol_errors() {
         ("ac_read", json!({ "operation": "nope" })),
         ("ac_read", json!({ "operation": "get" })),
         ("ac_read", json!({ "operation": "mine", "ref": target })),
+        (
+            "ac_write",
+            json!({ "operation": "create_task", "project_id": task.project_id }),
+        ),
+        (
+            "ac_write",
+            json!({ "operation": "create_task", "name": "n" }),
+        ),
         (
             "ac_write",
             json!({ "operation": "log_time", "ref": target, "hours": "2" }),
@@ -1227,9 +1283,10 @@ async fn a_long_task_call_with_a_progress_token_reports_progress_below_its_total
 /// client pays in context on every session. Set from the measured size of the
 /// trimmed list, rounded up by under 1%; it includes the one sentence on each
 /// long-call tool that says what cancelling a task does, the three `mine`
-/// filter arguments, the `get` argument that skips the dependencies lookup, and
-/// the `attach_task` operation with the `attachments` field (4374 bytes measured).
-const MAX_TOOLS_LIST_BYTES: usize = 4410;
+/// filter arguments, the `get` argument that skips the dependencies lookup, the
+/// `attach_task` operation with the `attachments` field, and the `create_task`
+/// operation with `project_id` and `name` (4645 bytes measured).
+const MAX_TOOLS_LIST_BYTES: usize = 4680;
 
 #[tokio::test(flavor = "multi_thread")]
 async fn tools_list_stays_within_its_size_bound() {

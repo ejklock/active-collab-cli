@@ -21,7 +21,8 @@ use cli::{bare_no_command_action, BareNoCommandAction, Cli, Command};
 use commands::{
     comment_core, current_core, current_git_branch, get_core, mine_core, setup_add, setup_language,
     setup_list, setup_remove, setup_test, setup_theme, skill_output, task_attach_core,
-    task_set_core, time_log_core, DisplayFlags, MineOutcome, SetupAddFields, UploadReporter,
+    task_create_core, task_set_core, time_log_core, DisplayFlags, MineOutcome, SetupAddFields,
+    TaskCreateRequest, UploadReporter,
 };
 use std::io::IsTerminal;
 use std::process;
@@ -587,9 +588,51 @@ async fn dispatch_time_log(args: cli::TimeLogArgs) -> i32 {
 
 async fn dispatch_task(cmd: cli::TaskCmd) -> i32 {
     match cmd {
+        cli::TaskCmd::Create(args) => dispatch_task_create(args).await,
         cli::TaskCmd::Set(args) => dispatch_task_set(args).await,
         cli::TaskCmd::Attach(args) => dispatch_task_attach(args).await,
     }
+}
+
+/// The description of a new task. Stdin is read only for an explicit `-`: the
+/// description is optional, so a missing one must not wait on an open pipe.
+fn task_body(body: Option<String>) -> std::io::Result<String> {
+    match body.as_deref() {
+        Some("-") => std::io::read_to_string(std::io::stdin()),
+        _ => Ok(body.unwrap_or_default()),
+    }
+}
+
+async fn dispatch_task_create(args: cli::TaskCreateArgs) -> i32 {
+    let (_store, inst, ac_client) = match setup_instance_client(args.instance.as_deref()) {
+        Ok(v) => v,
+        Err(code) => return code,
+    };
+    let body = match task_body(args.body) {
+        Ok(body) => body,
+        Err(e) => {
+            render::print_error(&format!("Error reading the body from stdin: {e}"));
+            return 1;
+        }
+    };
+    let request = TaskCreateRequest {
+        project_id: args.project,
+        name: &args.name,
+        body: &body,
+        html: args.html,
+        list: args.list.as_deref(),
+        assignee: args.assignee.as_deref(),
+        estimate: args.estimate,
+    };
+    task_create_core(
+        &request,
+        &inst,
+        &ac_client,
+        args.json,
+        &mut std::io::stdout(),
+        &mut std::io::stderr(),
+    )
+    .await
 }
 
 async fn dispatch_task_attach(args: cli::TaskAttachArgs) -> i32 {

@@ -8,8 +8,9 @@
 use crate::board::Phase;
 use crate::commands::{
     self, comment_core, current_core, current_git_branch, get_core, mine_core, task_attach_core,
-    task_set_core, time_log_core, DisplayFlags, InstanceContext, MineFilter, MineOutcome,
-    OwnedReportPeriod, PeriodPreset, ReportFormat, ReportRequest, UploadReporter,
+    task_create_core, task_set_core, time_log_core, DisplayFlags, InstanceContext, MineFilter,
+    MineOutcome, OwnedReportPeriod, PeriodPreset, ReportFormat, ReportRequest, TaskCreateRequest,
+    UploadReporter,
 };
 use crate::store::cache::TaskCache;
 use crate::store::instances::InstanceRepository;
@@ -586,9 +587,9 @@ struct DownloadArguments {
     instance: Option<String>,
 }
 
-/// `comment`, `log_time` and `set_task` act on one task; `time_report` writes a
-/// file into the server's working directory and returns its path. Every
-/// operation takes an optional `instance` name.
+/// `comment`, `log_time` and `set_task` act on one task; `create_task` adds one
+/// to a project; `time_report` writes a file into the server's working directory
+/// and returns its path. Every operation takes an optional `instance` name.
 #[derive(Deserialize, JsonSchema)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 #[schemars(extend("type" = "object"))]
@@ -598,7 +599,7 @@ enum WriteOperation {
         /// Task URL or PROJECT_ID/TASK_ID.
         #[serde(rename = "ref")]
         task_ref: String,
-        /// Optional with `attachments`.
+        /// Optional for a task or with `attachments`.
         #[serde(default)]
         body: String,
         /// Post `body` as raw HTML.
@@ -636,6 +637,24 @@ enum WriteOperation {
         estimate: Option<f64>,
         /// Task list id or name in the task's project.
         list: Option<String>,
+        instance: Option<String>,
+    },
+    /// Create a task in a project.
+    CreateTask {
+        project_id: i64,
+        name: String,
+        /// Optional for a task or with `attachments`.
+        #[serde(default)]
+        body: String,
+        /// Post `body` as raw HTML.
+        #[serde(default)]
+        html: bool,
+        /// Task list id or name in the task's project.
+        list: Option<String>,
+        /// User id or name.
+        assignee: Option<String>,
+        /// Hours, zero or more.
+        estimate: Option<f64>,
         instance: Option<String>,
     },
     /// Write your hours report to a file in the server's cwd.
@@ -698,7 +717,9 @@ impl WriteOperation {
         match self {
             WriteOperation::TimeReport { .. } | WriteOperation::AttachTask { .. } => true,
             WriteOperation::Comment { attachments, .. } => !attachments.is_empty(),
-            WriteOperation::LogTime { .. } | WriteOperation::SetTask { .. } => false,
+            WriteOperation::LogTime { .. }
+            | WriteOperation::SetTask { .. }
+            | WriteOperation::CreateTask { .. } => false,
         }
     }
 
@@ -1060,6 +1081,38 @@ async fn run_write(
                 assignee.as_deref(),
                 estimate,
                 list.as_deref(),
+                &ctx.client,
+                true,
+                &mut run.out,
+                &mut run.err,
+            )
+            .await;
+        }
+        WriteOperation::CreateTask {
+            project_id,
+            name,
+            body,
+            html,
+            list,
+            assignee,
+            estimate,
+            instance,
+        } => {
+            let Some(ctx) = open_instance(instance.as_deref(), &mut run) else {
+                return run;
+            };
+            let request = TaskCreateRequest {
+                project_id,
+                name: &name,
+                body: &body,
+                html,
+                list: list.as_deref(),
+                assignee: assignee.as_deref(),
+                estimate,
+            };
+            run.code = task_create_core(
+                &request,
+                &ctx.instance,
                 &ctx.client,
                 true,
                 &mut run.out,

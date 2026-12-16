@@ -34,6 +34,7 @@ fn write_schema_is_one_flat_object_naming_every_write_operation() {
             "comment",
             "log_time",
             "set_task",
+            "create_task",
             "time_report",
             "attach_task"
         ]

@@ -11,6 +11,15 @@ pre-cutover Python package's history is preserved verbatim under
 version numbers are a separate line and do not continue into the Rust crate
 (issue 0055).
 
+## [Unreleased]
+
+### Added
+
+- `ac task create --project <id> --name <name>` creates a task, with an optional
+  `--body` (plain text, raw with `--html`, stdin with `-`), `--list`, `--assignee`
+  and `--estimate`. `--json` prints the new task's `ref`, ids and `url`.
+- The MCP `ac_write` gains the matching `create_task` operation.
+
 ## [0.12.11] - 2026-12-16
 
 ### Fixed

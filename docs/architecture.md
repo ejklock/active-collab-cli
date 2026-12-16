@@ -46,6 +46,7 @@ flowchart TD
         cmd_context["context.rs\nsetup_instance_client · open_store_and_http\ncurrent_git_branch (shared by main and mcp)"]
         cmd_setup["setup.rs\nsetup list·remove·language·test·add·board"]
         cmd_task["task.rs\nget · current"]
+        cmd_task_create["task_create.rs\ntask_create_core"]
         cmd_comment["comment.rs\ncomment_core"]
         cmd_attach["attach.rs\nupload_files · task_attach_core\nUploadReporter (progress steps + cancel flag)"]
         cmd_hours["hours_report.rs\nexport_hours_report · time_report_core · resolve_period · render_hours_report_csv · render_hours_report_xlsx"]
@@ -55,6 +56,8 @@ flowchart TD
         cmd_presenter["presenter.rs (master 3)\nuser-facing strings\nreauth_message · write_comment_*"]
         cmd_task --> cmd_resolve
         cmd_task --> cmd_presenter
+        cmd_task_create -->|task list and assignee lookup| cmd_task
+        cmd_task_create --> cmd_presenter
         cmd_comment --> cmd_resolve
         cmd_comment --> cmd_presenter
         cmd_comment --> cmd_attach
@@ -153,7 +156,7 @@ flowchart TD
   ([ADR 0070](/adr/0070-ac-mcp-serves-mcp-over-stdio-as-an-adapter-over-the-command-cores.md)):
   `src/mcp/mod.rs` serves MCP over stdio with `rmcp` and exposes three tools, `ac_read`
   (`readOnlyHint`: `get` · `current` · `mine`), `ac_write` (`destructiveHint`: `comment` ·
-  `log_time` · `set_task` · `time_report` · `attach_task`), each selecting a core by an `operation` field, and
+  `log_time` · `set_task` · `create_task` · `time_report` · `attach_task`), each selecting a core by an `operation` field, and
   `ac_download_attachments` (writes files; neither read-only nor destructive, idempotent; `get`
   never downloads, see [ADR 0072](/adr/0072-ac-mcp-exposes-downloads-as-a-third-tool-with-honest-annotations.md)). An
   operation calls the existing `*_core` with `json = true` and in-memory writers, returns `out`
