@@ -2,7 +2,7 @@
 type: Issue
 title: Refresh the mine screen's date on reload
 description: A mine screen left open past midnight keeps the opening date for buckets and card due text until restart.
-status: open
+status: closed
 timestamp: 2026-11-29T03:00:40Z
 ---
 
