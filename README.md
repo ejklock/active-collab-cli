@@ -151,6 +151,12 @@ digest replaces nothing and exits 1; an install already at the latest version ex
 When the install location is not writable, re-run with the needed rights or use the
 installer above.
 
+At a terminal, `ac` checks GitHub for a newer release at most once a day, alongside the
+command you run, and once a day prints a line on stderr after the command finishes when
+one exists. It stays silent and makes no request with `--json`, in `ac mcp`, `ac schema`,
+`ac skill` and `ac self-update`, when stderr is not a terminal, or with
+`AC_NO_UPDATE_CHECK` set to any value other than `0`.
+
 ### Build from source (Docker required)
 
 No local Rust toolchain needed. The crate is at the repo root; Docker provides

@@ -1140,3 +1140,348 @@ mod self_update_e2e {
         }
     }
 }
+
+/// Runs of `ac` under a pseudo-terminal (util-linux `script`), so stderr is a
+/// terminal, against a mock of the GitHub releases API.
+#[cfg(unix)]
+mod update_notice_e2e {
+    use super::{seeded_env, stdout_of, Env};
+    use serde_json::{json, Value};
+    use std::io::{BufRead, BufReader, Write};
+    use std::process::{Child, Command, Output, Stdio};
+    use std::time::{Duration, Instant};
+    use wiremock::matchers::{method, path};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    const NOTICE: &str = "A new version of ac is available: 99.0.0";
+    const KEYS: [&str; 3] = ["update_check_at", "update_latest", "update_notice_at"];
+
+    fn latest_release(tag: &str, delay: Duration) -> Mock {
+        Mock::given(method("GET"))
+            .and(path("/releases/latest"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .set_delay(delay)
+                    .set_body_json(json!({ "tag_name": tag, "assets": [] })),
+            )
+    }
+
+    async fn newer_release() -> MockServer {
+        let github = MockServer::start().await;
+        latest_release("v99.0.0", Duration::ZERO)
+            .mount(&github)
+            .await;
+        github
+    }
+
+    /// `script` running `ac` with `command_line` after the binary, the
+    /// environment of `env` and the releases API at `github`.
+    fn script(env: &Env, github: &MockServer, command_line: &str) -> Command {
+        let line = format!("'{}' {command_line}", env!("CARGO_BIN_EXE_ac"));
+        let mut cmd = Command::new("script");
+        cmd.args(["-qec", &line, "/dev/null"])
+            .current_dir(env.dir.path())
+            .env("AC_SELF_UPDATE_URL", github.uri());
+        for (key, value) in env.command().get_envs() {
+            if let Some(value) = value {
+                cmd.env(key, value);
+            }
+        }
+        cmd
+    }
+
+    fn under_terminal(env: &Env, github: &MockServer, command_line: &str) -> Output {
+        script(env, github, command_line)
+            .stdin(Stdio::null())
+            .output()
+            .unwrap()
+    }
+
+    fn stored(env: &Env, key: &str) -> Option<String> {
+        let conn = rusqlite::Connection::open(&env.db).unwrap();
+        conn.query_row("SELECT value FROM settings WHERE key = ?1", [key], |row| {
+            row.get(0)
+        })
+        .ok()
+    }
+
+    async fn assert_no_lookup_and_no_keys(env: &Env, github: &MockServer, case: &str) {
+        let requests = github.received_requests().await.unwrap();
+        assert!(requests.is_empty(), "{case}: made {requests:?}");
+        for key in KEYS {
+            assert_eq!(stored(env, key), None, "{case}: stored {key}");
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn update_notice_prints_after_the_output_and_looks_up_once_a_day() {
+        let (_collab, env) = seeded_env().await;
+        let github = MockServer::start().await;
+        latest_release("v99.0.0", Duration::ZERO)
+            .expect(1)
+            .mount(&github)
+            .await;
+
+        let first = under_terminal(&env, &github, "setup list");
+
+        let text = stdout_of(&first);
+        assert!(first.status.success(), "{first:?}");
+        let listed = text.find("alpha").unwrap_or_else(|| panic!("{text:?}"));
+        let noticed = text.find(NOTICE).unwrap_or_else(|| panic!("{text:?}"));
+        assert!(listed < noticed, "{text:?}");
+        assert!(text.contains("(installed: "), "{text:?}");
+        assert!(text.contains("\"ac self-update\""), "{text:?}");
+        assert_eq!(stored(&env, "update_latest").as_deref(), Some("99.0.0"));
+        for key in ["update_check_at", "update_notice_at"] {
+            let value = stored(&env, key).unwrap_or_else(|| panic!("{key} not stored"));
+            assert!(value.parse::<u64>().is_ok(), "{key}: {value}");
+        }
+
+        let second = under_terminal(&env, &github, "setup list");
+
+        let text = stdout_of(&second);
+        assert!(second.status.success(), "{second:?}");
+        assert!(text.contains("alpha"), "{text:?}");
+        assert!(!text.contains(NOTICE), "{text:?}");
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn update_notice_prints_nothing_and_does_not_wait_for_a_slow_lookup() {
+        let (_collab, env) = seeded_env().await;
+        let github = MockServer::start().await;
+        latest_release("v99.0.0", Duration::from_secs(5))
+            .mount(&github)
+            .await;
+
+        let started = Instant::now();
+        let first = under_terminal(&env, &github, "setup list");
+        let elapsed = started.elapsed();
+
+        let text = stdout_of(&first);
+        assert!(elapsed < Duration::from_secs(2), "{elapsed:?}");
+        assert!(first.status.success(), "{first:?}");
+        assert!(text.contains("alpha"), "{text:?}");
+        assert!(!text.contains(NOTICE), "{text:?}");
+        assert!(stored(&env, "update_check_at").is_some());
+        assert_eq!(stored(&env, "update_latest"), None);
+
+        let second = under_terminal(&env, &github, "setup list");
+
+        assert!(second.status.success(), "{second:?}");
+        let requests = github.received_requests().await.unwrap();
+        assert_eq!(requests.len(), 1, "{requests:?}");
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn update_notice_prints_the_command_exit_code_unchanged() {
+        let (_collab, env) = seeded_env().await;
+        let github = newer_release().await;
+
+        let output = under_terminal(&env, &github, "setup remove --name nobody");
+
+        let own = env
+            .command()
+            .args(["setup", "remove", "--name", "nobody"])
+            .output()
+            .unwrap();
+        assert_eq!(own.status.code(), Some(2), "{own:?}");
+        assert_eq!(output.status.code(), own.status.code(), "{output:?}");
+        assert!(stdout_of(&output).contains(NOTICE), "{output:?}");
+    }
+
+    /// A second connection on the store holding the write lock until dropped.
+    fn hold_write_lock(env: &Env) -> rusqlite::Connection {
+        let conn = rusqlite::Connection::open(&env.db).unwrap();
+        conn.execute_batch("BEGIN IMMEDIATE").unwrap();
+        conn
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn update_notice_locked_store_neither_delays_nor_changes_the_run() {
+        let (_collab, env) = seeded_env().await;
+        let github = newer_release().await;
+        let lock = hold_write_lock(&env);
+
+        let started = Instant::now();
+        let output = under_terminal(&env, &github, "setup list");
+        let elapsed = started.elapsed();
+
+        let text = stdout_of(&output);
+        assert!(elapsed < Duration::from_secs(2), "{elapsed:?}");
+        assert!(output.status.success(), "{output:?}");
+        assert!(text.contains("alpha"), "{text:?}");
+        assert!(!text.contains(NOTICE), "{text:?}");
+        drop(lock);
+        assert_no_lookup_and_no_keys(&env, &github, "locked store").await;
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn update_notice_locked_store_released_before_the_run_prints_the_notice() {
+        let (_collab, env) = seeded_env().await;
+        let github = newer_release().await;
+        drop(hold_write_lock(&env));
+
+        let output = under_terminal(&env, &github, "setup list");
+
+        assert!(output.status.success(), "{output:?}");
+        assert!(stdout_of(&output).contains(NOTICE), "{output:?}");
+    }
+
+    /// A releases API base URL nothing listens on.
+    fn refused_url() -> String {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        format!("http://{}", listener.local_addr().unwrap())
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn update_notice_lookup_fails_silently_and_is_not_retried_within_a_day() {
+        let answering_500 = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/releases/latest"))
+            .respond_with(ResponseTemplate::new(500).set_body_string("boom"))
+            .mount(&answering_500)
+            .await;
+        let malformed_tag = MockServer::start().await;
+        latest_release("nightly", Duration::ZERO)
+            .mount(&malformed_tag)
+            .await;
+        let unused = MockServer::start().await;
+
+        for (case, server, url) in [
+            ("500", &answering_500, answering_500.uri()),
+            ("malformed tag", &malformed_tag, malformed_tag.uri()),
+            ("refused", &unused, refused_url()),
+        ] {
+            let (_collab, env) = seeded_env().await;
+            let silent = script(&env, server, "setup list")
+                .env("AC_NO_UPDATE_CHECK", "1")
+                .stdin(Stdio::null())
+                .output()
+                .unwrap();
+
+            let output = script(&env, server, "setup list")
+                .env("AC_SELF_UPDATE_URL", &url)
+                .stdin(Stdio::null())
+                .output()
+                .unwrap();
+
+            assert_eq!(output.status.code(), silent.status.code(), "{case}");
+            assert_eq!(stdout_of(&output), stdout_of(&silent), "{case}");
+            assert!(output.stderr.is_empty(), "{case}: {output:?}");
+            assert!(stored(&env, "update_check_at").is_some(), "{case}");
+            assert_eq!(stored(&env, "update_latest"), None, "{case}");
+
+            let again = script(&env, server, "setup list")
+                .env("AC_SELF_UPDATE_URL", &url)
+                .stdin(Stdio::null())
+                .output()
+                .unwrap();
+
+            assert_eq!(stdout_of(&again), stdout_of(&silent), "{case}: second run");
+            let lookups = server.received_requests().await.unwrap().len();
+            let expected = if case == "refused" { 0 } else { 1 };
+            assert_eq!(lookups, expected, "{case}: lookups over two runs");
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn update_notice_silent_for_json_runs_the_contract_and_the_opt_out() {
+        let (_collab, env) = seeded_env().await;
+        let github = newer_release().await;
+
+        for command_line in ["get 10/101 --json", "mine --json"] {
+            let output = under_terminal(&env, &github, command_line);
+            let text = stdout_of(&output);
+            assert!(output.status.success(), "{command_line}: {output:?}");
+            serde_json::from_str::<Value>(&text)
+                .unwrap_or_else(|e| panic!("{command_line}: {e}: {text:?}"));
+            assert_no_lookup_and_no_keys(&env, &github, command_line).await;
+        }
+
+        let schema = under_terminal(&env, &github, "schema");
+        assert!(schema.status.success(), "{schema:?}");
+        assert!(!stdout_of(&schema).contains(NOTICE));
+        assert_no_lookup_and_no_keys(&env, &github, "schema").await;
+
+        let opted_out = script(&env, &github, "setup list")
+            .env("AC_NO_UPDATE_CHECK", "1")
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        let text = stdout_of(&opted_out);
+        assert!(text.contains("alpha"), "{text:?}");
+        assert!(!text.contains(NOTICE), "{text:?}");
+        assert_no_lookup_and_no_keys(&env, &github, "AC_NO_UPDATE_CHECK=1").await;
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn update_notice_silent_when_stderr_is_not_a_terminal() {
+        let (_collab, env) = seeded_env().await;
+        let github = newer_release().await;
+
+        let output = under_terminal(&env, &github, "setup list 2>stderr.txt");
+
+        let text = stdout_of(&output);
+        let stderr = std::fs::read_to_string(env.dir.path().join("stderr.txt")).unwrap();
+        assert!(text.contains("alpha"), "{text:?}");
+        assert!(!text.contains(NOTICE), "{text:?}");
+        assert!(!stderr.contains(NOTICE), "{stderr:?}");
+        assert_no_lookup_and_no_keys(&env, &github, "stderr redirected").await;
+
+        let piped = env
+            .command()
+            .env("AC_SELF_UPDATE_URL", github.uri())
+            .args(["setup", "list"])
+            .output()
+            .unwrap();
+        assert!(piped.status.success(), "{piped:?}");
+        assert!(!String::from_utf8_lossy(&piped.stderr).contains(NOTICE));
+        assert_no_lookup_and_no_keys(&env, &github, "everything piped").await;
+    }
+
+    fn read_line_within(child: &mut Child, wait: Duration) -> Option<String> {
+        let stdout = child.stdout.take().unwrap();
+        let (sender, receiver) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+                if line.contains("\"id\":1") && line.contains("\"result\"") {
+                    sender.send(line).ok();
+                    return;
+                }
+            }
+        });
+        receiver.recv_timeout(wait).ok()
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn update_notice_silent_in_an_mcp_session_under_a_terminal() {
+        let (_collab, env) = seeded_env().await;
+        let github = newer_release().await;
+        let initialize = json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-03-26",
+                "capabilities": {},
+                "clientInfo": { "name": "notice-test", "version": "0" },
+            },
+        });
+        let mut child = script(&env, &github, "mcp")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut stdin = child.stdin.take().unwrap();
+        writeln!(stdin, "{initialize}").unwrap();
+
+        let answer = read_line_within(&mut child, Duration::from_secs(20));
+
+        tokio::time::sleep(Duration::from_millis(800)).await;
+        child.kill().ok();
+        child.wait().ok();
+        let answer = answer.unwrap_or_else(|| panic!("no initialize answer"));
+        assert!(!answer.contains(NOTICE), "{answer:?}");
+        assert_no_lookup_and_no_keys(&env, &github, "mcp").await;
+    }
+}
