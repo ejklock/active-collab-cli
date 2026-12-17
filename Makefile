@@ -12,7 +12,7 @@ else
 NATIVE_TARGET := x86_64-apple-darwin
 endif
 
-.PHONY: binary build image run test comment-policy fmt clippy lint check clean host-runs-docker-binary install install-native uninstall help
+.PHONY: binary build image run test comment-policy contract fmt clippy lint check clean host-runs-docker-binary install install-native uninstall help
 
 binary:
 	docker compose run --rm dev cargo build --release
@@ -33,6 +33,14 @@ test:
 
 comment-policy:
 	docker compose run --rm dev cargo test --test comment_policy
+
+# The dev container runs as root, so the snapshots it rewrites would end up owned
+# by root and block a later git switch; hand them back to the invoking user.
+HOST_UID := $(shell id -u)
+HOST_GID := $(shell id -g)
+
+contract:
+	docker compose run --rm -e AC_UPDATE_CONTRACT=1 dev sh -c 'cargo test committed_ -- --test-threads=1; status=$$?; chown -R $(HOST_UID):$(HOST_GID) contract; exit $$status'
 
 fmt:
 	docker compose run --rm dev cargo fmt --check
@@ -86,6 +94,7 @@ help:
 	@echo "  run             Run the dev binary via cargo run"
 	@echo "  test            Run the full test suite"
 	@echo "  comment-policy  Run the comment-policy gate (cargo test --test comment_policy)"
+	@echo "  contract        Regenerate contract/schema.json and contract/mcp-tools.json, owned by you"
 	@echo "  fmt             Check formatting (cargo fmt --check)"
 	@echo "  clippy          Run clippy with -D warnings"
 	@echo "  lint            Run fmt + clippy"

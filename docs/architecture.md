@@ -170,7 +170,7 @@ flowchart TD
   printed line and the schema cannot name different fields. Fitness: `every_command_has_metadata`
   fails on a command without an entry; `committed_contract_matches_the_current_contract` and the MCP
   tool-list snapshot test fail on any drift of `contract/schema.json` or `contract/mcp-tools.json`
-  (regenerated with `AC_UPDATE_CONTRACT=1`); an e2e test checks the printed `get --json` line against
+  (regenerated with `make contract`, which sets `AC_UPDATE_CONTRACT=1`); an e2e test checks the printed `get --json` line against
   `ac schema`; on a pull request CI runs `tools/cli-contract/contract_diff.py` against the base
   branch's snapshot and fails on a breaking change without a version bump.
 - **`ac mcp` is a driving adapter over the command cores**

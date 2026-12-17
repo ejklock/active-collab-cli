@@ -585,8 +585,12 @@ Two snapshots are committed and checked by `cargo test`:
 struct or an MCP tool makes them stale, regenerate both and commit the result:
 
 ```sh
-docker compose run --rm -e AC_UPDATE_CONTRACT=1 dev cargo test committed_ -- --test-threads=1
+make contract
 ```
+
+It runs `AC_UPDATE_CONTRACT=1 cargo test committed_` in the `dev` container and
+hands the rewritten files back to your user, since the container runs as root
+and a root-owned snapshot would block a later `git switch`.
 
 The contract carries the crate version, so a version bump regenerates
 `contract/schema.json` the same way. On a pull request, CI runs
