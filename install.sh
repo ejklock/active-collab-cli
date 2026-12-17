@@ -49,7 +49,9 @@ echo "Downloading ${_asset} (${_tag}) ..."
 _tmp="$(mktemp)"
 # Remove the partial download on any exit; after the mv below it is already gone.
 trap 'rm -f "${_tmp}"' EXIT
-trap 'exit 1' HUP INT TERM
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 curl -fsSL -o "${_tmp}" "${_url}"
 
 if [ -w "/usr/local/bin" ]; then

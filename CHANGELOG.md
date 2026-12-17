@@ -11,6 +11,20 @@ pre-cutover Python package's history is preserved verbatim under
 version numbers are a separate line and do not continue into the Rust crate
 (issue 0055).
 
+## [Unreleased]
+
+### Fixed
+
+- `install.sh` interrupted by `HUP`, `INT` or `TERM` exits 129, 130 or 143,
+  so a caller can tell an interrupted install from a failed one.
+- The README no longer says `ac get --json` bypasses the cache: it reads the
+  cache like the text output, and `--refresh` re-fetches.
+
+### Removed
+
+- The pt_BR catalog no longer carries translations of `--help` texts, which
+  were never shown: `--help` is English in every language.
+
 ## [0.12.13] - 2026-12-17
 
 ### Fixed
