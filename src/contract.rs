@@ -6,7 +6,10 @@
 //! Schema of its `--json` output. `ac schema` prints their union, and the same
 //! table feeds the examples in `--help`, so the two cannot disagree.
 
-use crate::agent_json::{BrowseOutput, MineOutput, TaskOutput};
+use crate::agent_json::{
+    BrowseOutput, CommentPosted, MineOutput, NewTask, TaskAttached, TaskOutput, TaskUpdated,
+    TimeLogged, WriteOutput,
+};
 use crate::cli::Cli;
 use crate::self_update::SelfUpdateOutput;
 use clap::{Arg, Command, CommandFactory};
@@ -173,7 +176,7 @@ static COMMANDS: [CommandMeta; 23] = [
         ],
         mutating: true,
         requires: &[NETWORK, STORE, GIT],
-        output: None,
+        output: Some(output_schema::<WriteOutput<CommentPosted>>),
     },
     CommandMeta {
         path: "time log",
@@ -183,7 +186,7 @@ static COMMANDS: [CommandMeta; 23] = [
         ],
         mutating: true,
         requires: &[NETWORK, STORE, GIT],
-        output: None,
+        output: Some(output_schema::<WriteOutput<TimeLogged>>),
     },
     CommandMeta {
         path: "time report",
@@ -203,7 +206,7 @@ static COMMANDS: [CommandMeta; 23] = [
         ],
         mutating: true,
         requires: &[NETWORK, STORE],
-        output: None,
+        output: Some(output_schema::<WriteOutput<NewTask>>),
     },
     CommandMeta {
         path: "task set",
@@ -214,7 +217,7 @@ static COMMANDS: [CommandMeta; 23] = [
         ],
         mutating: true,
         requires: &[NETWORK, STORE, GIT],
-        output: None,
+        output: Some(output_schema::<WriteOutput<TaskUpdated>>),
     },
     CommandMeta {
         path: "task attach",
@@ -224,7 +227,7 @@ static COMMANDS: [CommandMeta; 23] = [
         ],
         mutating: true,
         requires: &[NETWORK, STORE, GIT],
-        output: None,
+        output: Some(output_schema::<WriteOutput<TaskAttached>>),
     },
     CommandMeta {
         path: "skill",

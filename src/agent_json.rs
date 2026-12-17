@@ -303,76 +303,277 @@ fn comment_output(comment: &Value) -> CommentOutput {
     }
 }
 
+/// The command's success object, or the failure object.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+#[serde(untagged)]
+pub enum WriteOutput<T> {
+    Done(T),
+    Failed(WriteFailure),
+}
+
+/// The failure object of a write command, the same for every command.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct WriteFailure {
+    #[schemars(extend("const" = false))]
+    ok: bool,
+    /// Why the write did not happen.
+    error: String,
+}
+
+/// A comment that was posted.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct CommentPosted {
+    #[schemars(extend("const" = true))]
+    ok: bool,
+    comment_id: i64,
+    task_id: i64,
+    project_id: i64,
+    /// The attached file names in upload order; present only when files were attached.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Vec<String>")]
+    attachments: Option<Vec<String>>,
+}
+
+/// A time record that was logged.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct TimeLogged {
+    #[schemars(extend("const" = true))]
+    ok: bool,
+    time_record_id: i64,
+    task_id: i64,
+    project_id: i64,
+    #[serde(serialize_with = "serialize_hours")]
+    hours: f64,
+}
+
+/// A task edit that was applied; only the fields the caller gave are present.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct TaskUpdated {
+    #[schemars(extend("const" = true))]
+    ok: bool,
+    task_id: i64,
+    project_id: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "TaskStatus")]
+    status: Option<TaskStatus>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "i64")]
+    assignee_id: Option<i64>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "serialize_optional_hours"
+    )]
+    #[schemars(with = "f64")]
+    estimate: Option<f64>,
+    #[serde(flatten)]
+    list: Option<TaskListRef>,
+}
+
+/// The task list a task was put in.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct TaskListRef {
+    task_list_id: i64,
+    task_list: String,
+}
+
+impl From<&TaskList> for TaskListRef {
+    fn from(list: &TaskList) -> Self {
+        TaskListRef {
+            task_list_id: list.id,
+            task_list: list.name.clone(),
+        }
+    }
+}
+
+/// Files that were attached to a task.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct TaskAttached {
+    #[schemars(extend("const" = true))]
+    ok: bool,
+    task_id: i64,
+    project_id: i64,
+    /// The attached file names in upload order.
+    attachments: Vec<String>,
+}
+
+/// A task that was created; only the optional fields the caller gave are present.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct NewTask {
+    #[schemars(extend("const" = true))]
+    ok: bool,
+    /// What `ac get` takes: `PROJECT_ID/TASK_ID`.
+    #[serde(rename = "ref")]
+    reference: String,
+    task_id: i64,
+    project_id: i64,
+    name: String,
+    url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "i64")]
+    assignee_id: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "f64")]
+    estimate: Option<f64>,
+    #[serde(flatten)]
+    list: Option<TaskListRef>,
+}
+
+/// Print hours as `Display` does for every realistic value: a whole number
+/// carries no `.0`.
+///
+/// Whole numbers below 1e15 and fractions of realistic size print as
+/// `Display` does. From 1e15 a whole number gains `.0`, a fraction below about
+/// 1e-6 prints in exponent form, `NaN` and the infinities print `null`, and
+/// `-0` prints `0`.
+///
+/// # Arguments
+/// * `hours` - The hours to print.
+/// * `serializer` - The serializer that writes the number.
+///
+/// # Returns
+/// The serializer's result for the number.
+fn serialize_hours<S: serde::Serializer>(hours: &f64, serializer: S) -> Result<S::Ok, S::Error> {
+    let whole = hours.fract() == 0.0 && hours.abs() < 1e15;
+    if whole {
+        serializer.serialize_i64(*hours as i64)
+    } else {
+        serializer.serialize_f64(*hours)
+    }
+}
+
+fn serialize_optional_hours<S: serde::Serializer>(
+    hours: &Option<f64>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    match hours {
+        Some(hours) => serialize_hours(hours, serializer),
+        None => serializer.serialize_none(),
+    }
+}
+
+/// One minified JSON line for a write output, its keys in the order they are declared.
+fn write_line<T: Serialize>(output: &T) -> String {
+    serde_json::to_string(output).unwrap_or_default()
+}
+
+fn comment_posted(
+    comment_id: i64,
+    task_id: i64,
+    project_id: i64,
+    attachments: Option<Vec<String>>,
+) -> WriteOutput<CommentPosted> {
+    WriteOutput::Done(CommentPosted {
+        ok: true,
+        comment_id,
+        task_id,
+        project_id,
+        attachments,
+    })
+}
+
 /// Build the write-result for a newly posted comment.
 ///
-/// Returns a minified single-line JSON string on success:
-/// `{"ok":true,"comment_id":N,"task_id":N,"project_id":N}`
+/// # Arguments
+/// * `comment_id` - Id of the new comment.
+/// * `task_id` - Id of the task it was posted on.
+/// * `project_id` - Id of the project of the task.
+///
+/// # Returns
+/// The one-line JSON `{"ok":true,"comment_id":N,"task_id":N,"project_id":N}`.
 pub fn comment_result(comment_id: i64, task_id: i64, project_id: i64) -> String {
-    format!(
-        r#"{{"ok":true,"comment_id":{comment_id},"task_id":{task_id},"project_id":{project_id}}}"#,
-        comment_id = comment_id,
-        task_id = task_id,
-        project_id = project_id,
-    )
+    write_line(&comment_posted(comment_id, task_id, project_id, None))
 }
 
 /// Build the write-result for a comment posted with attachments: the
 /// `comment_result` fields plus the attached file names in upload order.
+///
+/// # Arguments
+/// * `comment_id` - Id of the new comment.
+/// * `task_id` - Id of the task it was posted on.
+/// * `project_id` - Id of the project of the task.
+/// * `attachments` - The attached file names in upload order.
+///
+/// # Returns
+/// The one-line JSON, its keys in alphabetical order.
 pub fn attached_comment_result(
     comment_id: i64,
     task_id: i64,
     project_id: i64,
     attachments: &[String],
 ) -> String {
-    serde_json::json!({
-        "ok": true,
-        "comment_id": comment_id,
-        "task_id": task_id,
-        "project_id": project_id,
-        "attachments": attachments,
-    })
-    .to_string()
+    json_line(&comment_posted(
+        comment_id,
+        task_id,
+        project_id,
+        Some(attachments.to_vec()),
+    ))
 }
 
 /// Build the write-result for files attached directly to a task.
+///
+/// # Arguments
+/// * `task_id` - Id of the task.
+/// * `project_id` - Id of the project of the task.
+/// * `attachments` - The attached file names in upload order.
+///
+/// # Returns
+/// The one-line JSON, its keys in alphabetical order.
 pub fn task_attach_result(task_id: i64, project_id: i64, attachments: &[String]) -> String {
-    serde_json::json!({
-        "ok": true,
-        "task_id": task_id,
-        "project_id": project_id,
-        "attachments": attachments,
-    })
-    .to_string()
+    json_line(&WriteOutput::Done(TaskAttached {
+        ok: true,
+        task_id,
+        project_id,
+        attachments: attachments.to_vec(),
+    }))
 }
 
-/// Build the error object for a failed comment write.
+/// Build the error object of a failed write; every write command prints it.
 ///
-/// Returns a minified single-line JSON string:
-/// `{"ok":false,"error":"<reason>"}`
+/// # Arguments
+/// * `reason` - Why the write did not happen.
+///
+/// # Returns
+/// The one-line JSON `{"ok":false,"error":"<reason>"}`.
 pub fn comment_error(reason: &str) -> String {
-    let escaped = serde_json::to_string(reason).unwrap_or_else(|_| r#""error""#.to_owned());
-    format!(r#"{{"ok":false,"error":{escaped}}}"#, escaped = escaped)
+    write_line(&WriteOutput::<()>::Failed(WriteFailure {
+        ok: false,
+        error: reason.to_owned(),
+    }))
 }
 
 /// Build the write-result for a newly posted time record.
 ///
-/// Returns a minified single-line JSON string on success:
-/// `{"ok":true,"time_record_id":N,"task_id":N,"project_id":N,"hours":H}`
+/// # Arguments
+/// * `time_record_id` - Id of the new time record.
+/// * `task_id` - Id of the task the time was logged on.
+/// * `project_id` - Id of the project of the task.
+/// * `hours` - The hours logged.
+///
+/// # Returns
+/// The one-line JSON `{"ok":true,"time_record_id":N,"task_id":N,"project_id":N,"hours":H}`.
 pub fn time_result(time_record_id: i64, task_id: i64, project_id: i64, hours: f64) -> String {
-    format!(
-        r#"{{"ok":true,"time_record_id":{time_record_id},"task_id":{task_id},"project_id":{project_id},"hours":{hours}}}"#,
-        time_record_id = time_record_id,
-        task_id = task_id,
-        project_id = project_id,
-        hours = hours,
-    )
+    write_line(&WriteOutput::Done(TimeLogged {
+        ok: true,
+        time_record_id,
+        task_id,
+        project_id,
+        hours,
+    }))
 }
 
 /// Build the write-result for an applied task field edit.
 ///
-/// Returns a minified single-line JSON string on success, carrying only the
-/// fields the caller actually applied:
-/// `{"ok":true,"task_id":N,"project_id":N[,"status":"completed"|"open"][,"assignee_id":N][,"estimate":H][,"task_list_id":N,"task_list":"name"]}`
+/// # Arguments
+/// * `task_id` - Id of the task.
+/// * `project_id` - Id of the project of the task.
+/// * `completed` - The status applied, `None` when it was not edited.
+/// * `assignee_id` - The assignee applied, `None` when it was not edited.
+/// * `estimate` - The estimate in hours applied, `None` when it was not edited.
+/// * `task_list` - The task list moved to, `None` when it was not edited.
+///
+/// # Returns
+/// The one-line JSON carrying only the fields the caller applied:
+/// `{"ok":true,"task_id":N,"project_id":N[,"status":"completed"|"open"][,"assignee_id":N][,"estimate":H][,"task_list_id":N,"task_list":"name"]}`.
 pub fn task_result(
     task_id: i64,
     project_id: i64,
@@ -381,33 +582,15 @@ pub fn task_result(
     estimate: Option<f64>,
     task_list: Option<&TaskList>,
 ) -> String {
-    let mut line = format!(
-        r#"{{"ok":true,"task_id":{task_id},"project_id":{project_id}"#,
-        task_id = task_id,
-        project_id = project_id,
-    );
-    if let Some(completed) = completed {
-        let status = if completed { "completed" } else { "open" };
-        line.push_str(&format!(r#","status":"{status}""#, status = status));
-    }
-    if let Some(assignee_id) = assignee_id {
-        line.push_str(&format!(
-            r#","assignee_id":{assignee_id}"#,
-            assignee_id = assignee_id
-        ));
-    }
-    if let Some(estimate) = estimate {
-        line.push_str(&format!(r#","estimate":{estimate}"#, estimate = estimate));
-    }
-    if let Some(list) = task_list {
-        line.push_str(&format!(
-            r#","task_list_id":{id},"task_list":{name}"#,
-            id = list.id,
-            name = Value::from(list.name.as_str()),
-        ));
-    }
-    line.push('}');
-    line
+    write_line(&WriteOutput::Done(TaskUpdated {
+        ok: true,
+        task_id,
+        project_id,
+        status: completed.map(TaskStatus::of),
+        assignee_id,
+        estimate,
+        list: task_list.map(TaskListRef::from),
+    }))
 }
 
 /// A task just created, with only the optional fields the caller gave.
@@ -422,29 +605,25 @@ pub struct CreatedTask<'a> {
 
 /// Build the write-result for a newly created task.
 ///
-/// Returns a minified single-line JSON string whose `ref` is what `ac get`
-/// takes, with the same optional fields as `task_result`:
-/// `{"ok":true,"ref":"P/T","task_id":N,"project_id":N,"name":"...","url":"..."[,"assignee_id":N][,"estimate":H][,"task_list_id":N,"task_list":"name"]}`
+/// # Arguments
+/// * `task` - The task that was created.
+/// * `instance_base` - Base URL of the instance, for the task URL.
+///
+/// # Returns
+/// The one-line JSON, its keys in alphabetical order, whose `ref` is what `ac get`
+/// takes, with the same optional fields as `task_result`.
 pub fn task_create_result(task: &CreatedTask<'_>, instance_base: &str) -> String {
-    let mut result = json!({
-        "ok": true,
-        "ref": format!("{}/{}", task.project_id, task.task_id),
-        "task_id": task.task_id,
-        "project_id": task.project_id,
-        "name": task.name,
-        "url": build_task_url(instance_base, task.project_id, task.task_id),
-    });
-    if let Some(assignee_id) = task.assignee_id {
-        result["assignee_id"] = json!(assignee_id);
-    }
-    if let Some(estimate) = task.estimate {
-        result["estimate"] = json!(estimate);
-    }
-    if let Some(list) = task.task_list {
-        result["task_list_id"] = json!(list.id);
-        result["task_list"] = json!(list.name);
-    }
-    result.to_string()
+    json_line(&WriteOutput::Done(NewTask {
+        ok: true,
+        reference: format!("{}/{}", task.project_id, task.task_id),
+        task_id: task.task_id,
+        project_id: task.project_id,
+        name: task.name.to_owned(),
+        url: build_task_url(instance_base, task.project_id, task.task_id),
+        assignee_id: task.assignee_id,
+        estimate: task.estimate,
+        list: task.task_list.map(TaskListRef::from),
+    }))
 }
 
 /// One task of the browse output.

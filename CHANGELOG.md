@@ -17,8 +17,9 @@ version numbers are a separate line and do not continue into the Rust crate
 
 - `ac schema` prints the command contract as JSON: every command with its flags,
   examples, `mutating`, `requires`, the exit codes and the JSON Schema of the
-  `get`/`current`, `mine` and `browse` `--json` output (bucket and phase keys
-  listed as their allowed values). Each command's `--help` now ends with
+  `--json` output of every command that has one (bucket and phase keys listed as
+  their allowed values; a write command's output is its success object or the
+  `{"ok":false,"error":...}` failure object). Each command's `--help` now ends with
   examples, and the root help lists the exit codes. The contract and the MCP
   tool list are committed under `contract/`, and a pull request that breaks the
   contract without a version bump fails CI.

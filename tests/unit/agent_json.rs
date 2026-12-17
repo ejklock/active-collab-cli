@@ -753,6 +753,150 @@ fn time_result_is_single_minified_line() {
     );
 }
 
+fn names(list: &[&str]) -> Vec<String> {
+    list.iter().map(|name| (*name).to_owned()).collect()
+}
+
+fn task_list(id: i64, name: &str) -> TaskList {
+    TaskList {
+        id,
+        name: name.to_owned(),
+    }
+}
+
+#[test]
+fn write_result_bytes_of_a_comment_keep_the_written_key_order() {
+    assert_eq!(
+        comment_result(123, 75346, 524),
+        r#"{"ok":true,"comment_id":123,"task_id":75346,"project_id":524}"#
+    );
+}
+
+#[test]
+fn write_result_bytes_of_a_comment_with_attachments_sort_the_keys() {
+    assert_eq!(
+        attached_comment_result(123, 75346, 524, &[]),
+        r#"{"attachments":[],"comment_id":123,"ok":true,"project_id":524,"task_id":75346}"#
+    );
+    assert_eq!(
+        attached_comment_result(123, 75346, 524, &names(&["report.pdf"])),
+        r#"{"attachments":["report.pdf"],"comment_id":123,"ok":true,"project_id":524,"task_id":75346}"#
+    );
+    assert_eq!(
+        attached_comment_result(123, 75346, 524, &names(&[r#"Relatório "v2".pdf"#, "b.png"])),
+        r#"{"attachments":["Relatório \"v2\".pdf","b.png"],"comment_id":123,"ok":true,"project_id":524,"task_id":75346}"#
+    );
+}
+
+#[test]
+fn write_result_bytes_of_a_task_attach_sort_the_keys() {
+    assert_eq!(
+        task_attach_result(75346, 524, &names(&["a.png", "b.png"])),
+        r#"{"attachments":["a.png","b.png"],"ok":true,"project_id":524,"task_id":75346}"#
+    );
+}
+
+#[test]
+fn write_result_bytes_of_a_failure_escape_the_reason() {
+    assert_eq!(
+        comment_error("HTTP 403 posting comment to task 524/75346"),
+        r#"{"ok":false,"error":"HTTP 403 posting comment to task 524/75346"}"#
+    );
+    assert_eq!(
+        comment_error("He said \"no\" \\ path\nline é"),
+        r#"{"ok":false,"error":"He said \"no\" \\ path\nline é"}"#
+    );
+}
+
+#[test]
+fn write_result_bytes_of_a_time_record_print_hours_without_a_trailing_zero() {
+    let line = |hours| time_result(901, 75346, 524, hours);
+    let expected = |hours: &str| {
+        format!(
+            r#"{{"ok":true,"time_record_id":901,"task_id":75346,"project_id":524,"hours":{hours}}}"#
+        )
+    };
+    assert_eq!(line(2.0), expected("2"));
+    assert_eq!(line(1.5), expected("1.5"));
+    assert_eq!(line(0.25), expected("0.25"));
+    assert_eq!(line(0.1), expected("0.1"));
+}
+
+#[test]
+fn write_result_bytes_of_a_task_edit_carry_only_the_applied_fields() {
+    let head = r#"{"ok":true,"task_id":75346,"project_id":524"#;
+    let edit = |completed, assignee, estimate, list: Option<&TaskList>| {
+        task_result(75346, 524, completed, assignee, estimate, list)
+    };
+    assert_eq!(edit(None, None, None, None), format!("{head}}}"));
+    assert_eq!(
+        edit(Some(true), None, None, None),
+        format!(r#"{head},"status":"completed"}}"#)
+    );
+    assert_eq!(
+        edit(Some(false), None, None, None),
+        format!(r#"{head},"status":"open"}}"#)
+    );
+    assert_eq!(
+        edit(None, Some(9), None, None),
+        format!(r#"{head},"assignee_id":9}}"#)
+    );
+    assert_eq!(
+        edit(None, None, Some(3.0), None),
+        format!(r#"{head},"estimate":3}}"#)
+    );
+    assert_eq!(
+        edit(None, None, Some(2.5), None),
+        format!(r#"{head},"estimate":2.5}}"#)
+    );
+    assert_eq!(
+        edit(None, None, None, Some(&task_list(12, "In progress"))),
+        format!(r#"{head},"task_list_id":12,"task_list":"In progress"}}"#)
+    );
+    assert_eq!(
+        edit(None, None, None, Some(&task_list(7, r#"Q "A""#))),
+        format!(r#"{head},"task_list_id":7,"task_list":"Q \"A\""}}"#)
+    );
+    assert_eq!(
+        edit(
+            Some(true),
+            Some(9),
+            Some(3.0),
+            Some(&task_list(12, "In progress"))
+        ),
+        format!(
+            r#"{head},"status":"completed","assignee_id":9,"estimate":3,"task_list_id":12,"task_list":"In progress"}}"#
+        )
+    );
+}
+
+#[test]
+fn write_result_bytes_of_a_created_task_sort_the_keys_and_keep_the_optional_ones_apart() {
+    let list = task_list(6, "Review");
+    let bare = CreatedTask {
+        task_id: 75400,
+        project_id: 10,
+        name: r#"Fix "login" é"#,
+        assignee_id: None,
+        estimate: None,
+        task_list: None,
+    };
+    assert_eq!(
+        task_create_result(&bare, "https://collab.example.com/"),
+        r#"{"name":"Fix \"login\" é","ok":true,"project_id":10,"ref":"10/75400","task_id":75400,"url":"https://collab.example.com/projects/10/tasks/75400"}"#
+    );
+    let full = CreatedTask {
+        assignee_id: Some(9),
+        estimate: Some(2.0),
+        task_list: Some(&list),
+        ..bare
+    };
+    assert_eq!(
+        task_create_result(&full, "https://collab.example.com"),
+        r#"{"assignee_id":9,"estimate":2.0,"name":"Fix \"login\" é","ok":true,"project_id":10,"ref":"10/75400","task_id":75400,"task_list":"Review","task_list_id":6,"url":"https://collab.example.com/projects/10/tasks/75400"}"#
+    );
+}
+
 fn mine_row_with_hours(
     estimate: Option<f64>,
     logged_week: Option<f64>,
