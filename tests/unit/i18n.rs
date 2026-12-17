@@ -205,7 +205,6 @@ fn pt_br_catalog_completeness_all_oracle_keys_present() {
         "Language set to '{code}'.",
         "Current language: {code}",
         "Settings",
-        "Language code to set ({supported}). Omit to show current.",
         "Language",
         "Active instance",
         "English",
@@ -292,13 +291,17 @@ fn help_texts(command: &clap::Command, texts: &mut Vec<String>) {
 fn no_catalog_key_is_a_help_text_because_help_is_never_translated() {
     let mut texts = Vec::new();
     help_texts(&crate::cli::command_as("ac"), &mut texts);
-    let help: std::collections::HashSet<&str> = texts
-        .iter()
-        .map(|text| text.trim_end_matches('.'))
-        .collect();
+    let placeholder = regex::Regex::new(r"\\\{[A-Za-z_]+\\\}").unwrap();
     let mut dead: Vec<&String> = pt_br_catalog()
         .keys()
-        .filter(|key| help.contains(key.trim_end_matches('.')))
+        .filter(|key| {
+            let escaped = regex::escape(key.trim_end_matches('.'));
+            let pattern = placeholder.replace_all(&escaped, ".+");
+            let key_as_help = regex::Regex::new(&format!("^{pattern}$")).unwrap();
+            texts
+                .iter()
+                .any(|text| key_as_help.is_match(text.trim_end_matches('.')))
+        })
         .collect();
     dead.sort();
     assert!(

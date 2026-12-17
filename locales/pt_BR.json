@@ -98,7 +98,6 @@
   "Error: give --lists or --labels.": "Erro: informe --lists ou --labels.",
   "Error: the flag column takes only --labels.": "Erro: a coluna flag aceita apenas --labels.",
   "Settings": "Configurações",
-  "Language code to set ({supported}). Omit to show current.": "Código de idioma a definir ({supported}). Omita para ver o atual.",
   "Language": "Idioma",
   "Active instance": "Instância ativa",
   "English": "Inglês",
