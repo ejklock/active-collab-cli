@@ -265,7 +265,7 @@
         },
         {
           "default": null,
-          "description": "Print raw task JSON",
+          "description": "Print curated minified JSON for agent/LLM consumption; never launches the TUI",
           "env": null,
           "name": "json",
           "required": false,
@@ -741,7 +741,7 @@
         },
         {
           "default": null,
-          "description": "Print raw task JSON",
+          "description": "Print curated minified JSON for agent/LLM consumption; never launches the TUI",
           "env": null,
           "name": "json",
           "required": false,

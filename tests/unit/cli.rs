@@ -1048,6 +1048,32 @@ fn example_lines(help: &str) -> Vec<String> {
     block.lines().map(|line| line.trim().to_owned()).collect()
 }
 
+fn json_flag_help(help: &str) -> String {
+    let (_, after) = help
+        .split_once("--json\n")
+        .unwrap_or_else(|| panic!("no --json flag in {help}"));
+    after
+        .lines()
+        .take_while(|line| !line.trim().is_empty())
+        .map(str::trim)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+#[test]
+fn get_and_current_describe_json_in_the_words_of_mine() {
+    let mine = json_flag_help(&long_help_of("ac", &["mine"]));
+    assert_eq!(
+        mine,
+        "Print curated minified JSON for agent/LLM consumption; never launches the TUI"
+    );
+    for command in ["get", "current"] {
+        let help = long_help_of("ac", &[command]);
+        assert_eq!(json_flag_help(&help), mine, "{command}: {help}");
+        assert!(!help.contains("raw task JSON"), "{command}: {help}");
+    }
+}
+
 #[test]
 fn help_lists_the_examples_of_get_with_a_json_one() {
     let help = long_help_of("ac", &["get"]);

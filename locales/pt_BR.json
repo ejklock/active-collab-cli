@@ -117,7 +117,7 @@
   "Interactive TUI browser for your tasks.": "Navegador TUI interativo para suas tarefas.",
   "Force a named instance.": "Forçar uma instância específica pelo nome.",
   "Print PROJECT/TASK<TAB>name only.": "Imprimir apenas PROJETO/TAREFA<TAB>nome.",
-  "Print raw task JSON.": "Imprimir o JSON bruto da tarefa.",
+  "Print curated minified JSON for agent/LLM consumption; never launches the TUI.": "Imprimir JSON curado e minificado para consumo por agentes/LLM; nunca abre a TUI.",
   "Ignore cache and re-fetch.": "Ignorar o cache e buscar novamente.",
   "Task URL or PROJECT_ID/TASK_ID (e.g. 665/75159).": "URL da tarefa ou PROJECT_ID/TASK_ID (ex: 665/75159).",
   "Language": "Idioma",

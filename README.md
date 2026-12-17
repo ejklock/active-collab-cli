@@ -339,7 +339,7 @@ ac               # same as: ac current (when branch matches)
 | `--phase PHASE` | `mine` | Keep only tasks in one board phase: `to_do`, `in_progress`, `in_review` or `ready_for_release` |
 | `--short` | `get`, `current` | Print `PROJECT/TASK<TAB>name` only |
 | `--no-comments` | `get`, `current` | Omit the comments section |
-| `--json` | `get`, `current` | Print raw task JSON (always hits the API, bypasses cache) |
+| `--json` | `get`, `current` | Print the curated minified task JSON for agents (always hits the API, bypasses cache) |
 | `--no-dependencies` | `get`, `current` | With `--json`, skip the parents/children lookup (both print `null`) |
 | `--refresh` | `get`, `current` | Bypass the task cache and re-fetch from the API |
 

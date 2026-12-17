@@ -200,7 +200,7 @@ pub struct DisplayArgs {
     /// Suppress comments.
     #[arg(long = "no-comments")]
     pub no_comments: bool,
-    /// Print raw task JSON.
+    /// Print curated minified JSON for agent/LLM consumption; never launches the TUI.
     #[arg(long)]
     pub json: bool,
     /// Ignore cache and re-fetch.

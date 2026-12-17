@@ -349,7 +349,7 @@ Generated from `ac schema` (v0.12.12). Run `ac <command> --help` for every flag 
   - `--instance <value>` — Force a named instance
   - `--short` — Print PROJECT/TASK<TAB>name only
   - `--no-comments` — Suppress comments
-  - `--json` — Print raw task JSON
+  - `--json` — Print curated minified JSON for agent/LLM consumption; never launches the TUI
   - `--refresh` — Ignore cache and re-fetch
   - `--download-attachments` — Download task attachments and inline images to a local directory
   - `--attachments-dir <value>` — Destination directory for --download-attachments (defaults to a per-task temp path)
@@ -359,7 +359,7 @@ Generated from `ac schema` (v0.12.12). Run `ac <command> --help` for every flag 
   - `--instance <value>` — Force a named instance
   - `--short` — Print PROJECT/TASK<TAB>name only
   - `--no-comments` — Suppress comments
-  - `--json` — Print raw task JSON
+  - `--json` — Print curated minified JSON for agent/LLM consumption; never launches the TUI
   - `--refresh` — Ignore cache and re-fetch
   - `--download-attachments` — Download task attachments and inline images to a local directory
   - `--attachments-dir <value>` — Destination directory for --download-attachments (defaults to a per-task temp path)
