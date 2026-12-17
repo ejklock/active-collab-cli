@@ -2,7 +2,7 @@
 type: Issue
 title: install.sh refuses Linux arm64 although the release publishes it
 description: The one-line installer exits on Linux arm64 although release.yml publishes active-collab-linux-arm64; map Linux arm64/aarch64 to that asset.
-status: open
+status: closed
 timestamp: 2026-12-17T02:55:40Z
 ---
 

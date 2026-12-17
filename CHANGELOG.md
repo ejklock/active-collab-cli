@@ -39,6 +39,11 @@ version numbers are a separate line and do not continue into the Rust crate
   non-terminal stderr and `AC_NO_UPDATE_CHECK` (any value but `0`) skip
   both the lookup and the notice.
 
+### Fixed
+
+- `install.sh` installs on Linux arm64 (`active-collab-linux-arm64`), which
+  the release already published, instead of refusing the architecture.
+
 ## [0.12.11] - 2026-12-16
 
 ### Fixed
