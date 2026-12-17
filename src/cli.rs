@@ -2,8 +2,9 @@ use crate::board::Phase;
 use clap::builder::TypedValueParser;
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 
-pub const KNOWN_COMMANDS: [&str; 11] = [
+pub const KNOWN_COMMANDS: [&str; 12] = [
     "setup", "get", "current", "mine", "list", "browse", "comment", "skill", "time", "task", "mcp",
+    "schema",
 ];
 
 /// Name used in help, usage, and version output when `argv[0]` is unavailable.
@@ -21,11 +22,14 @@ pub fn invoked_name(argv0: Option<&str>) -> String {
         .unwrap_or_else(|| DEFAULT_PROGRAM_NAME.to_owned())
 }
 
-/// The clap command tree, presented under the name the user invoked.
+/// The clap command tree, presented under the name the user invoked, with the
+/// examples of each command and the exit-code table in its help.
 pub fn command_as(program: &str) -> clap::Command {
-    Cli::command()
-        .name(program.to_owned())
-        .bin_name(program.to_owned())
+    crate::contract::document(
+        Cli::command()
+            .name(program.to_owned())
+            .bin_name(program.to_owned()),
+    )
 }
 
 /// Fetch ActiveCollab tasks from one or more configured instances.
@@ -59,6 +63,8 @@ pub enum Command {
     Skill(SkillArgs),
     /// Serve the CLI as MCP tools over stdio (ac_read, ac_write, ac_download_attachments).
     Mcp,
+    /// Print the machine-readable contract of this CLI: commands, flags, exit codes and output schemas.
+    Schema,
 }
 
 /// Wrapper that holds the setup subcommand.
@@ -154,6 +160,7 @@ pub struct ThemeArgs {
 #[derive(Args, Debug)]
 pub struct GetArgs {
     /// Task URL or PROJECT_ID/TASK_ID (e.g. 665/75159).
+    #[arg(id = "ref", value_name = "REF")]
     pub ref_: String,
     #[command(flatten)]
     pub display: DisplayArgs,

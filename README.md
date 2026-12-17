@@ -550,6 +550,30 @@ docker compose run --rm dev cargo clippy -- -D warnings
 docker compose run --rm dev cargo fmt --check
 ```
 
+### The command contract
+
+`ac schema` prints the whole command contract as JSON: every command with its
+flags, examples, whether it changes data (`mutating`), what it needs
+(`requires`), the exit codes, and the JSON Schema of its `--json` output. The
+`--json` output schemas are derived from the Rust structs the commands
+serialize, so a renamed or removed field changes the contract.
+
+Two snapshots are committed and checked by `cargo test`:
+`contract/schema.json` (the `ac schema` output) and `contract/mcp-tools.json`
+(the tools `ac mcp` serves). When a change to a command, a flag, an output
+struct or an MCP tool makes them stale, regenerate both and commit the result:
+
+```sh
+docker compose run --rm -e AC_UPDATE_CONTRACT=1 dev cargo test committed_ -- --test-threads=1
+```
+
+The contract carries the crate version, so a version bump regenerates
+`contract/schema.json` the same way. On a pull request, CI runs
+`tools/cli-contract/contract_diff.py` between the base branch's snapshot and
+the pull request's and fails on a breaking change (a removed command, flag or
+output field, a changed type) unless the version is bumped: the next minor
+while the version is 0.x.
+
 The Rust version is pinned in `rust-toolchain.toml`; the Docker images and both
 workflows read it from there. To raise it, edit that file, rebuild the image
 with `docker compose build`, and fix whatever the new clippy lints report, all

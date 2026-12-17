@@ -38,6 +38,10 @@ flowchart TD
     screens --> drawer
     screens --> theme
     main --> cli["cli (clap)"]
+    main --> contract["contract.rs\nac schema · COMMANDS metadata (examples · mutating · requires · output)\nschema() walks the clap tree · check_metadata guard\nsnapshots contract/schema.json · contract/mcp-tools.json"]
+    contract -->|help examples| cli
+    contract -->|output schemas| agent_json["agent_json.rs\ntyped --json outputs\nTaskOutput (Serialize + JsonSchema)"]
+    cmd_task --> agent_json
     cli --> commands
     main --> mcp["mcp/mod.rs\nac mcp · rmcp stdio server\nac_read · ac_write (flat schema, operation enum) · ac_download_attachments\nskills.rs · the active-collab skill as a resource and over the skills extension\ntasks · ac_download_attachments, the time report and uploads run as cancellable tasks with progress"]
     mcp --> commands
@@ -152,6 +156,19 @@ flowchart TD
   `install-skill.sh`. `skill` is in `KNOWN_COMMANDS` so a bare `ac skill …` is not
   rewritten to `get`. Fitness: the registry body equals the embedded `SKILL.md` bytes
   (a unit test pins it), and `skill_output` takes no store/HTTP dependency.
+- **the command contract has one source per fact**
+  ([ADR 0079](adr/0079-each-json-output-is-a-typed-struct-whose-json-schema-is-derived-with-schemars.md),
+  [issue 0112](issues/0112-export-the-ac-contract-with-ac-schema-and-fail-ci-on-breaking-drift.md)):
+  `ac schema` builds the contract in `src/contract.rs` from the clap tree (commands, flags) plus
+  one `COMMANDS` metadata table (examples, `mutating`, `requires`, `output`); the same table
+  appends the examples to each `--help`. A command's `output` is the `schemars` schema of the
+  struct its `--json` line serializes (`agent_json::TaskOutput` for `get`/`current`), so the
+  printed line and the schema cannot name different fields. Fitness: `every_command_has_metadata`
+  fails on a command without an entry; `committed_contract_matches_the_current_contract` and the MCP
+  tool-list snapshot test fail on any drift of `contract/schema.json` or `contract/mcp-tools.json`
+  (regenerated with `AC_UPDATE_CONTRACT=1`); an e2e test checks the printed `get --json` line against
+  `ac schema`; on a pull request CI runs `tools/cli-contract/contract_diff.py` against the base
+  branch's snapshot and fails on a breaking change without a version bump.
 - **`ac mcp` is a driving adapter over the command cores**
   ([ADR 0070](/adr/0070-ac-mcp-serves-mcp-over-stdio-as-an-adapter-over-the-command-cores.md)):
   `src/mcp/mod.rs` serves MCP over stdio with `rmcp` and exposes three tools, `ac_read`

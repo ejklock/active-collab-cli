@@ -1062,3 +1062,220 @@ fn dependency_object_prints_the_ref_status_list_and_label_objects() {
     assert!(unresolved["task_list"].is_null());
     assert_eq!(unresolved["task_list_id"], 8852);
 }
+
+fn output_schema_of_get() -> Value {
+    crate::contract::output_schema::<TaskOutput>()
+}
+
+fn dependency() -> crate::models::MineTask {
+    crate::models::MineTask::from_api(
+        &json!({
+            "id": 7, "project_id": 2, "task_number": 12, "name": "Dep",
+            "is_completed": false, "task_list_id": 4,
+            "labels": [{ "id": 3, "name": "STATUS:GO" }]
+        }),
+        "",
+    )
+    .unwrap()
+}
+
+fn full_task_output() -> TaskOutput {
+    let mut task = open_task();
+    task["attachments"] =
+        json!([{ "name": "report.txt", "url": "https://files.example.com/report.txt" }]);
+    task["task_list_id"] = json!(4);
+    task["task_list"] = json!({ "id": 4, "name": "Go live" });
+    task["labels"] = json!([{ "id": 3, "name": "STATUS:GO" }]);
+    let mut output = task_output(
+        &task,
+        &sample_comments(),
+        &user_map_with_12(),
+        "https://collab.example.com",
+        false,
+    );
+    output.parents = Some(vec![dependency_output(&dependency(), Some("Go live"))]);
+    output.children = Some(vec![]);
+    output.downloaded_attachments = Some(vec![downloaded_output(
+        &crate::controller::DownloadedAsset {
+            name: "report.txt".to_owned(),
+            url: "https://files.example.com/report.txt".to_owned(),
+            path: Some("/tmp/report.txt".to_owned()),
+            error: None,
+        },
+    )]);
+    output
+}
+
+/// Checks `value` against the parts of a schema these outputs use: object
+/// `properties` and `required`, array `items`, and a `type` that may be a list.
+fn assert_conforms(value: &Value, schema: &Value, at: &str) {
+    assert_declared_type(value, schema, at);
+    if let (Value::Object(map), Some(properties)) = (value, schema["properties"].as_object()) {
+        assert_declared_keys(map, schema, at);
+        for (key, inner) in map {
+            assert_conforms(inner, &properties[key], &format!("{at}.{key}"));
+        }
+    }
+    if let (Value::Array(items), true) = (value, schema["items"].is_object()) {
+        for (index, item) in items.iter().enumerate() {
+            assert_conforms(item, &schema["items"], &format!("{at}[{index}]"));
+        }
+    }
+}
+
+fn json_kind(value: &Value) -> &'static str {
+    match value {
+        Value::Null => "null",
+        Value::Bool(_) => "boolean",
+        Value::Number(n) if n.is_i64() || n.is_u64() => "integer",
+        Value::Number(_) => "number",
+        Value::String(_) => "string",
+        Value::Array(_) => "array",
+        Value::Object(_) => "object",
+    }
+}
+
+fn assert_declared_type(value: &Value, schema: &Value, at: &str) {
+    let kinds: Vec<&str> = match &schema["type"] {
+        Value::String(kind) => vec![kind.as_str()],
+        Value::Array(kinds) => kinds.iter().filter_map(Value::as_str).collect(),
+        _ => vec![],
+    };
+    let kind = json_kind(value);
+    assert!(
+        kinds.contains(&kind) || (kind == "integer" && kinds.contains(&"number")),
+        "{at}: a {kind} where the schema says {kinds:?}"
+    );
+}
+
+fn assert_declared_keys(map: &serde_json::Map<String, Value>, schema: &Value, at: &str) {
+    for required in schema["required"].as_array().into_iter().flatten() {
+        let key = required.as_str().unwrap();
+        assert!(map.contains_key(key), "{at}: required key {key} is missing");
+    }
+    for key in map.keys() {
+        assert!(
+            schema["properties"].get(key).is_some(),
+            "{at}: key {key} is not in the schema properties"
+        );
+    }
+}
+
+#[test]
+fn get_json_output_matches_its_schema_for_a_full_task() {
+    let output = serde_json::to_value(full_task_output()).unwrap();
+    let schema = output_schema_of_get();
+
+    assert_conforms(&output, &schema, "get");
+
+    let declared: Vec<&str> = schema["properties"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    let printed: Vec<&str> = output
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(printed, declared, "every declared key prints, none else");
+    assert_eq!(output["assets"][0]["name"], "report.txt");
+    assert_eq!(output["parents"][0]["labels"][0]["name"], "STATUS:GO");
+    assert_eq!(
+        output["downloaded_attachments"][0]["path"],
+        "/tmp/report.txt"
+    );
+    assert_eq!(output["comments"][0]["author"], "John");
+}
+
+#[test]
+fn get_json_output_matches_its_schema_with_dependencies_declared_nullable() {
+    let mut output = full_task_output();
+    output.parents = None;
+    output.children = None;
+    let value = serde_json::to_value(&output).unwrap();
+    let schema = output_schema_of_get();
+
+    assert_conforms(&value, &schema, "get");
+    assert!(value["parents"].is_null() && value["children"].is_null());
+    for key in ["parents", "children"] {
+        let kinds = schema["properties"][key]["type"].as_array().unwrap();
+        assert!(kinds.contains(&json!("null")), "{key}: {kinds:?}");
+        assert!(kinds.contains(&json!("array")), "{key}: {kinds:?}");
+        assert!(schema["required"].as_array().unwrap().contains(&json!(key)));
+    }
+}
+
+#[test]
+fn get_json_output_matches_its_schema_with_downloads_present_only_when_requested() {
+    let schema = output_schema_of_get();
+    let mut output = full_task_output();
+    assert!(serde_json::to_value(&output).unwrap()["downloaded_attachments"].is_array());
+    output.downloaded_attachments = None;
+    let value = serde_json::to_value(&output).unwrap();
+
+    assert!(!value
+        .as_object()
+        .unwrap()
+        .contains_key("downloaded_attachments"));
+    assert_conforms(&value, &schema, "get");
+    assert!(schema["properties"]["downloaded_attachments"].is_object());
+    assert!(!schema["required"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("downloaded_attachments")));
+}
+
+#[test]
+fn get_json_output_matches_its_schema_when_nothing_is_set() {
+    let output = task_output(&completed_task(), &[], &HashMap::new(), "work", false);
+    let value = serde_json::to_value(&output).unwrap();
+
+    assert_conforms(&value, &output_schema_of_get(), "get");
+    assert!(value["due_on"].is_null() && value["start_on"].is_null());
+    assert!(value["assignee"].is_null() && value["task_list"].is_null());
+}
+
+#[test]
+fn get_json_output_matches_its_schema_and_prints_the_same_bytes_as_before() {
+    let output = task_output(&completed_task(), &[], &HashMap::new(), "work", false);
+
+    assert_eq!(
+        json_line(&output),
+        concat!(
+            r#"{"assets":[],"assignee":null,"assignee_id":null,"children":null,"comments":[],"#,
+            r#""description":"","due_on":null,"estimate_hours":"0","instance":"work","labels":[],"#,
+            r#""logged_hours":"0","name":"Old task","parents":null,"project_id":1,"#,
+            r#""project_name":"Beta","ref":"1/100","start_on":null,"status":"completed","#,
+            r#""task_id":100,"task_list":null,"task_list_id":null,"url":"work/projects/1/tasks/100"}"#
+        )
+    );
+}
+
+#[test]
+fn get_json_output_matches_its_schema_and_keeps_nested_keys_alphabetical() {
+    let line = json_line(&full_task_output());
+
+    assert!(
+        line.contains(
+            r#""parents":[{"labels":[{"id":3,"name":"STATUS:GO"}],"name":"Dep","project_id":2,"ref":"2/7","status":"open","task_id":7,"task_list":"Go live","task_list_id":4,"task_number":12}]"#
+        ),
+        "{line}"
+    );
+    assert!(
+        line.contains(
+            r#""downloaded_attachments":[{"error":null,"name":"report.txt","path":"/tmp/report.txt","url":"https://files.example.com/report.txt"}]"#
+        ),
+        "{line}"
+    );
+    assert!(
+        line.contains(r#""comments":[{"author":"John","author_id":7,"body":"Nice","created_on":"#),
+        "{line}"
+    );
+    assert!(
+        line.starts_with(r#"{"assets":[{"name":"report.txt","url":"#),
+        "{line}"
+    );
+}

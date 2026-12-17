@@ -238,3 +238,242 @@ async fn task_create_without_a_body_does_not_wait_on_an_open_stdin() {
         vec![serde_json::json!({ "name": "New" })]
     );
 }
+
+fn schema_contract(env: &Env) -> Value {
+    serde_json::from_str(&env.cli(&["schema"])).unwrap()
+}
+
+fn schema_command<'a>(contract: &'a Value, path: &str) -> &'a Value {
+    contract["commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|command| command["path"] == path)
+        .unwrap_or_else(|| panic!("no `{path}` entry in {contract}"))
+}
+
+fn schema_flag<'a>(command: &'a Value, name: &str) -> &'a Value {
+    command["flags"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|flag| flag["name"] == name)
+        .unwrap_or_else(|| panic!("no --{name} flag in {command}"))
+}
+
+#[test]
+fn schema_prints_the_contract_header_and_exit_codes_on_a_quiet_stderr() {
+    let env = Env::new(&[]);
+    let output = run(&env, &["schema"]);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(stderr_of(&output), "");
+    let contract: Value = serde_json::from_str(&stdout_of(&output)).unwrap();
+    assert_eq!(contract["schema_version"], "1");
+    assert_eq!(contract["name"], "ac");
+    let version = contract["version"].as_str().unwrap();
+    let core = version.split(['-', '+']).next().unwrap();
+    let parts: Vec<&str> = core.split('.').collect();
+    assert!(
+        parts.len() == 3 && parts.iter().all(|p| p.parse::<u32>().is_ok()),
+        "not a semver: {version}"
+    );
+    assert_eq!(
+        contract["exit_codes"],
+        serde_json::json!({ "0": "SUCCESS", "1": "ERROR", "2": "INVALID_USAGE" })
+    );
+    assert_eq!(contract["global_flags"], serde_json::json!([]));
+}
+
+#[test]
+fn schema_prints_the_contract_with_one_entry_per_runnable_path() {
+    let env = Env::new(&[]);
+    let contract = schema_contract(&env);
+    let paths: Vec<&str> = contract["commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|command| command["path"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        paths,
+        [
+            "setup add",
+            "setup list",
+            "setup remove",
+            "setup test",
+            "setup language",
+            "setup theme",
+            "setup board",
+            "setup board set",
+            "setup board reset",
+            "get",
+            "current",
+            "mine",
+            "browse",
+            "comment",
+            "time log",
+            "time report",
+            "task create",
+            "task set",
+            "task attach",
+            "skill",
+            "mcp",
+            "schema",
+        ]
+    );
+}
+
+#[test]
+fn schema_prints_the_contract_flags_and_mutating_marks_of_the_commands() {
+    let env = Env::new(&[]);
+    let contract = schema_contract(&env);
+    let get = schema_command(&contract, "get");
+    assert_eq!(schema_flag(get, "json")["takes_value"], false);
+    assert_eq!(schema_flag(get, "no-dependencies")["takes_value"], false);
+    assert_eq!(schema_flag(get, "instance")["takes_value"], true);
+    assert_eq!(get["mutating"], false);
+    assert_eq!(schema_command(&contract, "task set")["mutating"], true);
+}
+
+#[cfg(unix)]
+#[test]
+fn schema_prints_the_contract_under_the_name_ac_whatever_the_invoked_name() {
+    use std::os::unix::process::CommandExt;
+    let env = Env::new(&[]);
+    let output = env
+        .command()
+        .arg0("active-collab")
+        .arg("schema")
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let contract: Value = serde_json::from_str(&stdout_of(&output)).unwrap();
+    assert_eq!(contract["name"], "ac");
+}
+
+#[test]
+fn schema_prints_the_contract_only_for_known_flags() {
+    let env = Env::new(&[]);
+    let output = run(&env, &["schema", "--bogus"]);
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    assert_eq!(stdout_of(&output), "");
+}
+
+fn json_kind(value: &Value) -> &'static str {
+    match value {
+        Value::Null => "null",
+        Value::Bool(_) => "boolean",
+        Value::Number(n) if n.is_i64() || n.is_u64() => "integer",
+        Value::Number(_) => "number",
+        Value::String(_) => "string",
+        Value::Array(_) => "array",
+        Value::Object(_) => "object",
+    }
+}
+
+fn declared_kinds(schema: &Value) -> Vec<&str> {
+    match &schema["type"] {
+        Value::String(kind) => vec![kind.as_str()],
+        Value::Array(kinds) => kinds.iter().filter_map(Value::as_str).collect(),
+        _ => vec![],
+    }
+}
+
+fn assert_declared_keys(map: &serde_json::Map<String, Value>, schema: &Value, at: &str) {
+    for required in schema["required"].as_array().into_iter().flatten() {
+        let key = required.as_str().unwrap();
+        assert!(map.contains_key(key), "{at}: required key {key} is missing");
+    }
+    for key in map.keys() {
+        assert!(
+            schema["properties"].get(key).is_some(),
+            "{at}: key {key} is not in the schema properties"
+        );
+    }
+}
+
+/// Checks `value` against the parts of a schema the outputs use: object
+/// `properties` and `required`, array `items`, and a `type` that may be a list.
+fn assert_conforms(value: &Value, schema: &Value, at: &str) {
+    let kinds = declared_kinds(schema);
+    let kind = json_kind(value);
+    assert!(
+        kinds.contains(&kind) || (kind == "integer" && kinds.contains(&"number")),
+        "{at}: a {kind} where the schema says {kinds:?}"
+    );
+    if let (Value::Object(map), true) = (value, schema["properties"].is_object()) {
+        assert_declared_keys(map, schema, at);
+        for (key, inner) in map {
+            assert_conforms(inner, &schema["properties"][key], &format!("{at}.{key}"));
+        }
+    }
+    if let (Value::Array(items), true) = (value, schema["items"].is_object()) {
+        for (index, item) in items.iter().enumerate() {
+            assert_conforms(item, &schema["items"], &format!("{at}[{index}]"));
+        }
+    }
+}
+
+fn get_output_schema(env: &Env) -> Value {
+    schema_command(&schema_contract(env), "get")["output"].clone()
+}
+
+#[tokio::test]
+async fn get_json_line_conforms_to_the_schema_output_by_default() {
+    let (_server, env) = seeded_env().await;
+    let schema = get_output_schema(&env);
+    let line = json_of(&env, &["get", "10/101", "--json"]);
+
+    assert_conforms(&line, &schema, "get");
+    assert!(line["parents"].is_array() || line["parents"].is_null());
+    assert!(line["children"].is_array() || line["children"].is_null());
+    assert!(!line
+        .as_object()
+        .unwrap()
+        .contains_key("downloaded_attachments"));
+}
+
+#[tokio::test]
+async fn get_json_line_conforms_to_the_schema_output_without_dependencies() {
+    let (_server, env) = seeded_env().await;
+    let schema = get_output_schema(&env);
+    let line = json_of(&env, &["get", "10/101", "--json", "--no-dependencies"]);
+
+    assert_conforms(&line, &schema, "get");
+    assert!(line["parents"].is_null() && line["children"].is_null());
+}
+
+#[tokio::test]
+async fn get_json_line_conforms_to_the_schema_output_with_downloads() {
+    let (_server, env) = seeded_env().await;
+    let schema = get_output_schema(&env);
+    let dir = env.dir.path().join("downloads");
+    let dir_arg = dir.to_str().unwrap();
+    let line = json_of(
+        &env,
+        &[
+            "get",
+            "10/101",
+            "--json",
+            "--download-attachments",
+            "--attachments-dir",
+            dir_arg,
+        ],
+    );
+
+    assert_conforms(&line, &schema, "get");
+    assert!(line["downloaded_attachments"].is_array(), "{line}");
+}
+
+#[test]
+fn get_json_line_conforms_to_the_schema_output_declares_downloads_as_an_array_only() {
+    let env = Env::new(&[]);
+    let schema = get_output_schema(&env);
+
+    assert_eq!(
+        schema["properties"]["downloaded_attachments"]["type"],
+        "array"
+    );
+    let required = schema["required"].as_array().unwrap();
+    assert!(!required.contains(&Value::from("downloaded_attachments")));
+}

@@ -19,6 +19,9 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0105 — The vertical kanban edge-cut test never cuts a box at the top](0105-the-vertical-kanban-edge-cut-test-never-cuts-a-box-at-the-top.md) - open
 * [0106 — An edit reply that lands after Back never reloads the ac mine screen](0106-an-edit-reply-that-lands-after-back-never-reloads-the-ac-mine-screen.md) - open
 * [0110 — Create a task from the CLI and MCP](0110-create-a-task-from-the-cli-and-mcp.md) - open
+* [0111 — The --json help of ac get and ac current says raw task JSON](0111-the-json-help-of-ac-get-and-ac-current-says-raw-task-json.md) - open
+* [0112 — Export the ac contract with ac schema and fail CI on breaking drift](0112-export-the-ac-contract-with-ac-schema-and-fail-ci-on-breaking-drift.md) - open
+* [0113 — A mistyped subcommand is read as a task reference and never gets a suggestion](0113-a-mistyped-subcommand-is-read-as-a-task-reference-and-never-gets-a-suggestion.md) - open
 
 ## Closed
 

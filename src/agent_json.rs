@@ -1,16 +1,249 @@
 use crate::board::Phase;
 use crate::client::TaskList;
 use crate::controller::extract_assets;
-use crate::models::{parse_labels, MineTask};
+use crate::models::{parse_labels, Label, MineTask};
 use crate::render::buckets::{due_bucket, group_by_bucket};
 use crate::render::{fmt_date, fmt_hours, fmt_ts, html_to_text};
+use schemars::JsonSchema;
+use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
-/// Build the get/current task object for agent/LLM consumption.
+/// Whether a task is still open or already completed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum TaskStatus {
+    Open,
+    Completed,
+}
+
+/// A label on a task.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct LabelOutput {
+    id: i64,
+    name: String,
+}
+
+/// A file or link found in the task or its comments.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct AssetOutput {
+    name: String,
+    url: String,
+}
+
+/// A comment on the task; `author` falls back to the author id when the name is unknown.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct CommentOutput {
+    author: Option<String>,
+    author_id: Option<i64>,
+    created_on: String,
+    body: String,
+}
+
+/// A parent or child task of the printed task.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct DependencyOutput {
+    #[serde(rename = "ref")]
+    reference: String,
+    project_id: i64,
+    task_id: i64,
+    task_number: Option<i64>,
+    name: String,
+    status: TaskStatus,
+    task_list_id: Option<i64>,
+    task_list: Option<String>,
+    labels: Vec<LabelOutput>,
+}
+
+/// One downloaded attachment: `path` when it was saved, `error` when it was not.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct DownloadedOutput {
+    name: String,
+    url: String,
+    path: Option<String>,
+    error: Option<String>,
+}
+
+/// The task that `get --json` and `current --json` print on one line.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct TaskOutput {
+    /// What `ac get` takes: `PROJECT_ID/TASK_ID`.
+    #[serde(rename = "ref")]
+    reference: String,
+    instance: String,
+    project_id: i64,
+    task_id: i64,
+    name: String,
+    status: TaskStatus,
+    assignee: Option<String>,
+    assignee_id: Option<i64>,
+    project_name: String,
+    start_on: Option<String>,
+    due_on: Option<String>,
+    estimate_hours: String,
+    logged_hours: String,
+    url: String,
+    description: String,
+    assets: Vec<AssetOutput>,
+    comments: Vec<CommentOutput>,
+    task_list_id: Option<i64>,
+    task_list: Option<String>,
+    labels: Vec<LabelOutput>,
+    /// Tasks this one depends on; null when the lookup was skipped or failed.
+    pub parents: Option<Vec<DependencyOutput>>,
+    /// Tasks that depend on this one; null when the lookup was skipped or failed.
+    pub children: Option<Vec<DependencyOutput>>,
+    /// Present only when the attachments were downloaded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Vec<DownloadedOutput>")]
+    pub downloaded_attachments: Option<Vec<DownloadedOutput>>,
+}
+
+/// Build the get/current task for agent/LLM consumption, without its
+/// dependencies and downloads: the caller sets those fields.
 ///
 /// Pure: no network, no I/O.  All fields are derived from the same helpers
 /// used by the human renderer so JSON and text stay in sync.
+///
+/// # Arguments
+/// * `task` - The task payload.
+/// * `comments` - The task's comments, oldest first.
+/// * `user_map` - User names by id, to resolve the assignee.
+/// * `instance` - Base URL of the instance the task lives on.
+/// * `no_comments` - Print an empty comment list.
+///
+/// # Returns
+/// The task with `parents` and `children` null and no `downloaded_attachments`.
+pub fn task_output(
+    task: &Value,
+    comments: &[Value],
+    user_map: &HashMap<i64, String>,
+    instance: &str,
+    no_comments: bool,
+) -> TaskOutput {
+    let project_id = extract_i64(task, "project_id");
+    let task_id = extract_i64(task, "id");
+    let assignee_id = task.get("assignee_id").and_then(Value::as_i64);
+    TaskOutput {
+        reference: format!("{project_id}/{task_id}"),
+        instance: instance.to_owned(),
+        project_id,
+        task_id,
+        name: text_field(task, "name"),
+        status: TaskStatus::of(task.get("is_completed").and_then(Value::as_bool) == Some(true)),
+        assignee: assignee_id.and_then(|id| user_map.get(&id).cloned()),
+        assignee_id,
+        project_name: text_field(task, "project_name"),
+        start_on: date_field(task, "start_on"),
+        due_on: date_field(task, "due_on"),
+        estimate_hours: fmt_hours(task.get("estimate").unwrap_or(&Value::Null)),
+        logged_hours: fmt_hours(task.get("tracked_time").unwrap_or(&Value::Null)),
+        url: build_task_url(instance, project_id, task_id),
+        description: html_to_text(task.get("body").and_then(Value::as_str).unwrap_or("")),
+        assets: extract_assets(task, comments)
+            .into_iter()
+            .map(|asset| AssetOutput {
+                name: asset.name,
+                url: asset.url,
+            })
+            .collect(),
+        comments: if no_comments {
+            Vec::new()
+        } else {
+            comments.iter().map(comment_output).collect()
+        },
+        task_list_id: task.get("task_list_id").and_then(Value::as_i64),
+        task_list: task
+            .get("task_list")
+            .and_then(|list| list.get("name"))
+            .and_then(Value::as_str)
+            .filter(|name| !name.is_empty())
+            .map(str::to_owned),
+        labels: parse_labels(task).iter().map(LabelOutput::from).collect(),
+        parents: None,
+        children: None,
+        downloaded_attachments: None,
+    }
+}
+
+/// One parent or child task of `get --json`.
+///
+/// # Arguments
+/// * `dep` - The dependency as listed by the API.
+/// * `task_list` - The resolved task list name, `None` when it could not be resolved.
+///
+/// # Returns
+/// The dependency as it is printed.
+pub fn dependency_output(dep: &MineTask, task_list: Option<&str>) -> DependencyOutput {
+    DependencyOutput {
+        reference: format!("{}/{}", dep.project_id, dep.id),
+        project_id: dep.project_id,
+        task_id: dep.id,
+        task_number: dep.task_number,
+        name: dep.name.clone(),
+        status: TaskStatus::of(dep.is_completed),
+        task_list_id: dep.task_list_id,
+        task_list: task_list.map(str::to_owned),
+        labels: dep.labels.iter().map(LabelOutput::from).collect(),
+    }
+}
+
+/// One downloaded attachment as `get --json` prints it.
+///
+/// # Arguments
+/// * `asset` - The outcome of downloading one attachment.
+///
+/// # Returns
+/// The attachment with its saved `path` or its `error`.
+pub fn downloaded_output(asset: &crate::controller::DownloadedAsset) -> DownloadedOutput {
+    DownloadedOutput {
+        name: asset.name.clone(),
+        url: asset.url.clone(),
+        path: asset.path.clone(),
+        error: asset.error.clone(),
+    }
+}
+
+impl TaskStatus {
+    fn of(completed: bool) -> Self {
+        if completed {
+            TaskStatus::Completed
+        } else {
+            TaskStatus::Open
+        }
+    }
+}
+
+impl From<&Label> for LabelOutput {
+    fn from(label: &Label) -> Self {
+        LabelOutput {
+            id: label.id,
+            name: label.name.clone(),
+        }
+    }
+}
+
+/// One minified JSON line for an output struct, its keys in alphabetical order
+/// as they have always been printed.
+///
+/// Going through `Value` sorts every object's keys, so the line does not
+/// depend on the order the fields are declared in.
+///
+/// # Arguments
+/// * `output` - The output struct to print.
+///
+/// # Returns
+/// The one-line JSON text; empty if the value cannot be serialized.
+pub fn json_line<T: Serialize>(output: &T) -> String {
+    serde_json::to_value(output)
+        .and_then(|value| serde_json::to_string(&value))
+        .unwrap_or_default()
+}
+
+/// The fields of `task_output` that come from the task payload, as a JSON
+/// object for readers that look fields up by key: the fields the caller sets
+/// afterwards (`parents`, `children`, `downloaded_attachments`) are left out.
+#[cfg(test)]
 pub fn task_object(
     task: &Value,
     comments: &[Value],
@@ -18,91 +251,35 @@ pub fn task_object(
     instance: &str,
     no_comments: bool,
 ) -> Value {
-    let project_id = extract_i64(task, "project_id");
-    let task_id = extract_i64(task, "id");
-    let ref_ = format!("{}/{}", project_id, task_id);
-
-    let assignee_id = task.get("assignee_id").and_then(|v| v.as_i64());
-    let assignee = resolve_assignee(assignee_id, user_map);
-
-    json!({
-        "ref": ref_,
-        "instance": instance,
-        "project_id": project_id,
-        "task_id": task_id,
-        "name": task.get("name").and_then(|v| v.as_str()).unwrap_or(""),
-        "status": status_literal(task),
-        "assignee": assignee,
-        "assignee_id": assignee_id,
-        "project_name": task.get("project_name").and_then(|v| v.as_str()).unwrap_or(""),
-        "start_on": date_or_null(task, "start_on"),
-        "due_on": date_or_null(task, "due_on"),
-        "estimate_hours": fmt_hours(task.get("estimate").unwrap_or(&Value::Null)),
-        "logged_hours": fmt_hours(task.get("tracked_time").unwrap_or(&Value::Null)),
-        "url": build_task_url(instance, project_id, task_id),
-        "description": html_to_text(task.get("body").and_then(|v| v.as_str()).unwrap_or("")),
-        "assets": shape_assets(task, comments),
-        "comments": shape_comments(comments, no_comments),
-        "task_list_id": task.get("task_list_id").and_then(|v| v.as_i64()),
-        "task_list": task
-            .get("task_list")
-            .and_then(|list| list.get("name"))
-            .and_then(|v| v.as_str())
-            .filter(|s| !s.is_empty()),
-        "labels": parse_labels(task),
-    })
+    let mut object =
+        serde_json::to_value(task_output(task, comments, user_map, instance, no_comments))
+            .unwrap_or(Value::Null);
+    if let Value::Object(map) = &mut object {
+        map.remove("parents");
+        map.remove("children");
+    }
+    object
 }
 
-/// One parent or child task of `get --json`; `task_list` is the resolved list
-/// name, `None` when it could not be resolved.
+/// A parent or child task as a JSON object, for readers that look fields up by key.
+#[cfg(test)]
 pub fn dependency_object(dep: &MineTask, task_list: Option<&str>) -> Value {
-    json!({
-        "ref": format!("{}/{}", dep.project_id, dep.id),
-        "project_id": dep.project_id,
-        "task_id": dep.id,
-        "task_number": dep.task_number,
-        "name": dep.name,
-        "status": if dep.is_completed { "completed" } else { "open" },
-        "task_list_id": dep.task_list_id,
-        "task_list": task_list,
-        "labels": dep.labels,
-    })
+    serde_json::to_value(dependency_output(dep, task_list)).unwrap_or(Value::Null)
 }
 
 fn extract_i64(obj: &Value, key: &str) -> i64 {
     obj.get(key).and_then(|v| v.as_i64()).unwrap_or(0)
 }
 
-fn status_literal(task: &Value) -> &'static str {
-    if task
-        .get("is_completed")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(false)
-    {
-        "completed"
-    } else {
-        "open"
-    }
+fn text_field(task: &Value, key: &str) -> String {
+    task.get(key)
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_owned()
 }
 
-fn resolve_assignee(id: Option<i64>, user_map: &HashMap<i64, String>) -> Value {
-    match id {
-        None => Value::Null,
-        Some(i) => match user_map.get(&i) {
-            Some(name) => Value::String(name.clone()),
-            None => Value::Null,
-        },
-    }
-}
-
-fn date_or_null(task: &Value, key: &str) -> Value {
-    let raw = task.get(key).unwrap_or(&Value::Null);
-    let s = fmt_date(raw);
-    if s.is_empty() {
-        Value::Null
-    } else {
-        Value::String(s)
-    }
+fn date_field(task: &Value, key: &str) -> Option<String> {
+    Some(fmt_date(task.get(key).unwrap_or(&Value::Null))).filter(|date| !date.is_empty())
 }
 
 pub(crate) fn build_task_url(instance_base: &str, project_id: i64, task_id: i64) -> String {
@@ -110,42 +287,20 @@ pub(crate) fn build_task_url(instance_base: &str, project_id: i64, task_id: i64)
     format!("{base}/projects/{project_id}/tasks/{task_id}")
 }
 
-fn shape_assets(task: &Value, comments: &[Value]) -> Value {
-    let assets = extract_assets(task, comments);
-    Value::Array(
-        assets
-            .into_iter()
-            .map(|a| json!({ "name": a.name, "url": a.url }))
-            .collect(),
-    )
-}
-
-fn shape_comments(comments: &[Value], no_comments: bool) -> Value {
-    if no_comments {
-        return Value::Array(vec![]);
-    }
-    Value::Array(comments.iter().map(shape_comment).collect())
-}
-
-fn shape_comment(c: &Value) -> Value {
-    let author_id = c.get("created_by_id").and_then(|v| v.as_i64());
-    let author = c
+fn comment_output(comment: &Value) -> CommentOutput {
+    let author_id = comment.get("created_by_id").and_then(Value::as_i64);
+    let author = comment
         .get("created_by_name")
-        .and_then(|v| v.as_str())
-        .filter(|s| !s.is_empty())
-        .map(|s| Value::String(s.to_owned()))
-        .unwrap_or_else(|| match author_id {
-            Some(id) => Value::String(id.to_string()),
-            None => Value::Null,
-        });
-    let created_on = fmt_ts(c.get("created_on").unwrap_or(&Value::Null));
-    let body = html_to_text(c.get("body").and_then(|v| v.as_str()).unwrap_or(""));
-    json!({
-        "author": author,
-        "author_id": author_id,
-        "created_on": created_on,
-        "body": body,
-    })
+        .and_then(Value::as_str)
+        .filter(|name| !name.is_empty())
+        .map(str::to_owned)
+        .or_else(|| author_id.map(|id| id.to_string()));
+    CommentOutput {
+        author,
+        author_id,
+        created_on: fmt_ts(comment.get("created_on").unwrap_or(&Value::Null)),
+        body: html_to_text(comment.get("body").and_then(Value::as_str).unwrap_or("")),
+    }
 }
 
 /// Build the write-result for a newly posted comment.
