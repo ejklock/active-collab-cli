@@ -428,9 +428,12 @@ pub(crate) async fn mine_core(
     };
 
     if json {
-        let line = serde_json::to_string(&agent_json::mine_object(&rows))
-            .unwrap_or_else(|_| String::from("{}"));
-        writeln!(out, "{line}").ok();
+        writeln!(
+            out,
+            "{}",
+            agent_json::json_line(&agent_json::mine_output(&rows))
+        )
+        .ok();
         return MineOutcome::Done(0);
     }
 

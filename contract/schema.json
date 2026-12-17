@@ -1237,7 +1237,239 @@
         }
       ],
       "mutating": false,
-      "output": null,
+      "output": {
+        "description": "The open tasks that `mine --json` and `ac mcp`'s `mine` print on one line.",
+        "properties": {
+          "buckets": {
+            "description": "Every due bucket in display order, empty ones included.",
+            "items": {
+              "description": "The tasks of one due bucket and their hour sums.",
+              "properties": {
+                "count": {
+                  "format": "uint",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "estimate_hours": {
+                  "description": "Sum of the estimates; null when no task has one.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "description": "Where a task's due date falls relative to today.",
+                  "enum": [
+                    "overdue",
+                    "today",
+                    "this_week",
+                    "later",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                "logged_total_hours": {
+                  "description": "Sum of all logged hours; null when unknown.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "logged_week_hours": {
+                  "description": "Sum of this week's hours; null when unknown.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "count",
+                "estimate_hours",
+                "logged_week_hours",
+                "logged_total_hours"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "phases": {
+            "description": "Every board phase in board order, empty ones included.",
+            "items": {
+              "description": "How many tasks sit in one board phase.",
+              "properties": {
+                "count": {
+                  "format": "uint",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "key": {
+                  "description": "A column of the board, in display order (`Ord` follows it).",
+                  "enum": [
+                    "to_do",
+                    "in_progress",
+                    "in_review",
+                    "ready_for_release"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "count"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "tasks": {
+            "items": {
+              "description": "One task of the mine output.",
+              "properties": {
+                "due_bucket": {
+                  "description": "Where a task's due date falls relative to today.",
+                  "enum": [
+                    "overdue",
+                    "today",
+                    "this_week",
+                    "later",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                "due_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "estimate_hours": {
+                  "description": "Hours as `get` formats them; null when unknown.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "flagged": {
+                  "type": "boolean"
+                },
+                "instance": {
+                  "type": "string"
+                },
+                "labels": {
+                  "items": {
+                    "description": "A label on a task.",
+                    "properties": {
+                      "id": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "logged_total_hours": {
+                  "description": "All logged hours; null when unknown.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "logged_week_hours": {
+                  "description": "The user's hours this week; null when unknown.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "phase": {
+                  "description": "A column of the board, in display order (`Ord` follows it).",
+                  "enum": [
+                    "to_do",
+                    "in_progress",
+                    "in_review",
+                    "ready_for_release"
+                  ],
+                  "type": "string"
+                },
+                "project_id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "ref": {
+                  "description": "What `ac get` takes: `PROJECT_ID/TASK_ID`.",
+                  "type": "string"
+                },
+                "task_id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "task_list": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "task_list_id": {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "task_number": {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "due_bucket",
+                "ref",
+                "instance",
+                "project_id",
+                "task_number",
+                "task_id",
+                "name",
+                "due_on",
+                "estimate_hours",
+                "logged_week_hours",
+                "logged_total_hours",
+                "task_list_id",
+                "task_list",
+                "labels",
+                "phase",
+                "flagged"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "tasks",
+          "buckets",
+          "phases"
+        ],
+        "type": "object"
+      },
       "path": "mine",
       "requires": [
         "network",
@@ -1272,7 +1504,77 @@
         }
       ],
       "mutating": false,
-      "output": null,
+      "output": {
+        "description": "The projects that `browse --json` prints on one line.",
+        "properties": {
+          "projects": {
+            "items": {
+              "description": "One project of the browse output with its open tasks.",
+              "properties": {
+                "instance": {
+                  "type": "string"
+                },
+                "project_id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "project_name": {
+                  "type": "string"
+                },
+                "task_count": {
+                  "description": "The number of entries in `tasks`.",
+                  "format": "uint",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "tasks": {
+                  "items": {
+                    "description": "One task of the browse output.",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "ref": {
+                        "description": "What `ac get` takes: `PROJECT_ID/TASK_ID`.",
+                        "type": "string"
+                      },
+                      "task_id": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "task_number": {
+                        "format": "int64",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "ref",
+                      "task_number",
+                      "task_id",
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "project_id",
+                "project_name",
+                "instance",
+                "task_count",
+                "tasks"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "projects"
+        ],
+        "type": "object"
+      },
       "path": "browse",
       "requires": [
         "network",

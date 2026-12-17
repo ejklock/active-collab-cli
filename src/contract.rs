@@ -6,7 +6,7 @@
 //! Schema of its `--json` output. `ac schema` prints their union, and the same
 //! table feeds the examples in `--help`, so the two cannot disagree.
 
-use crate::agent_json::TaskOutput;
+use crate::agent_json::{BrowseOutput, MineOutput, TaskOutput};
 use crate::cli::Cli;
 use clap::{Arg, Command, CommandFactory};
 use schemars::generate::SchemaSettings;
@@ -154,14 +154,14 @@ static COMMANDS: [CommandMeta; 22] = [
         ],
         mutating: false,
         requires: &[NETWORK, STORE],
-        output: None,
+        output: Some(output_schema::<MineOutput>),
     },
     CommandMeta {
         path: "browse",
         examples: &["ac browse", "ac browse --json"],
         mutating: false,
         requires: &[NETWORK, STORE],
-        output: None,
+        output: Some(output_schema::<BrowseOutput>),
     },
     CommandMeta {
         path: "comment",

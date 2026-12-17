@@ -495,8 +495,7 @@ async fn dispatch_browse(args: cli::BrowseArgs) -> i32 {
         let groups = controller::tasks_by_project(db_path.clone(), &targets, &http).await;
         println!(
             "{}",
-            serde_json::to_string(&agent_json::browse_object(&groups))
-                .unwrap_or_else(|_| "{\"projects\":[]}".to_string())
+            agent_json::json_line(&agent_json::browse_output(&groups))
         );
         return 0;
     }

@@ -23,7 +23,9 @@ impl DueBucket {
         DueBucket::None,
     ];
 
-    /// The stable machine key used in JSON output.
+    /// The stable machine key used in JSON output; the output type prints the
+    /// same strings, and a test pins the two together.
+    #[cfg(test)]
     pub fn key(self) -> &'static str {
         match self {
             DueBucket::Overdue => "overdue",

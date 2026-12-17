@@ -2,7 +2,7 @@ use crate::board::Phase;
 use crate::client::TaskList;
 use crate::controller::extract_assets;
 use crate::models::{parse_labels, Label, MineTask};
-use crate::render::buckets::{due_bucket, group_by_bucket};
+use crate::render::buckets::{due_bucket, group_by_bucket, DueBucket};
 use crate::render::{fmt_date, fmt_hours, fmt_ts, html_to_text};
 use schemars::JsonSchema;
 use serde::Serialize;
@@ -447,103 +447,244 @@ pub fn task_create_result(task: &CreatedTask<'_>, instance_base: &str) -> String
     result.to_string()
 }
 
-/// Build the browse schema for agent/LLM consumption.
+/// One task of the browse output.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct BrowseTaskOutput {
+    /// What `ac get` takes: `PROJECT_ID/TASK_ID`.
+    #[serde(rename = "ref")]
+    reference: String,
+    task_number: i64,
+    task_id: i64,
+    name: String,
+}
+
+/// One project of the browse output with its open tasks.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct BrowseProjectOutput {
+    project_id: i64,
+    project_name: String,
+    instance: String,
+    /// The number of entries in `tasks`.
+    task_count: usize,
+    tasks: Vec<BrowseTaskOutput>,
+}
+
+/// The projects that `browse --json` prints on one line.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct BrowseOutput {
+    projects: Vec<BrowseProjectOutput>,
+}
+
+/// Where a task's due date falls relative to today.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum DueBucketOutput {
+    Overdue,
+    Today,
+    ThisWeek,
+    Later,
+    #[serde(rename = "none")]
+    NoDueDate,
+}
+
+/// One task of the mine output.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct MineTaskOutput {
+    due_bucket: DueBucketOutput,
+    /// What `ac get` takes: `PROJECT_ID/TASK_ID`.
+    #[serde(rename = "ref")]
+    reference: String,
+    instance: String,
+    project_id: i64,
+    task_number: i64,
+    task_id: i64,
+    name: String,
+    due_on: Option<String>,
+    /// Hours as `get` formats them; null when unknown.
+    estimate_hours: Option<String>,
+    /// The user's hours this week; null when unknown.
+    logged_week_hours: Option<String>,
+    /// All logged hours; null when unknown.
+    logged_total_hours: Option<String>,
+    task_list_id: Option<i64>,
+    task_list: Option<String>,
+    labels: Vec<LabelOutput>,
+    phase: Phase,
+    flagged: bool,
+}
+
+/// The tasks of one due bucket and their hour sums.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct MineBucketOutput {
+    key: DueBucketOutput,
+    count: usize,
+    /// Sum of the estimates; null when no task has one.
+    estimate_hours: Option<String>,
+    /// Sum of this week's hours; null when unknown.
+    logged_week_hours: Option<String>,
+    /// Sum of all logged hours; null when unknown.
+    logged_total_hours: Option<String>,
+}
+
+/// How many tasks sit in one board phase.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct MinePhaseOutput {
+    key: Phase,
+    count: usize,
+}
+
+/// The open tasks that `mine --json` and `ac mcp`'s `mine` print on one line.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct MineOutput {
+    count: usize,
+    tasks: Vec<MineTaskOutput>,
+    /// Every due bucket in display order, empty ones included.
+    buckets: Vec<MineBucketOutput>,
+    /// Every board phase in board order, empty ones included.
+    phases: Vec<MinePhaseOutput>,
+}
+
+impl From<DueBucket> for DueBucketOutput {
+    fn from(bucket: DueBucket) -> Self {
+        match bucket {
+            DueBucket::Overdue => DueBucketOutput::Overdue,
+            DueBucket::Today => DueBucketOutput::Today,
+            DueBucket::ThisWeek => DueBucketOutput::ThisWeek,
+            DueBucket::Later => DueBucketOutput::Later,
+            DueBucket::None => DueBucketOutput::NoDueDate,
+        }
+    }
+}
+
+/// The browse output for agent/LLM consumption.
 ///
 /// Pure: no network, no I/O. Accepts the same `ProjectGroup` slice the TUI
 /// browser receives so JSON and TUI stay in sync.
+///
+/// # Arguments
+/// * `groups` - The open tasks grouped by project.
+///
+/// # Returns
+/// The projects in the given order, each with its task count and tasks.
+pub fn browse_output(groups: &[crate::tui::model::ProjectGroup]) -> BrowseOutput {
+    BrowseOutput {
+        projects: groups.iter().map(browse_project_output).collect(),
+    }
+}
+
+fn browse_project_output(group: &crate::tui::model::ProjectGroup) -> BrowseProjectOutput {
+    BrowseProjectOutput {
+        project_id: group.project_id,
+        project_name: group.project_name.clone(),
+        instance: group.instance.clone(),
+        task_count: group.tasks.len(),
+        tasks: group
+            .tasks
+            .iter()
+            .map(|row| BrowseTaskOutput {
+                reference: format!("{}/{}", group.project_id, row.task_id),
+                task_number: row.task_number,
+                task_id: row.task_id,
+                name: row.name.clone(),
+            })
+            .collect(),
+    }
+}
+
+/// The browse output as a JSON object, for readers that look fields up by key.
+#[cfg(test)]
 pub fn browse_object(groups: &[crate::tui::model::ProjectGroup]) -> Value {
-    json!({
-        "projects": groups.iter().map(browse_project_object).collect::<Vec<_>>(),
-    })
+    serde_json::to_value(browse_output(groups)).unwrap_or(Value::Null)
 }
 
-fn browse_project_object(group: &crate::tui::model::ProjectGroup) -> Value {
-    json!({
-        "project_id": group.project_id,
-        "project_name": group.project_name,
-        "instance": group.instance,
-        "task_count": group.tasks.len(),
-        "tasks": group.tasks.iter().map(|row| browse_task_object(group.project_id, row)).collect::<Vec<_>>(),
-    })
-}
-
-fn browse_task_object(group_project_id: i64, row: &crate::tui::model::TaskRow) -> Value {
-    let ref_ = format!("{}/{}", group_project_id, row.task_id);
-    json!({
-        "ref": ref_,
-        "task_number": row.task_number,
-        "task_id": row.task_id,
-        "name": row.name,
-    })
-}
-
-/// Build the mine schema for agent/LLM consumption.
+/// The mine output for agent/LLM consumption, bucketed against today.
 ///
 /// Pure: no network, no I/O. Accepts the same `MineTableRow` slice the human
 /// renderer receives so JSON and table stay in sync.
+///
+/// # Arguments
+/// * `rows` - The open tasks to print.
+///
+/// # Returns
+/// The tasks, the five due buckets and the four board phases.
+pub fn mine_output(rows: &[crate::render::MineTableRow]) -> MineOutput {
+    mine_output_on(rows, chrono::Local::now().date_naive())
+}
+
+/// `mine_output` with an explicit "today" for the due-date buckets.
+///
+/// # Arguments
+/// * `rows` - The open tasks to print.
+/// * `today` - The date the due dates are compared with.
+///
+/// # Returns
+/// The tasks, the five due buckets and the four board phases.
+pub fn mine_output_on(
+    rows: &[crate::render::MineTableRow],
+    today: chrono::NaiveDate,
+) -> MineOutput {
+    MineOutput {
+        count: rows.len(),
+        tasks: rows
+            .iter()
+            .map(|row| mine_task_output(row, today))
+            .collect(),
+        buckets: group_by_bucket(rows, today)
+            .iter()
+            .map(|group| MineBucketOutput {
+                key: group.bucket.into(),
+                count: group.items.len(),
+                estimate_hours: hours_text(group.sums.estimate),
+                logged_week_hours: hours_text(group.sums.logged_week),
+                logged_total_hours: hours_text(group.sums.logged_total),
+            })
+            .collect(),
+        phases: Phase::ALL
+            .iter()
+            .map(|phase| MinePhaseOutput {
+                key: *phase,
+                count: rows.iter().filter(|row| row.phase == *phase).count(),
+            })
+            .collect(),
+    }
+}
+
+/// The mine output as a JSON object, for readers that look fields up by key.
+#[cfg(test)]
 pub fn mine_object(rows: &[crate::render::MineTableRow]) -> Value {
-    mine_object_on(rows, chrono::Local::now().date_naive())
+    serde_json::to_value(mine_output(rows)).unwrap_or(Value::Null)
 }
 
 /// `mine_object` with an explicit "today" for the due-date buckets.
+#[cfg(test)]
 pub fn mine_object_on(rows: &[crate::render::MineTableRow], today: chrono::NaiveDate) -> Value {
-    let buckets: Vec<Value> = group_by_bucket(rows, today)
-        .iter()
-        .map(|group| {
-            json!({
-                "key": group.bucket.key(),
-                "count": group.items.len(),
-                "estimate_hours": hours_or_null(group.sums.estimate),
-                "logged_week_hours": hours_or_null(group.sums.logged_week),
-                "logged_total_hours": hours_or_null(group.sums.logged_total),
-            })
-        })
-        .collect();
-    let phases: Vec<Value> = Phase::ALL
-        .iter()
-        .map(|phase| {
-            json!({
-                "key": phase.key(),
-                "count": rows.iter().filter(|row| row.phase == *phase).count(),
-            })
-        })
-        .collect();
-    json!({
-        "count": rows.len(),
-        "tasks": rows.iter().map(|row| mine_task_object(row, today)).collect::<Vec<_>>(),
-        "buckets": buckets,
-        "phases": phases,
-    })
+    serde_json::to_value(mine_output_on(rows, today)).unwrap_or(Value::Null)
 }
 
-fn mine_task_object(row: &crate::render::MineTableRow, today: chrono::NaiveDate) -> Value {
-    let ref_ = format!("{}/{}", row.project_id, row.task_id);
-    json!({
-        "due_bucket": due_bucket(row.due_on.as_deref(), today).key(),
-        "ref": ref_,
-        "instance": row.instance,
-        "project_id": row.project_id,
-        "task_number": row.task_number,
-        "task_id": row.task_id,
-        "name": row.name,
-        "due_on": row.due_on,
-        "estimate_hours": hours_or_null(row.estimate),
-        "logged_week_hours": hours_or_null(row.logged_week),
-        "logged_total_hours": hours_or_null(row.logged_total),
-        "task_list_id": row.task_list_id,
-        "task_list": row.task_list,
-        "labels": row.labels,
-        "phase": row.phase.key(),
-        "flagged": row.flagged,
-    })
-}
-
-/// Hours formatted as in the task JSON (`fmt_hours`), or null when unknown.
-fn hours_or_null(hours: Option<f64>) -> Value {
-    match hours {
-        Some(h) => Value::String(fmt_hours(&json!(h))),
-        None => Value::Null,
+fn mine_task_output(row: &crate::render::MineTableRow, today: chrono::NaiveDate) -> MineTaskOutput {
+    MineTaskOutput {
+        due_bucket: due_bucket(row.due_on.as_deref(), today).into(),
+        reference: format!("{}/{}", row.project_id, row.task_id),
+        instance: row.instance.clone(),
+        project_id: row.project_id,
+        task_number: row.task_number,
+        task_id: row.task_id,
+        name: row.name.clone(),
+        due_on: row.due_on.clone(),
+        estimate_hours: hours_text(row.estimate),
+        logged_week_hours: hours_text(row.logged_week),
+        logged_total_hours: hours_text(row.logged_total),
+        task_list_id: row.task_list_id,
+        task_list: row.task_list.clone(),
+        labels: row.labels.iter().map(LabelOutput::from).collect(),
+        phase: row.phase,
+        flagged: row.flagged,
     }
+}
+
+/// Hours formatted as in the task JSON (`fmt_hours`), or `None` when unknown.
+fn hours_text(hours: Option<f64>) -> Option<String> {
+    hours.map(|h| fmt_hours(&json!(h)))
 }
 
 #[cfg(test)]
