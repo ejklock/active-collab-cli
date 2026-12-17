@@ -20,7 +20,6 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0106 — An edit reply that lands after Back never reloads the ac mine screen](0106-an-edit-reply-that-lands-after-back-never-reloads-the-ac-mine-screen.md) - open
 * [0110 — Create a task from the CLI and MCP](0110-create-a-task-from-the-cli-and-mcp.md) - open
 * [0113 — A mistyped subcommand is read as a task reference and never gets a suggestion](0113-a-mistyped-subcommand-is-read-as-a-task-reference-and-never-gets-a-suggestion.md) - open
-* [0118 — ac mcp never answers a tools/call whose number overflows f64](0118-ac-mcp-never-answers-a-tools-call-whose-number-overflows-f64.md) - open
 
 ## Closed
 
@@ -126,4 +125,5 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0115 — install.sh refuses Linux arm64 although the release publishes it](0115-install-sh-refuses-linux-arm64-although-the-release-publishes-it.md) - closed
 * [0116 — Files the dev container creates in the repository are owned by root](0116-files-the-dev-container-creates-in-the-repository-are-owned-by-root.md) - closed
 * [0117 — time log and task set accept NaN and infinite hours](0117-time-log-and-task-set-accept-nan-and-infinite-hours.md) - closed
+* [0118 — ac mcp never answers a tools/call whose number overflows f64](0118-ac-mcp-never-answers-a-tools-call-whose-number-overflows-f64.md) - closed
 * [0119 — install.sh leaves its temp file behind when the download fails](0119-install-sh-leaves-its-temp-file-behind-when-the-download-fails.md) - closed
