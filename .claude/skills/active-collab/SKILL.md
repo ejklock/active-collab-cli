@@ -2,7 +2,7 @@
 name: active-collab
 description: Read ActiveCollab task data — a task, your assignments, comments, or projects — as machine-readable JSON from the `ac` CLI, non-interactively without the TUI. Use when an agent or script needs to fetch a task by id or URL, list the logged-in user's open tasks, read the task for the current git branch, or browse projects, and wants structured JSON instead of the interactive terminal UI. Covers `ac get`, `ac current`, `ac mine`, and `ac browse` with `--json` — the curated minified schemas, the round-trippable `ref`, and the cache/`--no-comments` flags. Also covers posting a comment with `ac comment`, whose body is plain text by default (a blank line starts a new paragraph, a newline is a line break) and can be posted as raw HTML unchanged with the opt-in `--html` flag, and creating a task with `ac task create`.
 metadata:
-  cli-version: "0.12.13"
+  cli-version: "0.12.14"
   schema-version: "1"
   generated-by: "gen_skill.py (do not edit; edit the header and regenerate)"
 ---
@@ -318,7 +318,7 @@ args = ["mcp"]
 
 ## Commands
 
-Generated from `ac schema` (v0.12.13). Run `ac <command> --help` for every flag and more examples.
+Generated from `ac schema` (v0.12.14). Run `ac <command> --help` for every flag and more examples.
 
 - `ac setup add` — Register an ActiveCollab instance _(mutating: changes ActiveCollab or local files; needs network, fs)_
   - `--name <value>` — Unique name (prompted if omitted, interactive)
