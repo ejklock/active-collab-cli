@@ -2,7 +2,7 @@
 type: Issue
 title: The --json help of ac get and ac current says raw task JSON
 description: The --json help on get and current says it prints the raw task JSON while it prints the curated minified object, so an agent reading --help expects the wrong shape.
-status: open
+status: closed
 timestamp: 2026-12-16T18:58:59Z
 ---
 
@@ -21,3 +21,7 @@ Excluded: the JSON output itself.
 ### Acceptance
 
 - A1 — `ac get --help` and `ac current --help` describe `--json` as the curated minified task JSON, in the same words as `ac mine --help`.
+
+### Decision
+
+- The `--json` doc comment of `get` and `current` now reads "Print curated minified JSON for agent/LLM consumption; never launches the TUI.", the words of `ac mine --help`; the pt_BR catalog entry, the i18n oracle key and the README flag row follow it. The output shape was confirmed by `contract/schema.json`, whose `get` and `current` output is the curated task object. Proof: `cargo test --bin ac get_and_current_describe_json` (red on "Print raw task JSON", then green), `cargo test --bin ac i18n` (25 passed); `contract_diff.py` against main reports no contract change.
