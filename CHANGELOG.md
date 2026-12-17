@@ -11,6 +11,16 @@ pre-cutover Python package's history is preserved verbatim under
 version numbers are a separate line and do not continue into the Rust crate
 (issue 0055).
 
+## [Unreleased]
+
+### Fixed
+
+- `ac get --help` and `ac current --help` describe `--json` as the curated
+  minified JSON for agents, in the words of `ac mine --help`, instead of "raw
+  task JSON".
+- `install.sh` removes its partial download when the download fails or is
+  interrupted, instead of leaving it in the temp directory.
+
 ## [0.12.12] - 2026-12-17
 
 ### Added

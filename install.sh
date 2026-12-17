@@ -47,6 +47,9 @@ _url="https://github.com/${REPO}/releases/download/${_tag}/${_asset}"
 
 echo "Downloading ${_asset} (${_tag}) ..."
 _tmp="$(mktemp)"
+# Remove the partial download on any exit; after the mv below it is already gone.
+trap 'rm -f "${_tmp}"' EXIT
+trap 'exit 1' HUP INT TERM
 curl -fsSL -o "${_tmp}" "${_url}"
 
 if [ -w "/usr/local/bin" ]; then

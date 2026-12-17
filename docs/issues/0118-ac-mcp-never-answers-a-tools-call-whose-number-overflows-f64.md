@@ -20,7 +20,7 @@ Excluded: frames that are not JSON at all and carry no id.
 
 ## Decision
 
-- Open: whether the drop happens in our argument parsing or inside rmcp's frame decoding decides where the fix lives; find out first.
+- The drop happens inside rmcp, not in `ac`'s argument parsing: `serde_json` reports `1e999` as `NumberOutOfRange`, which it classifies as `Category::Syntax` (`serde_json-1.0.157/src/error.rs:72-82`), and rmcp's stdio transport deliberately ignores syntax errors without a reply, "matching the other official MCP SDKs" (`rmcp-3.9.0/src/transport/async_rw.rs:317-323`, citing modelcontextprotocol/rust-sdk issue 938). The fix is therefore a choice between changing the input path and accepting the library's behavior; open, for the owner.
 
 ## Acceptance
 

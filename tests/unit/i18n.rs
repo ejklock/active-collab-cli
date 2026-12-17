@@ -224,7 +224,7 @@ fn pt_br_catalog_completeness_all_oracle_keys_present() {
         "Interactive TUI browser for your tasks.",
         "Force a named instance.",
         "Print PROJECT/TASK<TAB>name only.",
-        "Print raw task JSON.",
+        "Print curated minified JSON for agent/LLM consumption; never launches the TUI.",
         "Ignore cache and re-fetch.",
         "Task URL or PROJECT_ID/TASK_ID (e.g. 665/75159).",
         "Language",
