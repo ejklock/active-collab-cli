@@ -127,3 +127,6 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0117 — time log and task set accept NaN and infinite hours](0117-time-log-and-task-set-accept-nan-and-infinite-hours.md) - closed
 * [0118 — ac mcp never answers a tools/call whose number overflows f64](0118-ac-mcp-never-answers-a-tools-call-whose-number-overflows-f64.md) - closed
 * [0119 — install.sh leaves its temp file behind when the download fails](0119-install-sh-leaves-its-temp-file-behind-when-the-download-fails.md) - closed
+* [0120 — ac --help is never translated, yet the pt_BR catalog carries 21 help texts](0120-ac-help-is-never-translated-yet-the-pt-br-catalog-carries-21-help-texts.md) - closed
+* [0121 — The README says get --json bypasses the cache, but it reads the cache](0121-the-readme-says-get-json-bypasses-the-cache-but-it-reads-the-cache.md) - closed
+* [0122 — install.sh exits 1 on an interrupt instead of 128 plus the signal](0122-install-sh-exits-1-on-an-interrupt-instead-of-128-plus-the-signal.md) - closed
