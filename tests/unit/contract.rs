@@ -219,11 +219,11 @@ fn mentions_key(value: &Value, key: &str) -> bool {
 }
 
 #[test]
-fn schema_types_the_output_of_get_current_mine_and_browse_and_leaves_the_others_null() {
+fn schema_types_the_output_of_get_current_mine_browse_and_self_update_and_leaves_the_others_null() {
     let contract = schema();
     for command in contract["commands"].as_array().unwrap() {
         let path = command["path"].as_str().unwrap();
-        let typed = matches!(path, "get" | "current" | "mine" | "browse");
+        let typed = matches!(path, "get" | "current" | "mine" | "browse" | "self-update");
         assert_eq!(command["output"].is_object(), typed, "{path}");
         assert_eq!(command["output"].is_null(), !typed, "{path}");
     }
@@ -364,4 +364,67 @@ fn committed_contract_matches_reports_an_unwritable_target() {
     let message = check_snapshot(&blocker.join("schema.json"), "{}\n", true).unwrap_err();
 
     assert!(message.contains("cannot"), "{message}");
+}
+
+#[test]
+fn contract_lists_self_update_as_a_mutating_command_that_needs_network_and_fs() {
+    let contract = schema();
+    let entry = contract_command(&contract, "self-update");
+
+    assert_eq!(entry["mutating"], true);
+    assert_eq!(entry["requires"], json!(["network", "fs"]));
+    let flags: Vec<&str> = entry["flags"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|flag| flag["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(flags, ["check", "json"]);
+    let examples = entry["examples"].as_array().unwrap();
+    assert!(examples
+        .iter()
+        .any(|example| example.as_str().is_some_and(|text| text.contains("--json"))));
+}
+
+#[test]
+fn contract_types_the_self_update_output_with_its_three_fields_required() {
+    let contract = schema();
+    let output = contract_command(&contract, "self-update")["output"].clone();
+
+    assert_eq!(output["type"], "object");
+    let mut required: Vec<&str> = output["required"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|field| field.as_str().unwrap())
+        .collect();
+    required.sort_unstable();
+    assert_eq!(required, ["current", "latest", "updated"]);
+    assert_eq!(output["properties"]["current"]["type"], "string");
+    assert_eq!(output["properties"]["latest"]["type"], "string");
+    assert_eq!(output["properties"]["updated"]["type"], "boolean");
+    for key in ["$schema", "$ref", "$defs", "title"] {
+        assert!(!mentions_key(&output, key), "{key} in {output}");
+    }
+}
+
+#[test]
+fn contract_parses_self_update_as_its_command_and_never_as_a_task_reference() {
+    let argv = |words: &[&str]| -> Vec<String> { words.iter().map(|w| (*w).to_owned()).collect() };
+    assert_eq!(
+        crate::cli::normalize_argv(&argv(&["self-update", "--check"]), None),
+        argv(&["self-update", "--check"])
+    );
+
+    let matches = crate::cli::command_as("ac")
+        .try_get_matches_from(["ac", "self-update", "--check", "--json"])
+        .unwrap();
+    let (name, sub) = matches.subcommand().unwrap();
+    assert_eq!(name, "self-update");
+    assert!(sub.get_flag("check") && sub.get_flag("json"));
+    let bare = crate::cli::command_as("ac")
+        .try_get_matches_from(["ac", "self-update"])
+        .unwrap();
+    let sub = bare.subcommand_matches("self-update").unwrap();
+    assert!(!sub.get_flag("check") && !sub.get_flag("json"));
 }

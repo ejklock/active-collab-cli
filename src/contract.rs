@@ -8,6 +8,7 @@
 
 use crate::agent_json::{BrowseOutput, MineOutput, TaskOutput};
 use crate::cli::Cli;
+use crate::self_update::SelfUpdateOutput;
 use clap::{Arg, Command, CommandFactory};
 use schemars::generate::SchemaSettings;
 use schemars::JsonSchema;
@@ -51,7 +52,7 @@ const STORE: &str = "fs";
 const NETWORK: &str = "network";
 const GIT: &str = "exec:git";
 
-static COMMANDS: [CommandMeta; 22] = [
+static COMMANDS: [CommandMeta; 23] = [
     CommandMeta {
         path: "setup add",
         examples: &[
@@ -245,6 +246,17 @@ static COMMANDS: [CommandMeta; 22] = [
         mutating: false,
         requires: &[],
         output: None,
+    },
+    CommandMeta {
+        path: "self-update",
+        examples: &[
+            "ac self-update",
+            "ac self-update --check",
+            "ac self-update --json",
+        ],
+        mutating: true,
+        requires: &[NETWORK, STORE],
+        output: Some(output_schema::<SelfUpdateOutput>),
     },
 ];
 

@@ -2068,6 +2068,64 @@
       "path": "schema",
       "requires": [],
       "summary": "Print the machine-readable contract of this CLI: commands, flags, exit codes and output schemas"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac self-update",
+        "ac self-update --check",
+        "ac self-update --json"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Only report whether a newer release exists; download and replace nothing",
+          "env": null,
+          "name": "check",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Print the result as one JSON line: the running version, the latest and whether it updated",
+          "env": null,
+          "name": "json",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        }
+      ],
+      "mutating": true,
+      "output": {
+        "description": "What `ac self-update --json` prints.",
+        "properties": {
+          "current": {
+            "description": "The version of the running binary.",
+            "type": "string"
+          },
+          "latest": {
+            "description": "The version of the latest release.",
+            "type": "string"
+          },
+          "updated": {
+            "description": "Whether this run replaced the binary.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "current",
+          "latest",
+          "updated"
+        ],
+        "type": "object"
+      },
+      "path": "self-update",
+      "requires": [
+        "network",
+        "fs"
+      ],
+      "summary": "Replace this binary with the latest GitHub release for its platform"
     }
   ],
   "exit_codes": {

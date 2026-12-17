@@ -2,9 +2,20 @@ use crate::board::Phase;
 use clap::builder::TypedValueParser;
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 
-pub const KNOWN_COMMANDS: [&str; 12] = [
-    "setup", "get", "current", "mine", "list", "browse", "comment", "skill", "time", "task", "mcp",
+pub const KNOWN_COMMANDS: [&str; 13] = [
+    "setup",
+    "get",
+    "current",
+    "mine",
+    "list",
+    "browse",
+    "comment",
+    "skill",
+    "time",
+    "task",
+    "mcp",
     "schema",
+    "self-update",
 ];
 
 /// Name used in help, usage, and version output when `argv[0]` is unavailable.
@@ -65,6 +76,18 @@ pub enum Command {
     Mcp,
     /// Print the machine-readable contract of this CLI: commands, flags, exit codes and output schemas.
     Schema,
+    /// Replace this binary with the latest GitHub release for its platform.
+    SelfUpdate(SelfUpdateArgs),
+}
+
+#[derive(Args, Debug)]
+pub struct SelfUpdateArgs {
+    /// Only report whether a newer release exists; download and replace nothing.
+    #[arg(long)]
+    pub check: bool,
+    /// Print the result as one JSON line: the running version, the latest and whether it updated.
+    #[arg(long)]
+    pub json: bool,
 }
 
 /// Wrapper that holds the setup subcommand.

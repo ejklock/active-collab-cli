@@ -26,6 +26,11 @@ version numbers are a separate line and do not continue into the Rust crate
   `--body` (plain text, raw with `--html`, stdin with `-`), `--list`, `--assignee`
   and `--estimate`. `--json` prints the new task's `ref`, ids and `url`.
 - The MCP `ac_write` gains the matching `create_task` operation.
+- `ac self-update` replaces the running binary with the latest GitHub Release
+  for its platform after checking the download's SHA-256 against the digest
+  GitHub reports; a missing or mismatched digest replaces nothing. `--check`
+  only reports whether a newer release exists, and `--json` prints
+  `current`, `latest` and `updated`.
 
 ## [0.12.11] - 2026-12-16
 

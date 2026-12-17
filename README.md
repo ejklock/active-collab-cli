@@ -136,6 +136,21 @@ Windows.
 | macOS arm64 (Apple Silicon) | `active-collab-macos-arm64` |
 | Windows x86\_64 | `active-collab-windows-x86_64.exe` |
 
+### Update
+
+```sh
+ac self-update           # replace this binary with the latest release for your platform
+ac self-update --check   # only say whether a newer release exists
+ac self-update --json    # one line: {"current":…,"latest":…,"updated":…}
+```
+
+`ac self-update` downloads the asset for your platform from the latest GitHub Release,
+checks its SHA-256 against the digest GitHub publishes for it, and swaps it in place of
+the running binary (an `ac` symlink keeps pointing at it). A missing or mismatched
+digest replaces nothing and exits 1; an install already at the latest version exits 0.
+When the install location is not writable, re-run with the needed rights or use the
+installer above.
+
 ### Build from source (Docker required)
 
 No local Rust toolchain needed. The crate is at the repo root; Docker provides

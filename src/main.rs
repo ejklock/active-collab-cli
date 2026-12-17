@@ -13,6 +13,7 @@ mod models;
 mod render;
 mod richtext;
 mod sanitize;
+mod self_update;
 mod store;
 mod timing;
 mod tui;
@@ -76,8 +77,12 @@ async fn run(program: &str, raw_argv: Vec<String>) -> i32 {
         };
     };
 
-    init_language();
-    init_theme();
+    // The update needs neither the settings store nor an instance, so it must
+    // not open (and so create) the store that these two read.
+    if !matches!(command, Command::SelfUpdate(_)) {
+        init_language();
+        init_theme();
+    }
 
     dispatch(command).await
 }
@@ -132,7 +137,9 @@ async fn dispatch(command: Command) -> i32 {
         Command::Comment(args) => dispatch_comment(args).await,
         Command::Time(opts) => dispatch_time(opts.subcommand).await,
         Command::Task(opts) => dispatch_task(opts.subcommand).await,
-        Command::Skill(_) | Command::Mcp | Command::Schema => dispatch_agent_surface(command).await,
+        Command::Skill(_) | Command::Mcp | Command::Schema | Command::SelfUpdate(_) => {
+            dispatch_standalone(command).await
+        }
     }
 }
 
@@ -153,13 +160,14 @@ fn dispatch_schema() -> i32 {
     }
 }
 
-/// The commands that serve an agent harness rather than run against the store
-/// directly: `skill` and `schema` print, `mcp` serves. `dispatch` routes only
-/// these three here.
-async fn dispatch_agent_surface(command: Command) -> i32 {
+/// The commands that do not run against the settings store directly: `skill`
+/// and `schema` print, `mcp` serves, `self-update` replaces the binary.
+/// `dispatch` routes only these four here.
+async fn dispatch_standalone(command: Command) -> i32 {
     match command {
         Command::Skill(args) => dispatch_skill(args),
         Command::Schema => dispatch_schema(),
+        Command::SelfUpdate(args) => self_update::run(&args).await,
         _ => mcp::serve().await,
     }
 }
