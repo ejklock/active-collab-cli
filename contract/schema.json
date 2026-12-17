@@ -1,0 +1,1780 @@
+{
+  "commands": [
+    {
+      "args": [],
+      "examples": [
+        "ac setup add",
+        "ac setup add --name work --url https://collab.example.com --email me@example.com"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Unique name (prompted if omitted, interactive)",
+          "env": null,
+          "name": "name",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Base URL, e.g. https://collab.example.com",
+          "env": null,
+          "name": "url",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Email for token exchange",
+          "env": null,
+          "name": "email",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        }
+      ],
+      "mutating": true,
+      "output": null,
+      "path": "setup add",
+      "requires": [
+        "network",
+        "fs"
+      ],
+      "summary": "Register an ActiveCollab instance"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac setup list",
+        "ac setup list | grep work"
+      ],
+      "flags": [],
+      "mutating": false,
+      "output": null,
+      "path": "setup list",
+      "requires": [
+        "fs"
+      ],
+      "summary": "List configured instances (no tokens)"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac setup remove --name work",
+        "ac setup remove --name staging && ac setup list"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Name of the instance to remove",
+          "env": null,
+          "name": "name",
+          "required": true,
+          "short": null,
+          "takes_value": true
+        }
+      ],
+      "mutating": true,
+      "output": null,
+      "path": "setup remove",
+      "requires": [
+        "fs"
+      ],
+      "summary": "Remove an instance"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac setup test",
+        "ac setup test --name work"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Test only this instance",
+          "env": null,
+          "name": "name",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        }
+      ],
+      "mutating": false,
+      "output": null,
+      "path": "setup test",
+      "requires": [
+        "network",
+        "fs"
+      ],
+      "summary": "Test connectivity"
+    },
+    {
+      "args": [
+        {
+          "description": "Language code to set (en, pt_BR). Omit to show current",
+          "name": "code",
+          "required": false
+        }
+      ],
+      "examples": [
+        "ac setup language",
+        "ac setup language pt_BR"
+      ],
+      "flags": [],
+      "mutating": true,
+      "output": null,
+      "path": "setup language",
+      "requires": [
+        "fs"
+      ],
+      "summary": "Show or set the display language"
+    },
+    {
+      "args": [
+        {
+          "description": "Theme name: angie, slate, or nord. Omit to show current",
+          "name": "code",
+          "required": false
+        }
+      ],
+      "examples": [
+        "ac setup theme",
+        "ac setup theme nord"
+      ],
+      "flags": [],
+      "mutating": true,
+      "output": null,
+      "path": "setup theme",
+      "requires": [
+        "fs"
+      ],
+      "summary": "Show or set the color theme (angie, slate, nord)"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac setup board",
+        "ac setup board > board-keywords.txt"
+      ],
+      "flags": [],
+      "mutating": false,
+      "output": null,
+      "path": "setup board",
+      "requires": [
+        "fs"
+      ],
+      "summary": "Show, set or reset the keywords that place tasks in board phases"
+    },
+    {
+      "args": [
+        {
+          "description": "Column: to_do, in_progress, in_review, ready_for_release or flag",
+          "name": "column",
+          "required": true
+        }
+      ],
+      "examples": [
+        "ac setup board set in_progress --lists Doing,Development",
+        "ac setup board set flag --labels STATUS:BLOCKED"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Comma-separated task list name keywords; an empty value clears them",
+          "env": null,
+          "name": "lists",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Comma-separated STATUS label keywords; an empty value clears them",
+          "env": null,
+          "name": "labels",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        }
+      ],
+      "mutating": true,
+      "output": null,
+      "path": "setup board set",
+      "requires": [
+        "fs"
+      ],
+      "summary": "Replace the list or label keywords of one column"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac setup board reset",
+        "ac setup board reset && ac setup board"
+      ],
+      "flags": [],
+      "mutating": true,
+      "output": null,
+      "path": "setup board reset",
+      "requires": [
+        "fs"
+      ],
+      "summary": "Restore the built-in keywords"
+    },
+    {
+      "args": [
+        {
+          "description": "Task URL or PROJECT_ID/TASK_ID (e.g. 665/75159)",
+          "name": "ref",
+          "required": true
+        }
+      ],
+      "examples": [
+        "ac get 665/75159",
+        "ac get 665/75159 --json",
+        "ac get 665/75159 --json --no-dependencies --no-comments"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Force a named instance",
+          "env": null,
+          "name": "instance",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Print PROJECT/TASK<TAB>name only",
+          "env": null,
+          "name": "short",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Suppress comments",
+          "env": null,
+          "name": "no-comments",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Print raw task JSON",
+          "env": null,
+          "name": "json",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Ignore cache and re-fetch",
+          "env": null,
+          "name": "refresh",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Download task attachments and inline images to a local directory",
+          "env": null,
+          "name": "download-attachments",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Destination directory for --download-attachments (defaults to a per-task temp path)",
+          "env": null,
+          "name": "attachments-dir",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "With --json, skip the parents/children lookup (both print null)",
+          "env": null,
+          "name": "no-dependencies",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        }
+      ],
+      "mutating": false,
+      "output": {
+        "description": "The task that `get --json` and `current --json` print on one line.",
+        "properties": {
+          "assets": {
+            "items": {
+              "description": "A file or link found in the task or its comments.",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "url"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee_id": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "children": {
+            "description": "Tasks that depend on this one; null when the lookup was skipped or failed.",
+            "items": {
+              "description": "A parent or child task of the printed task.",
+              "properties": {
+                "labels": {
+                  "items": {
+                    "description": "A label on a task.",
+                    "properties": {
+                      "id": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "project_id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "status": {
+                  "description": "Whether a task is still open or already completed.",
+                  "enum": [
+                    "open",
+                    "completed"
+                  ],
+                  "type": "string"
+                },
+                "task_id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "task_list": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "task_list_id": {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "task_number": {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "ref",
+                "project_id",
+                "task_id",
+                "task_number",
+                "name",
+                "status",
+                "task_list_id",
+                "task_list",
+                "labels"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "comments": {
+            "items": {
+              "description": "A comment on the task; `author` falls back to the author id when the name is unknown.",
+              "properties": {
+                "author": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "author_id": {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "body": {
+                  "type": "string"
+                },
+                "created_on": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "author",
+                "author_id",
+                "created_on",
+                "body"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "downloaded_attachments": {
+            "description": "Present only when the attachments were downloaded.",
+            "items": {
+              "description": "One downloaded attachment: `path` when it was saved, `error` when it was not.",
+              "properties": {
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "url",
+                "path",
+                "error"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "estimate_hours": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "description": "A label on a task.",
+              "properties": {
+                "id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "logged_hours": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parents": {
+            "description": "Tasks this one depends on; null when the lookup was skipped or failed.",
+            "items": {
+              "description": "A parent or child task of the printed task.",
+              "properties": {
+                "labels": {
+                  "items": {
+                    "description": "A label on a task.",
+                    "properties": {
+                      "id": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "project_id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "status": {
+                  "description": "Whether a task is still open or already completed.",
+                  "enum": [
+                    "open",
+                    "completed"
+                  ],
+                  "type": "string"
+                },
+                "task_id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "task_list": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "task_list_id": {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "task_number": {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "ref",
+                "project_id",
+                "task_id",
+                "task_number",
+                "name",
+                "status",
+                "task_list_id",
+                "task_list",
+                "labels"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "project_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "ref": {
+            "description": "What `ac get` takes: `PROJECT_ID/TASK_ID`.",
+            "type": "string"
+          },
+          "start_on": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "Whether a task is still open or already completed.",
+            "enum": [
+              "open",
+              "completed"
+            ],
+            "type": "string"
+          },
+          "task_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "task_list": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "task_list_id": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "instance",
+          "project_id",
+          "task_id",
+          "name",
+          "status",
+          "assignee",
+          "assignee_id",
+          "project_name",
+          "start_on",
+          "due_on",
+          "estimate_hours",
+          "logged_hours",
+          "url",
+          "description",
+          "assets",
+          "comments",
+          "task_list_id",
+          "task_list",
+          "labels",
+          "parents",
+          "children"
+        ],
+        "type": "object"
+      },
+      "path": "get",
+      "requires": [
+        "network",
+        "fs"
+      ],
+      "summary": "Fetch and display a task"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac current",
+        "ac current --json"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Force a named instance",
+          "env": null,
+          "name": "instance",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Print PROJECT/TASK<TAB>name only",
+          "env": null,
+          "name": "short",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Suppress comments",
+          "env": null,
+          "name": "no-comments",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Print raw task JSON",
+          "env": null,
+          "name": "json",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Ignore cache and re-fetch",
+          "env": null,
+          "name": "refresh",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Download task attachments and inline images to a local directory",
+          "env": null,
+          "name": "download-attachments",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Destination directory for --download-attachments (defaults to a per-task temp path)",
+          "env": null,
+          "name": "attachments-dir",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "With --json, skip the parents/children lookup (both print null)",
+          "env": null,
+          "name": "no-dependencies",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        }
+      ],
+      "mutating": false,
+      "output": {
+        "description": "The task that `get --json` and `current --json` print on one line.",
+        "properties": {
+          "assets": {
+            "items": {
+              "description": "A file or link found in the task or its comments.",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "url"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee_id": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "children": {
+            "description": "Tasks that depend on this one; null when the lookup was skipped or failed.",
+            "items": {
+              "description": "A parent or child task of the printed task.",
+              "properties": {
+                "labels": {
+                  "items": {
+                    "description": "A label on a task.",
+                    "properties": {
+                      "id": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "project_id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "status": {
+                  "description": "Whether a task is still open or already completed.",
+                  "enum": [
+                    "open",
+                    "completed"
+                  ],
+                  "type": "string"
+                },
+                "task_id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "task_list": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "task_list_id": {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "task_number": {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "ref",
+                "project_id",
+                "task_id",
+                "task_number",
+                "name",
+                "status",
+                "task_list_id",
+                "task_list",
+                "labels"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "comments": {
+            "items": {
+              "description": "A comment on the task; `author` falls back to the author id when the name is unknown.",
+              "properties": {
+                "author": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "author_id": {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "body": {
+                  "type": "string"
+                },
+                "created_on": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "author",
+                "author_id",
+                "created_on",
+                "body"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "downloaded_attachments": {
+            "description": "Present only when the attachments were downloaded.",
+            "items": {
+              "description": "One downloaded attachment: `path` when it was saved, `error` when it was not.",
+              "properties": {
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "url",
+                "path",
+                "error"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "estimate_hours": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "description": "A label on a task.",
+              "properties": {
+                "id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "logged_hours": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parents": {
+            "description": "Tasks this one depends on; null when the lookup was skipped or failed.",
+            "items": {
+              "description": "A parent or child task of the printed task.",
+              "properties": {
+                "labels": {
+                  "items": {
+                    "description": "A label on a task.",
+                    "properties": {
+                      "id": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "project_id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "status": {
+                  "description": "Whether a task is still open or already completed.",
+                  "enum": [
+                    "open",
+                    "completed"
+                  ],
+                  "type": "string"
+                },
+                "task_id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "task_list": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "task_list_id": {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "task_number": {
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "ref",
+                "project_id",
+                "task_id",
+                "task_number",
+                "name",
+                "status",
+                "task_list_id",
+                "task_list",
+                "labels"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "project_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "ref": {
+            "description": "What `ac get` takes: `PROJECT_ID/TASK_ID`.",
+            "type": "string"
+          },
+          "start_on": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "Whether a task is still open or already completed.",
+            "enum": [
+              "open",
+              "completed"
+            ],
+            "type": "string"
+          },
+          "task_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "task_list": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "task_list_id": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "instance",
+          "project_id",
+          "task_id",
+          "name",
+          "status",
+          "assignee",
+          "assignee_id",
+          "project_name",
+          "start_on",
+          "due_on",
+          "estimate_hours",
+          "logged_hours",
+          "url",
+          "description",
+          "assets",
+          "comments",
+          "task_list_id",
+          "task_list",
+          "labels",
+          "parents",
+          "children"
+        ],
+        "type": "object"
+      },
+      "path": "current",
+      "requires": [
+        "network",
+        "fs",
+        "exec:git"
+      ],
+      "summary": "Fetch the task from the current git branch"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac mine",
+        "ac mine --json",
+        "ac mine --json --label \"STATUS:GO LIVE\" --phase in_progress"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Limit to this instance",
+          "env": null,
+          "name": "instance",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Print curated minified JSON for agent/LLM consumption; never launches the TUI",
+          "env": null,
+          "name": "json",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Keep only tasks carrying this label (name, case-insensitive); repeat to require several",
+          "env": null,
+          "name": "label",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Keep only tasks in this task list, by id (all digits) or name (case-insensitive)",
+          "env": null,
+          "name": "task-list",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Keep only tasks in this board phase",
+          "env": null,
+          "name": "phase",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        }
+      ],
+      "mutating": false,
+      "output": null,
+      "path": "mine",
+      "requires": [
+        "network",
+        "fs"
+      ],
+      "summary": "List open tasks assigned to you"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac browse",
+        "ac browse --json"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Force a named instance",
+          "env": null,
+          "name": "instance",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Print curated minified JSON for agent/LLM consumption; never launches the TUI",
+          "env": null,
+          "name": "json",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        }
+      ],
+      "mutating": false,
+      "output": null,
+      "path": "browse",
+      "requires": [
+        "network",
+        "fs"
+      ],
+      "summary": "Interactive TUI browser for your tasks"
+    },
+    {
+      "args": [
+        {
+          "description": "Task URL or PROJECT_ID/TASK_ID. When omitted, resolved from the current git branch",
+          "name": "task_ref",
+          "required": false
+        }
+      ],
+      "examples": [
+        "ac comment 665/75159 -m \"Deployed to staging\"",
+        "ac comment 665/75159 -m \"<p>Done</p>\" --html",
+        "ac comment 665/75159 -m \"Done\" --json"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Comment body. When omitted, the body is read from stdin",
+          "env": null,
+          "name": "message",
+          "required": false,
+          "short": "m",
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Print curated minified JSON write result for agent/LLM consumption",
+          "env": null,
+          "name": "json",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Post the body unchanged, skipping the default plain-text-to-HTML encoding. The caller is responsible for valid markup",
+          "env": null,
+          "name": "html",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Attach a local file to the comment; repeat for more files. With at least one file the body may be empty",
+          "env": null,
+          "name": "attach",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Force a named instance",
+          "env": null,
+          "name": "instance",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        }
+      ],
+      "mutating": true,
+      "output": null,
+      "path": "comment",
+      "requires": [
+        "network",
+        "fs",
+        "exec:git"
+      ],
+      "summary": "Post a comment to a task as the logged-in user"
+    },
+    {
+      "args": [
+        {
+          "description": "Task URL or PROJECT_ID/TASK_ID. When omitted, resolved from the current git branch",
+          "name": "task_ref",
+          "required": false
+        }
+      ],
+      "examples": [
+        "ac time log 665/75159 --hours 1.5 --summary \"Code review\"",
+        "ac time log --hours 2 --json"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Hours to log (must be a positive number)",
+          "env": null,
+          "name": "hours",
+          "required": true,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Record date (YYYY-MM-DD). Defaults to today",
+          "env": null,
+          "name": "date",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Free-text summary for the time record",
+          "env": null,
+          "name": "summary",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Job type id or name. Defaults to the instance's default job type",
+          "env": null,
+          "name": "job-type",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Print curated minified JSON write result for agent/LLM consumption",
+          "env": null,
+          "name": "json",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Force a named instance",
+          "env": null,
+          "name": "instance",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        }
+      ],
+      "mutating": true,
+      "output": null,
+      "path": "time log",
+      "requires": [
+        "network",
+        "fs",
+        "exec:git"
+      ],
+      "summary": "Log time against a task as the logged-in user"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac time report --period month",
+        "ac time report --start 01-12-2026 --end 15-12-2026 --format csv"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "First day of the period (DD-MM-YYYY)",
+          "env": null,
+          "name": "start",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Last day of the period, inclusive (DD-MM-YYYY)",
+          "env": null,
+          "name": "end",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Current month, fortnight (1-15 or 16-end) or ISO week",
+          "env": null,
+          "name": "period",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": "xlsx",
+          "description": "Output file format",
+          "env": null,
+          "name": "format",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Force a named instance",
+          "env": null,
+          "name": "instance",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        }
+      ],
+      "mutating": true,
+      "output": null,
+      "path": "time report",
+      "requires": [
+        "network",
+        "fs"
+      ],
+      "summary": "Write the logged-in user's hours report for a period to an XLSX or CSV file"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac task create --project 665 --name \"Fix login redirect\"",
+        "ac task create --project 665 --name \"Fix login redirect\" -m \"Steps to reproduce\" --estimate 2 --json"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "Numeric id of the project the task goes in",
+          "env": null,
+          "name": "project",
+          "required": true,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Task name",
+          "env": null,
+          "name": "name",
+          "required": true,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Task description, as plain text; `-` reads it from stdin",
+          "env": null,
+          "name": "body",
+          "required": false,
+          "short": "m",
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Send the body unchanged, skipping the default plain-text-to-HTML encoding. The caller is responsible for valid markup",
+          "env": null,
+          "name": "html",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Task list of the project: a numeric list id, or a list name matched exactly, ignoring case",
+          "env": null,
+          "name": "list",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Assignee: a numeric user id, or a name matched against the instance's users",
+          "env": null,
+          "name": "assignee",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Time estimate, in hours (zero or positive)",
+          "env": null,
+          "name": "estimate",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Print curated minified JSON write result for agent/LLM consumption",
+          "env": null,
+          "name": "json",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Force a named instance",
+          "env": null,
+          "name": "instance",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        }
+      ],
+      "mutating": true,
+      "output": null,
+      "path": "task create",
+      "requires": [
+        "network",
+        "fs"
+      ],
+      "summary": "Create a task in a project as the logged-in user"
+    },
+    {
+      "args": [
+        {
+          "description": "Task URL or PROJECT_ID/TASK_ID. When omitted, resolved from the current git branch",
+          "name": "task_ref",
+          "required": false
+        }
+      ],
+      "examples": [
+        "ac task set 665/75159 --status completed",
+        "ac task set 665/75159 --list \"Go live\" --estimate 3",
+        "ac task set --assignee 12 --json"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "New status: open or completed (also accepts complete/done/closed/reopen/todo)",
+          "env": null,
+          "name": "status",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "New assignee: a numeric user id, or a name matched against the instance's users",
+          "env": null,
+          "name": "assignee",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "New time estimate, in hours (zero or positive)",
+          "env": null,
+          "name": "estimate",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Move the task to a task list of its project: a numeric list id, or a list name matched exactly, ignoring case",
+          "env": null,
+          "name": "list",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Print curated minified JSON write result for agent/LLM consumption",
+          "env": null,
+          "name": "json",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Force a named instance",
+          "env": null,
+          "name": "instance",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        }
+      ],
+      "mutating": true,
+      "output": null,
+      "path": "task set",
+      "requires": [
+        "network",
+        "fs",
+        "exec:git"
+      ],
+      "summary": "Set the status, assignee, time estimate, and/or task list on a task"
+    },
+    {
+      "args": [
+        {
+          "description": "Task URL or PROJECT_ID/TASK_ID. When omitted, resolved from the current git branch",
+          "name": "task_ref",
+          "required": false
+        }
+      ],
+      "examples": [
+        "ac task attach 665/75159 --attach ./report.pdf",
+        "ac task attach --attach a.png --attach b.png --json"
+      ],
+      "flags": [
+        {
+          "default": null,
+          "description": "A local file to attach; repeat for more files. All upload or none is attached",
+          "env": null,
+          "name": "attach",
+          "required": true,
+          "short": null,
+          "takes_value": true
+        },
+        {
+          "default": null,
+          "description": "Print curated minified JSON write result for agent/LLM consumption",
+          "env": null,
+          "name": "json",
+          "required": false,
+          "short": null,
+          "takes_value": false
+        },
+        {
+          "default": null,
+          "description": "Force a named instance",
+          "env": null,
+          "name": "instance",
+          "required": false,
+          "short": null,
+          "takes_value": true
+        }
+      ],
+      "mutating": true,
+      "output": null,
+      "path": "task attach",
+      "requires": [
+        "network",
+        "fs",
+        "exec:git"
+      ],
+      "summary": "Attach local files directly to a task"
+    },
+    {
+      "args": [
+        {
+          "description": "Skill name, or `list`. Omit to print the single skill",
+          "name": "name",
+          "required": false
+        }
+      ],
+      "examples": [
+        "ac skill list",
+        "ac skill active-collab"
+      ],
+      "flags": [],
+      "mutating": false,
+      "output": null,
+      "path": "skill",
+      "requires": [],
+      "summary": "Print an embedded agent skill (ac skill list | ac skill <name>)"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac mcp",
+        "ac mcp 2> mcp.log"
+      ],
+      "flags": [],
+      "mutating": true,
+      "output": null,
+      "path": "mcp",
+      "requires": [
+        "network",
+        "fs",
+        "exec:git"
+      ],
+      "summary": "Serve the CLI as MCP tools over stdio (ac_read, ac_write, ac_download_attachments)"
+    },
+    {
+      "args": [],
+      "examples": [
+        "ac schema",
+        "ac schema > ac-contract.json"
+      ],
+      "flags": [],
+      "mutating": false,
+      "output": null,
+      "path": "schema",
+      "requires": [],
+      "summary": "Print the machine-readable contract of this CLI: commands, flags, exit codes and output schemas"
+    }
+  ],
+  "exit_codes": {
+    "0": "SUCCESS",
+    "1": "ERROR",
+    "2": "INVALID_USAGE"
+  },
+  "global_flags": [],
+  "name": "ac",
+  "schema_version": "1",
+  "version": "0.12.11"
+}

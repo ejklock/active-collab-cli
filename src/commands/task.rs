@@ -1,4 +1,5 @@
 use super::{presenter, resolve};
+use crate::agent_json::DependencyOutput;
 use crate::client::{ActiveCollabClient, TaskList, TaskListsOutcome, TaskWriteOutcome};
 use crate::controller;
 use crate::http::HTTP_UNAUTHORIZED;
@@ -8,7 +9,7 @@ use crate::render;
 use crate::store::cache::TaskCache;
 use crate::store::instances::Instance;
 use anyhow::Result;
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::{BTreeSet, HashMap};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -123,23 +124,28 @@ pub(crate) async fn do_get_task(
 
     if flags.json {
         let user_map: HashMap<i64, String> = client.fetch_user_map().await.unwrap_or_default();
-        let mut obj = crate::agent_json::task_object(
+        let mut output = crate::agent_json::task_output(
             &task,
             &comments,
             &user_map,
             &inst.base_url,
             flags.no_comments,
         );
-        if let Some((_, downloaded)) = &downloaded {
-            splice_downloaded_attachments(&mut obj, downloaded);
-        }
+        output.downloaded_attachments = downloaded.as_ref().map(|(_, downloaded)| {
+            downloaded
+                .iter()
+                .map(crate::agent_json::downloaded_output)
+                .collect()
+        });
         let dependencies = if flags.no_dependencies {
             None
         } else {
             fetch_dependencies(client, tid).await
         };
-        splice_dependencies(&mut obj, client, dependencies).await;
-        writeln!(out, "{}", serde_json::to_string(&obj).unwrap_or_default()).ok();
+        let (parents, children) = dependency_outputs(client, dependencies).await;
+        output.parents = parents;
+        output.children = children;
+        writeln!(out, "{}", crate::agent_json::json_line(&output)).ok();
         return 0;
     }
 
@@ -225,37 +231,35 @@ async fn task_list_names(
     names
 }
 
-/// Insert `parents` and `children` into the task object: arrays when the
-/// lookup succeeded, null when it was skipped or failed.
-async fn splice_dependencies(
-    obj: &mut Value,
+/// The printed `parents` and `children`: lists when the lookup succeeded,
+/// `None` for both when it was skipped or failed.
+///
+/// # Arguments
+/// * `client` - Used to resolve the task list names of the dependencies.
+/// * `dependencies` - The fetched dependencies, or `None` when there are none to print.
+///
+/// # Returns
+/// `(parents, children)`, both `Some` or both `None`.
+async fn dependency_outputs(
     client: &ActiveCollabClient,
     dependencies: Option<Dependencies>,
-) {
-    let Value::Object(map) = obj else {
-        return;
-    };
+) -> (Option<Vec<DependencyOutput>>, Option<Vec<DependencyOutput>>) {
     let Some(deps) = dependencies else {
-        map.insert("parents".to_owned(), Value::Null);
-        map.insert("children".to_owned(), Value::Null);
-        return;
+        return (None, None);
     };
     let names = task_list_names(client, &deps).await;
     let shape = |tasks: &[MineTask]| {
-        Value::Array(
-            tasks
-                .iter()
-                .map(|task| {
-                    let name = task
-                        .task_list_id
-                        .and_then(|list_id| names.get(&(task.project_id, list_id)));
-                    crate::agent_json::dependency_object(task, name.map(String::as_str))
-                })
-                .collect(),
-        )
+        tasks
+            .iter()
+            .map(|task| {
+                let name = task
+                    .task_list_id
+                    .and_then(|list_id| names.get(&(task.project_id, list_id)));
+                crate::agent_json::dependency_output(task, name.map(String::as_str))
+            })
+            .collect()
     };
-    map.insert("parents".to_owned(), shape(&deps.parents));
-    map.insert("children".to_owned(), shape(&deps.children));
+    (Some(shape(&deps.parents)), Some(shape(&deps.children)))
 }
 
 /// Run the attachment download when `flags.download_attachments` is
@@ -281,30 +285,6 @@ async fn maybe_download_attachments(
     let assets = controller::downloadable_assets(task, comments);
     let downloaded = controller::download_task_attachments(client, &assets, &dest_dir).await;
     Some((dest_dir, downloaded))
-}
-
-/// Splice the `downloaded_attachments` array into an already-built
-/// `task_object` `Value`. `task_object` itself stays pure and untouched.
-fn splice_downloaded_attachments(obj: &mut Value, downloaded: &[controller::DownloadedAsset]) {
-    let Value::Object(map) = obj else {
-        return;
-    };
-    map.insert(
-        "downloaded_attachments".to_owned(),
-        Value::Array(
-            downloaded
-                .iter()
-                .map(|d| {
-                    json!({
-                        "name": d.name,
-                        "url": d.url,
-                        "path": d.path,
-                        "error": d.error,
-                    })
-                })
-                .collect(),
-        ),
-    );
 }
 
 /// One human-readable summary line for a completed attachment download:

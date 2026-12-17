@@ -1172,6 +1172,17 @@ async fn run_write(
     run
 }
 
+/// The tools the server lists, as the wire format shows them, sorted by name.
+///
+/// # Returns
+/// A JSON array with one object per tool: name, description, input schema and annotations.
+#[cfg(test)]
+fn tool_list_snapshot() -> Value {
+    let mut tools = AcServer::tool_router().list_all();
+    tools.sort_by(|a, b| a.name.cmp(&b.name));
+    serde_json::to_value(tools).unwrap_or(Value::Null)
+}
+
 #[cfg(test)]
 #[path = "../../tests/unit/mcp.rs"]
 mod tests;

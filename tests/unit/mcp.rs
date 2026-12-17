@@ -251,3 +251,58 @@ fn mcp_mine_phase_schema_lists_the_four_keys_with_a_description() {
         assert!(shown.contains(&format!("\"{key}\"")), "{shown}");
     }
 }
+
+fn tool_names(tools: &Value) -> Vec<&str> {
+    tools
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|tool| tool["name"].as_str().unwrap())
+        .collect()
+}
+
+#[test]
+fn committed_mcp_tools_match_the_served_tools() {
+    let served = crate::contract::snapshot_text(&tool_list_snapshot());
+    let committed = crate::contract::committed_path("mcp-tools.json");
+    if let Err(message) =
+        crate::contract::check_snapshot(&committed, &served, crate::contract::update_requested())
+    {
+        panic!("{message}");
+    }
+}
+
+#[test]
+fn committed_mcp_tools_match_lists_the_three_tools_sorted_with_schema_and_annotations() {
+    let tools = tool_list_snapshot();
+
+    assert_eq!(
+        tool_names(&tools),
+        ["ac_download_attachments", "ac_read", "ac_write"]
+    );
+    for tool in tools.as_array().unwrap() {
+        assert!(tool["description"].as_str().is_some_and(|d| !d.is_empty()));
+        assert_eq!(tool["inputSchema"]["type"], "object", "{tool}");
+        assert!(tool["annotations"].is_object(), "{tool}");
+    }
+    assert_eq!(tools[1]["annotations"]["readOnlyHint"], true);
+}
+
+#[test]
+fn committed_mcp_tools_match_goes_stale_when_an_input_schema_changes() {
+    let dir = tempfile::TempDir::new().unwrap();
+    let path = dir.path().join("mcp-tools.json");
+    let served = crate::contract::snapshot_text(&tool_list_snapshot());
+    crate::contract::check_snapshot(&path, &served, true).unwrap();
+    crate::contract::check_snapshot(&path, &served, false).unwrap();
+
+    let mut changed = tool_list_snapshot();
+    changed[1]["inputSchema"]["oneOf"] = json!([{ "type": "object" }]);
+    let changed = crate::contract::snapshot_text(&changed);
+
+    let message = crate::contract::check_snapshot(&path, &changed, false).unwrap_err();
+    assert!(message.contains("AC_UPDATE_CONTRACT=1"), "{message}");
+    assert!(message.contains(&path.display().to_string()), "{message}");
+    crate::contract::check_snapshot(&path, &changed, true).unwrap();
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), changed);
+}

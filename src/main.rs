@@ -4,6 +4,7 @@ mod cli;
 mod client;
 mod commands;
 mod config;
+mod contract;
 mod controller;
 mod http;
 mod i18n;
@@ -131,15 +132,34 @@ async fn dispatch(command: Command) -> i32 {
         Command::Comment(args) => dispatch_comment(args).await,
         Command::Time(opts) => dispatch_time(opts.subcommand).await,
         Command::Task(opts) => dispatch_task(opts.subcommand).await,
-        Command::Skill(_) | Command::Mcp => dispatch_agent_surface(command).await,
+        Command::Skill(_) | Command::Mcp | Command::Schema => dispatch_agent_surface(command).await,
+    }
+}
+
+/// Print the contract as pretty JSON; it needs no store and no network.
+///
+/// # Returns
+/// The exit code: 0 once the contract is printed, 1 when it cannot be rendered.
+fn dispatch_schema() -> i32 {
+    match serde_json::to_string_pretty(&contract::schema()) {
+        Ok(text) => {
+            println!("{text}");
+            0
+        }
+        Err(e) => {
+            render::print_error(&format!("Error rendering the contract: {e}"));
+            1
+        }
     }
 }
 
 /// The commands that serve an agent harness rather than run against the store
-/// directly: `skill` prints, `mcp` serves. `dispatch` routes only these two here.
+/// directly: `skill` and `schema` print, `mcp` serves. `dispatch` routes only
+/// these three here.
 async fn dispatch_agent_surface(command: Command) -> i32 {
     match command {
         Command::Skill(args) => dispatch_skill(args),
+        Command::Schema => dispatch_schema(),
         _ => mcp::serve().await,
     }
 }

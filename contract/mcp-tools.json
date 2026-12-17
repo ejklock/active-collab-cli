@@ -1,0 +1,276 @@
+[
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "readOnlyHint": false
+    },
+    "description": "Save a task's attachments and inline images to a directory on the server; returns the task as `ac get --json`, plus `downloaded_attachments` (each file's path or error). A cancelled task drops the result; saved files stay.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "attachments_dir": {
+          "description": "Destination directory; defaults to a per-task one in the OS temp directory.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instance": {
+          "description": "Only when several instances are configured.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref": {
+          "description": "Task URL or PROJECT_ID/TASK_ID.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "type": "object"
+    },
+    "name": "ac_download_attachments"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Read ActiveCollab data as `ac ... --json` prints it.",
+    "inputSchema": {
+      "properties": {
+        "branch": {
+          "description": "Defaults to the server's git branch. (current)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instance": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "labels": {
+          "default": [],
+          "description": "Label names a task must all carry. (mine)",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "no_comments": {
+          "description": "(get)",
+          "type": "boolean"
+        },
+        "no_dependencies": {
+          "description": "Skip the parents/children lookup: `parents` and `children` print null. (get)",
+          "type": "boolean"
+        },
+        "operation": {
+          "description": "get: Fetch one task with its comments. current: Fetch the task of a git branch named feature/PROJECT_ID-TASK_ID. mine: List open tasks assigned to you, across instances unless one is named.",
+          "enum": [
+            "get",
+            "current",
+            "mine"
+          ],
+          "type": "string"
+        },
+        "phase": {
+          "default": null,
+          "description": "Board phase a task must sit in. (mine)",
+          "enum": [
+            "to_do",
+            "in_progress",
+            "in_review",
+            "ready_for_release",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref": {
+          "description": "Task URL or PROJECT_ID/TASK_ID. (get; required)",
+          "type": "string"
+        },
+        "refresh": {
+          "description": "Ignore the cache and re-fetch. (get)",
+          "type": "boolean"
+        },
+        "task_list": {
+          "default": null,
+          "description": "Task list id or name. (mine)",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "type": "object"
+    },
+    "name": "ac_read"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true
+    },
+    "description": "Change ActiveCollab data. A cancelled `time_report` task drops its result; the file stays; a cancelled upload posts nothing.",
+    "inputSchema": {
+      "properties": {
+        "assignee": {
+          "description": "User id or name. (set_task, create_task)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attachments": {
+          "default": [],
+          "description": "Local file paths; all or none. (comment, attach_task)",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "body": {
+          "default": "",
+          "description": "Optional for a task or with `attachments`. (comment, create_task)",
+          "type": "string"
+        },
+        "date": {
+          "description": "YYYY-MM-DD, defaults to today. (log_time)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "end": {
+          "description": "DD-MM-YYYY, inclusive. (time_report)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimate": {
+          "description": "Hours, zero or more. (set_task, create_task)",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "format": {
+          "description": "Defaults to xlsx. (time_report)",
+          "enum": [
+            "xlsx",
+            "csv",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hours": {
+          "description": "Positive hours. (log_time; required)",
+          "type": "number"
+        },
+        "html": {
+          "description": "Post `body` as raw HTML. (comment, create_task)",
+          "type": "boolean"
+        },
+        "instance": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "job_type": {
+          "description": "Job type id or name; defaults to the instance's. (log_time)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "list": {
+          "description": "Task list id or name in the task's project. (set_task, create_task)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "(create_task; required)",
+          "type": "string"
+        },
+        "operation": {
+          "description": "comment: Post a comment as the logged-in user. log_time: Log time against a task. set_task: Edit task fields; give at least one of status, assignee, estimate, list. create_task: Create a task in a project. time_report: Write your hours report to a file in the server's cwd. attach_task: Attach local files to a task.",
+          "enum": [
+            "comment",
+            "log_time",
+            "set_task",
+            "create_task",
+            "time_report",
+            "attach_task"
+          ],
+          "type": "string"
+        },
+        "period": {
+          "description": "Preset period; or give `start` and `end`. (time_report)",
+          "enum": [
+            "month",
+            "fortnight",
+            "week",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "project_id": {
+          "description": "(create_task; required)",
+          "type": "integer"
+        },
+        "ref": {
+          "description": "Task URL or PROJECT_ID/TASK_ID. (comment, log_time, set_task, attach_task; required)",
+          "type": "string"
+        },
+        "start": {
+          "description": "DD-MM-YYYY. (time_report)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "open or completed. (set_task)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "description": "(log_time)",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "type": "object"
+    },
+    "name": "ac_write"
+  }
+]

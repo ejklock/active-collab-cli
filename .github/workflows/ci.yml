@@ -22,6 +22,22 @@ jobs:
           sh scripts/check-skill-stubs.sh
           node --test packages/active-collab-agent/
 
+      - name: CLI contract against the base branch
+        # Classifies every change to contract/schema.json as additive, warning or
+        # breaking and fails on a breaking one without a version bump. Pull requests
+        # only; it builds nothing and passes while the base has no contract yet.
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          if git cat-file -e "origin/${BASE_REF}:contract/schema.json" 2>/dev/null; then
+            git show "origin/${BASE_REF}:contract/schema.json" > "${RUNNER_TEMP}/base-schema.json"
+            python3 -I tools/cli-contract/contract_diff.py --old "${RUNNER_TEMP}/base-schema.json" --new contract/schema.json
+          else
+            echo "origin/${BASE_REF} has no contract/schema.json yet; nothing to compare."
+          fi
+
       - name: Install the pinned Rust toolchain
         run: rustup toolchain install
 

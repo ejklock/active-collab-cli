@@ -75,6 +75,7 @@
 * [0076 — ac mcp serves its skill over the skills extension and runs long calls as tasks](0076-ac-mcp-serves-its-skill-over-the-skills-extension-and-runs-long-calls-as-tasks.md) - Accepted
 * [0077 — ac mcp runs uploads as tasks with per-file progress and a cancel the core honors](0077-ac-mcp-runs-uploads-as-tasks-with-per-file-progress-and-a-cancel-the-core-honors.md) - Accepted
 * [0078 — Creating a task joins the limited write surface](0078-creating-a-task-joins-the-limited-write-surface.md) - Proposed
+* [0079 — Each --json output is a typed struct whose JSON Schema is derived with schemars](0079-each-json-output-is-a-typed-struct-whose-json-schema-is-derived-with-schemars.md) - Accepted
 
 ## Superseded
 

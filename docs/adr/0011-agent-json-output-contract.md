@@ -46,7 +46,11 @@ commands, exposed through the existing `--json` flag.
    the TUI, regardless of whether stdout is a TTY.
 4. **Pure serialization module.** All shaping lives in `src/agent_json.rs` as pure
    functions over domain values (`serde_json::Value` task + comments,
-   `MineTableRow`, `ProjectGroup`), unit-tested without network.
+   `MineTableRow`, `ProjectGroup`), unit-tested without network. Each output is
+   declared as a struct deriving `Serialize` and `schemars::JsonSchema`, so its
+   JSON Schema in `ac schema` is derived from the same declaration
+   ([ADR 0079](0079-each-json-output-is-a-typed-struct-whose-json-schema-is-derived-with-schemars.md));
+   the `get` / `current` object is typed today, the others still build `Value`.
 5. **`ref` is round-trippable.** Every task carries `"ref": "PROJECT_ID/TASK_ID"`,
    the exact form `get` accepts, so an agent can chain `browse`/`mine` → `get`.
 

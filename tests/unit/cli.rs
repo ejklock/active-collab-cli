@@ -1017,3 +1017,142 @@ fn parse_task_attach_carries_ref_files_json_and_instance() {
 fn parse_task_attach_without_a_file_is_refused() {
     assert!(parse(&["task", "attach", "10/99"]).is_err());
 }
+
+#[test]
+fn parse_schema_subcommand_takes_no_arguments() {
+    let cli = parse(&["schema"]).unwrap();
+    assert!(matches!(cli.command, Some(Command::Schema)));
+    assert!(parse(&["schema", "extra"]).is_err());
+}
+
+#[test]
+fn normalize_argv_keeps_schema_as_a_command_not_a_task_ref() {
+    assert_eq!(normalize_argv(&argv(&["schema"]), None), argv(&["schema"]));
+}
+
+fn long_help_of(program: &str, path: &[&str]) -> String {
+    let mut command = command_as(program);
+    for name in path {
+        command = command
+            .find_subcommand(name)
+            .unwrap_or_else(|| panic!("no subcommand {name} in {path:?}"))
+            .clone();
+    }
+    command.render_long_help().to_string()
+}
+
+fn example_lines(help: &str) -> Vec<String> {
+    let (_, block) = help
+        .split_once("Examples:\n")
+        .unwrap_or_else(|| panic!("no Examples block in {help}"));
+    block.lines().map(|line| line.trim().to_owned()).collect()
+}
+
+#[test]
+fn help_lists_the_examples_of_get_with_a_json_one() {
+    let help = long_help_of("ac", &["get"]);
+    let examples = example_lines(&help);
+    assert!(examples.contains(&"ac get 665/75159".to_owned()), "{help}");
+    assert!(
+        examples
+            .iter()
+            .any(|example| example.starts_with("ac get ") && example.contains("--json")),
+        "{help}"
+    );
+}
+
+#[test]
+fn help_lists_the_examples_of_task_create() {
+    let help = long_help_of("ac", &["task", "create"]);
+    let examples = example_lines(&help);
+    assert!(examples.len() >= 2, "{help}");
+    assert!(
+        examples
+            .iter()
+            .all(|example| example.starts_with("ac task create --project ")),
+        "{help}"
+    );
+}
+
+#[test]
+fn help_lists_the_examples_of_a_nested_command_not_its_parents() {
+    let help = long_help_of("ac", &["setup", "board", "set"]);
+    let examples = example_lines(&help);
+    assert!(
+        examples
+            .iter()
+            .all(|example| example.starts_with("ac setup board set ")),
+        "{help}"
+    );
+    let parent = example_lines(&long_help_of("ac", &["setup", "board"]));
+    assert!(
+        parent.iter().all(|example| !example.contains(" set ")),
+        "{parent:?}"
+    );
+    assert_ne!(examples, parent);
+}
+
+#[test]
+fn help_lists_the_examples_with_ac_under_the_invoked_name_active_collab() {
+    let help = command_as("active-collab")
+        .try_get_matches_from(["active-collab", "get", "--help"])
+        .unwrap_err()
+        .to_string();
+    assert!(help.contains("active-collab get"), "usage line: {help}");
+    let examples = example_lines(&help);
+    assert!(!examples.is_empty(), "{help}");
+    assert!(
+        examples.iter().all(|example| example.starts_with("ac ")),
+        "{help}"
+    );
+}
+
+#[test]
+fn help_lists_the_examples_of_every_command_exactly_as_the_contract_holds_them() {
+    for path in [
+        vec!["setup", "add"],
+        vec!["setup", "board"],
+        vec!["get"],
+        vec!["current"],
+        vec!["mine"],
+        vec!["browse"],
+        vec!["comment"],
+        vec!["time", "log"],
+        vec!["time", "report"],
+        vec!["task", "set"],
+        vec!["task", "attach"],
+        vec!["skill"],
+        vec!["mcp"],
+        vec!["schema"],
+    ] {
+        let meta = crate::contract::meta(&path.join(" ")).unwrap();
+        let help = long_help_of("ac", &path);
+        assert_eq!(example_lines(&help), meta.examples, "{path:?}");
+        assert!(help
+            .trim_end()
+            .ends_with(meta.examples[meta.examples.len() - 1]));
+    }
+}
+
+#[test]
+fn help_lists_the_examples_only_on_commands_that_run() {
+    assert!(!long_help_of("ac", &["setup"]).contains("Examples:"));
+    assert!(!long_help_of("ac", &["task"]).contains("Examples:"));
+    assert!(!command_as("ac")
+        .render_long_help()
+        .to_string()
+        .contains("Examples:"));
+}
+
+#[test]
+fn help_lists_the_exit_codes_in_the_root_help() {
+    for help in [
+        command_as("ac").render_long_help().to_string(),
+        command_as("ac").render_help().to_string(),
+    ] {
+        assert!(help.contains("Exit codes:"), "{help}");
+        for line in ["0  SUCCESS", "1  ERROR", "2  INVALID_USAGE"] {
+            assert!(help.contains(line), "missing {line:?} in {help}");
+        }
+    }
+}
