@@ -25,9 +25,9 @@ governed by [BDR 0003](/bdr/0003-cli-command-output-parity.md) and is unchanged.
 ```mermaid
 flowchart TD
     C[read command + --json] --> K{which command}
-    K -->|get / current| T[task_object → 1 minified line]
-    K -->|mine| M[mine_object → 1 minified line, skip TUI]
-    K -->|browse| B[browse_object → 1 minified line, skip TUI]
+    K -->|get / current| T[TaskOutput → 1 minified line]
+    K -->|mine| M[MineOutput → 1 minified line, skip TUI]
+    K -->|browse| B[BrowseOutput → 1 minified line, skip TUI]
     T --> O[stdout: curated JSON, exit 0]
     M --> O
     B --> O
@@ -87,7 +87,7 @@ runs, Then the human table/TUI output is exactly as before (BDR 0003 parity).
 
 ## Test Design
 
-The shaping functions (`task_object`, `mine_object`, `browse_object`) are **pure**
+The shaping functions (`task_output`, `mine_output`, `browse_output`, each returning a typed struct whose JSON Schema `ac schema` reports as the command's `output`) are **pure**
 and unit-tested over `serde_json::Value` / `MineTableRow` / `ProjectGroup` fixtures
 with no network: assert exact field presence, null handling, `status`/`assignee`
 mapping, `ref` form, and that the output is single-line (no `\n`, no indent). The

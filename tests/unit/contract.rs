@@ -219,11 +219,11 @@ fn mentions_key(value: &Value, key: &str) -> bool {
 }
 
 #[test]
-fn schema_types_the_output_of_get_and_current_and_leaves_the_others_null() {
+fn schema_types_the_output_of_get_current_mine_and_browse_and_leaves_the_others_null() {
     let contract = schema();
     for command in contract["commands"].as_array().unwrap() {
         let path = command["path"].as_str().unwrap();
-        let typed = path == "get" || path == "current";
+        let typed = matches!(path, "get" | "current" | "mine" | "browse");
         assert_eq!(command["output"].is_object(), typed, "{path}");
         assert_eq!(command["output"].is_null(), !typed, "{path}");
     }

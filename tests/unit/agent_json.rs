@@ -1279,3 +1279,300 @@ fn get_json_output_matches_its_schema_and_keeps_nested_keys_alphabetical() {
         "{line}"
     );
 }
+
+fn full_mine_rows() -> Vec<crate::render::MineTableRow> {
+    vec![
+        crate::render::MineTableRow {
+            instance: "work".to_owned(),
+            project_id: 665,
+            task_number: 100,
+            task_id: 75159,
+            name: "Fix the widget".to_owned(),
+            due_on: Some("2026-11-01".to_owned()),
+            project_name: Some("Acme Project".to_owned()),
+            estimate: Some(8.0),
+            logged_week: Some(2.5),
+            logged_total: Some(6.0),
+            task_list_id: Some(4),
+            task_list: Some("Doing".to_owned()),
+            labels: vec![crate::models::Label {
+                id: 3,
+                name: "STATUS:GO LIVE".to_owned(),
+            }],
+            phase: crate::board::Phase::InProgress,
+            flagged: true,
+        },
+        mine_row_with_hours(None, Some(0.0), None, Some("2026-11-12")),
+        mine_row_with_hours(Some(1.5), None, Some(0.25), None),
+    ]
+}
+
+fn golden_project_groups() -> Vec<crate::tui::model::ProjectGroup> {
+    let mut empty = sample_project_groups();
+    empty[1].tasks.clear();
+    empty
+}
+
+const MINE_GOLDEN: &str = concat!(
+    r#"{"buckets":["#,
+    r#"{"count":1,"estimate_hours":"8","key":"overdue","logged_total_hours":"6","logged_week_hours":"2.5"},"#,
+    r#"{"count":0,"estimate_hours":null,"key":"today","logged_total_hours":"0","logged_week_hours":"0"},"#,
+    r#"{"count":1,"estimate_hours":null,"key":"this_week","logged_total_hours":null,"logged_week_hours":"0"},"#,
+    r#"{"count":0,"estimate_hours":null,"key":"later","logged_total_hours":"0","logged_week_hours":"0"},"#,
+    r#"{"count":1,"estimate_hours":"1.5","key":"none","logged_total_hours":"0.25","logged_week_hours":null}],"#,
+    r#""count":3,"phases":["#,
+    r#"{"count":2,"key":"to_do"},{"count":1,"key":"in_progress"},"#,
+    r#"{"count":0,"key":"in_review"},{"count":0,"key":"ready_for_release"}],"#,
+    r#""tasks":["#,
+    r#"{"due_bucket":"overdue","due_on":"2026-11-01","estimate_hours":"8","flagged":true,"instance":"work","labels":[{"id":3,"name":"STATUS:GO LIVE"}],"logged_total_hours":"6","logged_week_hours":"2.5","name":"Fix the widget","phase":"in_progress","project_id":665,"ref":"665/75159","task_id":75159,"task_list":"Doing","task_list_id":4,"task_number":100},"#,
+    r#"{"due_bucket":"this_week","due_on":"2026-11-12","estimate_hours":null,"flagged":false,"instance":"personal","labels":[],"logged_total_hours":null,"logged_week_hours":"0","name":"A","phase":"to_do","project_id":5,"ref":"5/10","task_id":10,"task_list":null,"task_list_id":null,"task_number":1},"#,
+    r#"{"due_bucket":"none","due_on":null,"estimate_hours":"1.5","flagged":false,"instance":"personal","labels":[],"logged_total_hours":"0.25","logged_week_hours":null,"name":"A","phase":"to_do","project_id":5,"ref":"5/10","task_id":10,"task_list":null,"task_list_id":null,"task_number":1}]}"#,
+);
+
+const BROWSE_GOLDEN: &str = concat!(
+    r#"{"projects":["#,
+    r#"{"instance":"work","project_id":665,"project_name":"Acme Project","task_count":2,"tasks":["#,
+    r#"{"name":"Fix the widget","ref":"665/75159","task_id":75159,"task_number":100},"#,
+    r#"{"name":"Add the feature","ref":"665/75200","task_id":75200,"task_number":101}]},"#,
+    r#"{"instance":"personal","project_id":10,"project_name":"Beta Project","task_count":1,"tasks":["#,
+    r#"{"name":"Another task","ref":"10/500","task_id":500,"task_number":5}]}]}"#,
+);
+
+fn mine_schema() -> Value {
+    crate::contract::output_schema::<MineOutput>()
+}
+
+fn property_enum(schema: &Value, path: &[&str]) -> Vec<String> {
+    let mut at = schema;
+    for key in path {
+        at = if *key == "[]" {
+            &at["items"]
+        } else {
+            &at["properties"][*key]
+        };
+    }
+    at["enum"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no enum at {path:?} in {at}"))
+        .iter()
+        .map(|value| value.as_str().unwrap().to_owned())
+        .collect()
+}
+
+fn property_kinds(schema: &Value, path: &[&str]) -> Vec<String> {
+    let mut at = schema;
+    for key in path {
+        at = if *key == "[]" {
+            &at["items"]
+        } else {
+            &at["properties"][*key]
+        };
+    }
+    match &at["type"] {
+        Value::String(kind) => vec![kind.clone()],
+        Value::Array(kinds) => kinds
+            .iter()
+            .map(|kind| kind.as_str().unwrap().to_owned())
+            .collect(),
+        other => panic!("no type at {path:?}: {other} in {at}"),
+    }
+}
+
+fn nullable_string() -> Vec<String> {
+    vec!["string".to_owned(), "null".to_owned()]
+}
+
+#[test]
+fn mine_json_output_matches_its_schema_and_prints_the_line_it_always_printed() {
+    let line = json_line(&mine_output_on(&full_mine_rows(), bucket_today()));
+    assert_eq!(line, MINE_GOLDEN);
+}
+
+#[test]
+fn mine_json_output_matches_its_schema_with_unknown_hours_printed_null_and_declared_nullable() {
+    let row = mine_row_with_hours(None, None, None, None);
+    let line = json_line(&mine_output_on(&[row], bucket_today()));
+    let value: Value = serde_json::from_str(&line).unwrap();
+    let task = &value["tasks"][0];
+    for key in ["estimate_hours", "logged_week_hours", "logged_total_hours"] {
+        assert!(task[key].is_null(), "{key} in {line}");
+    }
+
+    let schema = mine_schema();
+    for key in ["estimate_hours", "logged_week_hours", "logged_total_hours"] {
+        assert_eq!(
+            property_kinds(&schema, &["tasks", "[]", key]),
+            nullable_string(),
+            "task {key}"
+        );
+        assert_eq!(
+            property_kinds(&schema, &["buckets", "[]", key]),
+            nullable_string(),
+            "bucket {key}"
+        );
+    }
+    for key in ["due_on", "task_list", "task_list_id"] {
+        let kinds = property_kinds(&schema, &["tasks", "[]", key]);
+        assert!(kinds.contains(&"null".to_owned()), "{key}: {kinds:?}");
+    }
+}
+
+#[test]
+fn mine_json_output_matches_its_schema_with_zero_hours_printed_as_zero_not_null() {
+    let row = mine_row_with_hours(Some(0.0), Some(0.0), Some(0.0), None);
+    let line = json_line(&mine_output_on(&[row], bucket_today()));
+    let value: Value = serde_json::from_str(&line).unwrap();
+    let task = &value["tasks"][0];
+    assert_eq!(task["estimate_hours"], "0", "{line}");
+    assert_eq!(task["logged_week_hours"], "0", "{line}");
+    assert_eq!(task["logged_total_hours"], "0", "{line}");
+}
+
+#[test]
+fn mine_json_output_matches_its_schema_for_no_rows_with_every_bucket_and_phase() {
+    let line = json_line(&mine_output_on(&[], bucket_today()));
+    let value: Value = serde_json::from_str(&line).unwrap();
+    assert_eq!(value["count"], 0, "{line}");
+    assert_eq!(value["tasks"], json!([]), "{line}");
+    let bucket_keys: Vec<&str> = value["buckets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|bucket| bucket["key"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        bucket_keys,
+        ["overdue", "today", "this_week", "later", "none"]
+    );
+    let phase_keys: Vec<&str> = value["phases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|phase| phase["key"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        phase_keys,
+        ["to_do", "in_progress", "in_review", "ready_for_release"]
+    );
+}
+
+#[test]
+fn mine_json_output_matches_its_schema_listing_exactly_the_allowed_keys() {
+    let schema = mine_schema();
+    let buckets = ["overdue", "today", "this_week", "later", "none"];
+    let phases = ["to_do", "in_progress", "in_review", "ready_for_release"];
+    assert_eq!(
+        property_enum(&schema, &["tasks", "[]", "due_bucket"]),
+        buckets
+    );
+    assert_eq!(property_enum(&schema, &["buckets", "[]", "key"]), buckets);
+    assert_eq!(property_enum(&schema, &["tasks", "[]", "phase"]), phases);
+    assert_eq!(property_enum(&schema, &["phases", "[]", "key"]), phases);
+}
+
+#[test]
+fn mine_json_output_matches_its_schema_declaring_every_printed_key_required() {
+    let schema = mine_schema();
+    let required = |at: &Value| -> Vec<String> {
+        let mut keys: Vec<String> = at["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|key| key.as_str().unwrap().to_owned())
+            .collect();
+        keys.sort();
+        keys
+    };
+    assert_eq!(required(&schema), ["buckets", "count", "phases", "tasks"]);
+    assert_eq!(required(&schema["properties"]["tasks"]["items"]).len(), 16);
+    let line: Value = serde_json::from_str(&json_line(&mine_output_on(
+        &full_mine_rows(),
+        bucket_today(),
+    )))
+    .unwrap();
+    let mut printed: Vec<String> = line["tasks"][0]
+        .as_object()
+        .unwrap()
+        .keys()
+        .cloned()
+        .collect();
+    printed.sort();
+    assert_eq!(required(&schema["properties"]["tasks"]["items"]), printed);
+}
+
+#[test]
+fn mine_json_output_matches_its_schema_with_each_due_bucket_printed_as_its_key() {
+    for bucket in crate::render::buckets::DueBucket::ALL {
+        let printed = serde_json::to_value(DueBucketOutput::from(bucket)).unwrap();
+        assert_eq!(printed, bucket.key());
+    }
+    for phase in crate::board::Phase::ALL {
+        let printed = serde_json::to_value(phase).unwrap();
+        assert_eq!(printed, phase.key());
+    }
+}
+
+#[test]
+fn browse_json_output_matches_its_schema_and_prints_the_line_it_always_printed() {
+    let line = json_line(&browse_output(&sample_project_groups()));
+    assert_eq!(line, BROWSE_GOLDEN);
+}
+
+#[test]
+fn browse_json_output_matches_its_schema_with_task_count_equal_to_the_tasks() {
+    let value: Value =
+        serde_json::from_str(&json_line(&browse_output(&sample_project_groups()))).unwrap();
+    for project in value["projects"].as_array().unwrap() {
+        assert_eq!(
+            project["task_count"].as_u64().unwrap() as usize,
+            project["tasks"].as_array().unwrap().len(),
+            "{project}"
+        );
+    }
+}
+
+#[test]
+fn browse_json_output_matches_its_schema_for_a_project_with_no_tasks() {
+    let value: Value =
+        serde_json::from_str(&json_line(&browse_output(&golden_project_groups()))).unwrap();
+    let empty = &value["projects"][1];
+    assert_eq!(empty["task_count"], 0, "{value}");
+    assert_eq!(empty["tasks"], json!([]), "{value}");
+    assert_eq!(empty["project_name"], "Beta Project", "{value}");
+}
+
+#[test]
+fn browse_json_output_matches_its_schema_for_no_groups() {
+    assert_eq!(json_line(&browse_output(&[])), r#"{"projects":[]}"#);
+}
+
+#[test]
+fn browse_json_output_matches_its_schema_declaring_every_printed_key_required() {
+    let schema = crate::contract::output_schema::<BrowseOutput>();
+    let required = |at: &Value| -> Vec<String> {
+        let mut keys: Vec<String> = at["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|key| key.as_str().unwrap().to_owned())
+            .collect();
+        keys.sort();
+        keys
+    };
+    assert_eq!(required(&schema), ["projects"]);
+    let project = &schema["properties"]["projects"]["items"];
+    assert_eq!(
+        required(project),
+        [
+            "instance",
+            "project_id",
+            "project_name",
+            "task_count",
+            "tasks"
+        ]
+    );
+    assert_eq!(
+        required(&project["properties"]["tasks"]["items"]),
+        ["name", "ref", "task_id", "task_number"]
+    );
+}

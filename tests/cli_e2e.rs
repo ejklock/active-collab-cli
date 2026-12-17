@@ -477,3 +477,87 @@ fn get_json_line_conforms_to_the_schema_output_declares_downloads_as_an_array_on
     let required = schema["required"].as_array().unwrap();
     assert!(!required.contains(&Value::from("downloaded_attachments")));
 }
+
+fn command_output_schema(env: &Env, path: &str) -> Value {
+    schema_command(&schema_contract(env), path)["output"].clone()
+}
+
+fn assert_in_schema_enum(value: &Value, schema: &Value, at: &str) {
+    let allowed = schema["enum"]
+        .as_array()
+        .unwrap_or_else(|| panic!("{at}: no enum in {schema}"));
+    assert!(
+        allowed.contains(value),
+        "{at}: {value} is not in {allowed:?}"
+    );
+}
+
+#[test]
+fn mine_and_browse_json_lines_conform_to_the_schema_output_are_declared_in_the_schema() {
+    let env = Env::new(&[]);
+    for path in ["mine", "browse"] {
+        let output = command_output_schema(&env, path);
+        assert_eq!(output["type"], "object", "{path}: {output}");
+    }
+    let mine = command_output_schema(&env, "mine");
+    let task = &mine["properties"]["tasks"]["items"]["properties"];
+    assert_eq!(task["due_bucket"]["enum"].as_array().unwrap().len(), 5);
+    assert_eq!(task["phase"]["enum"].as_array().unwrap().len(), 4);
+}
+
+#[tokio::test]
+async fn mine_and_browse_json_lines_conform_to_the_schema_output_for_mine_by_default() {
+    let (_server, env) = seeded_env().await;
+    let schema = command_output_schema(&env, "mine");
+    let line = json_of(&env, &["mine", "--json"]);
+
+    assert_conforms(&line, &schema, "mine");
+    let tasks = line["tasks"].as_array().unwrap();
+    assert!(!tasks.is_empty(), "{line}");
+    let task_schema = &schema["properties"]["tasks"]["items"]["properties"];
+    for task in tasks {
+        assert_in_schema_enum(
+            &task["due_bucket"],
+            &task_schema["due_bucket"],
+            "due_bucket",
+        );
+        assert_in_schema_enum(&task["phase"], &task_schema["phase"], "phase");
+    }
+    for bucket in line["buckets"].as_array().unwrap() {
+        let key = &schema["properties"]["buckets"]["items"]["properties"]["key"];
+        assert_in_schema_enum(&bucket["key"], key, "bucket key");
+    }
+}
+
+#[tokio::test]
+async fn mine_and_browse_json_lines_conform_to_the_schema_output_for_mine_filtered_by_phase() {
+    let (_server, env) = seeded_env().await;
+    let schema = command_output_schema(&env, "mine");
+    let line = json_of(&env, &["mine", "--json", "--phase", "in_progress"]);
+
+    assert_conforms(&line, &schema, "mine");
+    assert_eq!(
+        line["count"].as_u64().unwrap() as usize,
+        line["tasks"].as_array().unwrap().len(),
+        "{line}"
+    );
+    assert_eq!(line["phases"].as_array().unwrap().len(), 4, "{line}");
+}
+
+#[tokio::test]
+async fn mine_and_browse_json_lines_conform_to_the_schema_output_for_browse() {
+    let (_server, env) = seeded_env().await;
+    let schema = command_output_schema(&env, "browse");
+    let line = json_of(&env, &["browse", "--json"]);
+
+    assert_conforms(&line, &schema, "browse");
+    let projects = line["projects"].as_array().unwrap();
+    assert!(!projects.is_empty(), "{line}");
+    for project in projects {
+        assert_eq!(
+            project["task_count"].as_u64().unwrap() as usize,
+            project["tasks"].as_array().unwrap().len(),
+            "{project}"
+        );
+    }
+}

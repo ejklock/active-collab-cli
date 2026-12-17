@@ -40,8 +40,9 @@ flowchart TD
     main --> cli["cli (clap)"]
     main --> contract["contract.rs\nac schema · COMMANDS metadata (examples · mutating · requires · output)\nschema() walks the clap tree · check_metadata guard\nsnapshots contract/schema.json · contract/mcp-tools.json"]
     contract -->|help examples| cli
-    contract -->|output schemas| agent_json["agent_json.rs\ntyped --json outputs\nTaskOutput (Serialize + JsonSchema)"]
+    contract -->|output schemas| agent_json["agent_json.rs\ntyped --json outputs (Serialize + JsonSchema)\nTaskOutput · MineOutput · BrowseOutput"]
     cmd_task --> agent_json
+    cmd_mine --> agent_json
     cli --> commands
     main --> mcp["mcp/mod.rs\nac mcp · rmcp stdio server\nac_read · ac_write (flat schema, operation enum) · ac_download_attachments\nskills.rs · the active-collab skill as a resource and over the skills extension\ntasks · ac_download_attachments, the time report and uploads run as cancellable tasks with progress"]
     mcp --> commands
@@ -162,7 +163,7 @@ flowchart TD
   `ac schema` builds the contract in `src/contract.rs` from the clap tree (commands, flags) plus
   one `COMMANDS` metadata table (examples, `mutating`, `requires`, `output`); the same table
   appends the examples to each `--help`. A command's `output` is the `schemars` schema of the
-  struct its `--json` line serializes (`agent_json::TaskOutput` for `get`/`current`), so the
+  struct its `--json` line serializes (`agent_json::TaskOutput` for `get`/`current`, `MineOutput` for `mine`, `BrowseOutput` for `browse`), so the
   printed line and the schema cannot name different fields. Fitness: `every_command_has_metadata`
   fails on a command without an entry; `committed_contract_matches_the_current_contract` and the MCP
   tool-list snapshot test fail on any drift of `contract/schema.json` or `contract/mcp-tools.json`
