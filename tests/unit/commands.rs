@@ -4824,6 +4824,156 @@ async fn task_set_core_negative_estimate_returns_exit2_without_network_call() {
     assert_eq!(code, 2, "negative estimate must return exit code 2");
 }
 
+struct CoreRun {
+    code: i32,
+    out: String,
+    err: String,
+    requests: usize,
+}
+
+/// Runs `f` to completion in English: the lock keeps tests that switch language
+/// from interleaving, and the guard lives outside the async body.
+fn run_in_english<F: std::future::Future<Output = CoreRun>>(f: F) -> CoreRun {
+    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
+    set_language("en");
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(f)
+}
+
+async fn run_time_log_against_mock(hours: f64, json: bool) -> CoreRun {
+    let server = MockServer::start().await;
+    mount_job_types(
+        &server,
+        serde_json::json!([job_type_response(7, "Development", true)]),
+    )
+    .await;
+    Mock::given(method("POST"))
+        .and(path("/api/v1/projects/524/time-records"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(time_record_response(901)))
+        .mount(&server)
+        .await;
+    let client = ActiveCollabClient::new(comment_inst(&server.uri()), make_http());
+    let mut out = Vec::new();
+    let mut err = Vec::new();
+
+    let code = time_log_core(
+        Some("524/75346"),
+        None,
+        hours,
+        Some("2026-01-15"),
+        None,
+        None,
+        &client,
+        json,
+        &mut out,
+        &mut err,
+    )
+    .await;
+
+    CoreRun {
+        code,
+        out: output_str(&out).to_owned(),
+        err: output_str(&err).to_owned(),
+        requests: server.received_requests().await.unwrap().len(),
+    }
+}
+
+async fn run_task_set_estimate_against_mock(estimate: f64, json: bool) -> CoreRun {
+    let server = MockServer::start().await;
+    Mock::given(method("PUT"))
+        .and(path("/api/v1/projects/524/tasks/75346"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(task_write_response(75346)))
+        .mount(&server)
+        .await;
+    let client = ActiveCollabClient::new(comment_inst(&server.uri()), make_http());
+    let mut out = Vec::new();
+    let mut err = Vec::new();
+
+    let code = task_set_core(
+        Some("524/75346"),
+        None,
+        None,
+        None,
+        Some(estimate),
+        None,
+        &client,
+        json,
+        &mut out,
+        &mut err,
+    )
+    .await;
+
+    CoreRun {
+        code,
+        out: output_str(&out).to_owned(),
+        err: output_str(&err).to_owned(),
+        requests: server.received_requests().await.unwrap().len(),
+    }
+}
+
+#[test]
+fn time_log_core_non_finite_hours_exit_2_without_request_or_stdout() {
+    for hours in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        for json in [false, true] {
+            let run = run_in_english(run_time_log_against_mock(hours, json));
+            assert_eq!(run.code, 2, "hours {hours} json {json}");
+            assert_eq!(
+                run.err, "hours must be a positive number\n",
+                "hours {hours} json {json}"
+            );
+            assert_eq!(run.out, "", "hours {hours} json {json}");
+            assert_eq!(run.requests, 0, "hours {hours} json {json}");
+        }
+    }
+}
+
+#[test]
+fn time_log_core_non_finite_boundary_keeps_finite_hours_posting() {
+    for hours in [0.25, f64::MAX] {
+        let run = run_in_english(run_time_log_against_mock(hours, false));
+        assert_eq!(run.code, 0, "hours {hours}: {}", run.err);
+        assert_eq!(run.requests, 2, "hours {hours}: job types then the record");
+    }
+}
+
+#[test]
+fn time_log_core_non_finite_boundary_keeps_zero_hours_rejected() {
+    let run = run_in_english(run_time_log_against_mock(0.0, false));
+    assert_eq!(run.code, 2);
+    assert_eq!(run.err, "hours must be a positive number\n");
+    assert_eq!(run.requests, 0);
+}
+
+#[test]
+fn task_set_core_non_finite_estimate_exit_2_without_request_or_stdout() {
+    for estimate in [f64::NAN, f64::INFINITY] {
+        for json in [false, true] {
+            let run = run_in_english(run_task_set_estimate_against_mock(estimate, json));
+            assert_eq!(run.code, 2, "estimate {estimate} json {json}");
+            assert_eq!(
+                run.err, "Error: estimate must be zero or a positive number.\n",
+                "estimate {estimate} json {json}"
+            );
+            assert_eq!(run.out, "", "estimate {estimate} json {json}");
+            assert_eq!(run.requests, 0, "estimate {estimate} json {json}");
+        }
+    }
+}
+
+#[test]
+fn task_set_core_non_finite_boundary_keeps_zero_estimate_sending_and_negative_rejected() {
+    let zero = run_in_english(run_task_set_estimate_against_mock(0.0, false));
+    assert_eq!(zero.code, 0, "{}", zero.err);
+    assert_eq!(zero.requests, 1);
+
+    let negative = run_in_english(run_task_set_estimate_against_mock(-0.5, false));
+    assert_eq!(negative.code, 2);
+    assert_eq!(negative.requests, 0);
+}
+
 #[tokio::test]
 async fn task_set_core_401_prints_reauth_message_and_returns_nonzero() {
     let server = MockServer::start().await;

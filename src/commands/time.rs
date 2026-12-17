@@ -6,7 +6,7 @@ use std::io::Write;
 
 /// Non-interactive time log.
 ///
-/// Resolves the task, guards against non-positive hours, resolves the job
+/// Resolves the task, guards against non-positive or non-finite hours, resolves the job
 /// type (instance default or `--job-type` override), defaults the record
 /// date to today, posts via `client.create_time_record`, and writes the
 /// result to the injected writers. Returns an exit code: 0 success, 2 usage
@@ -24,7 +24,7 @@ pub(crate) async fn time_log_core(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
-    if hours <= 0.0 {
+    if !is_loggable_hours(hours) {
         writeln!(err, "{}", t("hours must be a positive number")).ok();
         return 2;
     }
@@ -34,25 +34,9 @@ pub(crate) async fn time_log_core(
         Err(code) => return code,
     };
 
-    let job_types = match client.fetch_job_types().await {
-        Ok(v) => v,
-        Err(e) => {
-            presenter::write_comment_failure(&e.to_string(), json, out, err);
-            return 1;
-        }
-    };
-
-    let job_type_id = match resolve_job_type_id(&job_types, job_type_arg) {
-        Some(id) => id,
-        None => {
-            presenter::write_comment_failure(
-                &t("no job type available; configure job types on this instance or pass --job-type"),
-                json,
-                out,
-                err,
-            );
-            return 1;
-        }
+    let job_type_id = match fetch_job_type_id(client, job_type_arg, json, out, err).await {
+        Ok(id) => id,
+        Err(code) => return code,
     };
 
     let record_date = resolve_record_date(date);
@@ -94,6 +78,61 @@ pub(crate) async fn time_log_core(
             );
             presenter::write_comment_failure(&reason, json, out, err);
             1
+        }
+    }
+}
+
+/// Whether `hours` is a number a time record can carry.
+///
+/// # Arguments
+/// * `hours` - The value given for `--hours` or the MCP `hours` field.
+///
+/// # Returns
+/// `true` for a finite value above zero; `false` for zero, a negative value,
+/// `NaN` and either infinity.
+fn is_loggable_hours(hours: f64) -> bool {
+    hours.is_finite() && hours > 0.0
+}
+
+/// Fetch the instance's job types and pick the one to log against.
+///
+/// # Arguments
+/// * `client` - The client for the instance being written to.
+/// * `job_type_arg` - The `--job-type` override, when given.
+/// * `json` - Whether failures are written in the JSON form.
+/// * `out`, `err` - The injected writers a failure is reported on.
+///
+/// # Returns
+/// The job type id.
+///
+/// # Errors
+/// Exit code 1, after writing the failure, when the job types cannot be fetched
+/// or none can be resolved.
+async fn fetch_job_type_id(
+    client: &ActiveCollabClient,
+    job_type_arg: Option<&str>,
+    json: bool,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> std::result::Result<i64, i32> {
+    let job_types = match client.fetch_job_types().await {
+        Ok(v) => v,
+        Err(e) => {
+            presenter::write_comment_failure(&e.to_string(), json, out, err);
+            return Err(1);
+        }
+    };
+
+    match resolve_job_type_id(&job_types, job_type_arg) {
+        Some(id) => Ok(id),
+        None => {
+            presenter::write_comment_failure(
+                &t("no job type available; configure job types on this instance or pass --job-type"),
+                json,
+                out,
+                err,
+            );
+            Err(1)
         }
     }
 }

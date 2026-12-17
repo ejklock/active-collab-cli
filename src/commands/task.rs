@@ -648,7 +648,10 @@ fn check_task_edit_request(
         .ok();
         return Err(2);
     }
-    if request.estimate.is_some_and(|value| value < 0.0) {
+    if request
+        .estimate
+        .is_some_and(|value| !value.is_finite() || value < 0.0)
+    {
         writeln!(
             err,
             "{}",

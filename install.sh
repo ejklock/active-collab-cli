@@ -19,17 +19,10 @@ esac
 _arch="$(uname -m)"
 case "${_arch}" in
   x86_64|amd64) _arch_tag="x86_64" ;;
-  arm64|aarch64)
-    if [ "${_platform}" = "macos" ]; then
-      _arch_tag="arm64"
-    else
-      echo "Unsupported arch for Linux: ${_arch} (only x86_64 is distributed)" >&2
-      exit 1
-    fi
-    ;;
+  arm64|aarch64) _arch_tag="arm64" ;;
   *)
     echo "Unsupported architecture: ${_arch}" >&2
-    echo "Supported: x86_64 (Linux + macOS), arm64 (macOS only)" >&2
+    echo "Supported: x86_64 and arm64 (Linux + macOS)" >&2
     exit 1
     ;;
 esac

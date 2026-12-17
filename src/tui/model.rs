@@ -3503,8 +3503,8 @@ fn set_log_time_error(model: &mut Model, message: String) {
 }
 
 /// Parse the hours buffer and, when it is a value greater than zero, set the form to
-/// `Submitting` and emit `Cmd::SubmitTimeLog`. An empty, zero, negative, or
-/// non-numeric hours buffer sets `Error` instead and emits no `Cmd`. The summary
+/// `Submitting` and emit `Cmd::SubmitTimeLog`. An empty, zero, negative, non-finite
+/// (`inf`, `NaN`), or non-numeric hours buffer sets `Error` instead and emits no `Cmd`. The summary
 /// buffer becomes `Some` only when non-empty after trimming.
 fn handle_log_time_submit(mut model: Model) -> (Model, Vec<Cmd>) {
     let Some((instance, project_id, task_id, hours_input, summary_input)) =
@@ -3517,7 +3517,7 @@ fn handle_log_time_submit(mut model: Model) -> (Model, Vec<Cmd>) {
         .trim()
         .parse::<f64>()
         .ok()
-        .filter(|hours| *hours > 0.0);
+        .filter(|hours| hours.is_finite() && *hours > 0.0);
 
     let Some(hours) = parsed_hours else {
         set_log_time_error(&mut model, t("Enter a positive number of hours"));
@@ -3774,8 +3774,8 @@ fn set_task_edit_error(model: &mut Model, message: String) {
 
 /// Parse the estimate value buffer and, when it is a number >= 0, set the form to
 /// `Submitting` and emit `Cmd::SubmitTaskEdit` carrying `estimate: Some(value)` with
-/// `completion` and `assignee_id` both `None`. An empty, negative, or non-numeric
-/// buffer sets `Error` instead and emits no `Cmd`.
+/// `completion` and `assignee_id` both `None`. An empty, negative, non-finite
+/// (`inf`, `NaN`), or non-numeric buffer sets `Error` instead and emits no `Cmd`.
 fn handle_estimate_submit(mut model: Model) -> (Model, Vec<Cmd>) {
     let Some((instance, project_id, task_id, value_input)) = extract_estimate_submit_info(&model)
     else {
@@ -3786,7 +3786,7 @@ fn handle_estimate_submit(mut model: Model) -> (Model, Vec<Cmd>) {
         .trim()
         .parse::<f64>()
         .ok()
-        .filter(|value| *value >= 0.0);
+        .filter(|value| value.is_finite() && *value >= 0.0);
 
     let Some(estimate) = parsed_estimate else {
         set_task_edit_error(&mut model, t("Enter a non-negative number of hours"));

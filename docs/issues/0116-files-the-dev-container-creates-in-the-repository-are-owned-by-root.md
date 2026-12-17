@@ -2,7 +2,7 @@
 type: Issue
 title: Files the dev container creates in the repository are owned by root
 description: Files the root dev container creates in the bind-mounted repository end up owned by root and block git switch; a make contract target regenerates the snapshots and hands them back to the host user.
-status: open
+status: closed
 timestamp: 2026-12-17T02:55:40Z
 ---
 

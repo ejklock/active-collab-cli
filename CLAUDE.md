@@ -31,6 +31,7 @@ service mounts `./` and sets `working_dir` to `/app`. Therefore:
      rustc warnings — not clippy-specific lints — so test-code clippy denials
      slip past the local gate and fail CI.)
    - `docker compose run --rm dev cargo fmt --check`
+   - `make contract` (regenerates `contract/schema.json` and `contract/mcp-tools.json` through `AC_UPDATE_CONTRACT=1 cargo test committed_` and hands them back to the host user; the dev container runs as root, and a root-owned snapshot blocks `git switch`)
    - `docker compose run --rm dev cargo llvm-cov --lcov --output-path coverage/lcov.info -- --test-threads=1` (writes `coverage/lcov.info` from the full suite; an image built before this change needs `docker compose build dev` first)
    - `docker compose build` / `docker compose run --rm build` (release)
 2. **NEVER prefix a command with `cd`.** The shell's working directory is already

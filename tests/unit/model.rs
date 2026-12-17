@@ -4080,6 +4080,35 @@ fn log_time_submit_non_numeric_hours_sets_error_and_emits_no_cmd() {
     assert!(matches!(form.status, LogTimeStatus::Error(_)));
 }
 
+// a non-finite hours buffer (inf, -inf, NaN, infinity in any case) sets the usual
+// error and emits no Cmd; finite hours still submit.
+#[test]
+fn log_time_submit_non_finite_hours_sets_error_and_emits_no_cmd() {
+    let _guard = DUE_LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
+    crate::i18n::set_language("en");
+    for typed in ["inf", "-inf", "+inf", "NaN", "nan", "infinity", "Infinity"] {
+        let m = detail_model_for_compose("inst", 1, 1);
+        let m = type_log_time_chars(update(m, Msg::LogTimeOpen).0, typed);
+        let (m, cmds) = update(m, Msg::LogTimeSubmit);
+        assert!(cmds.is_empty(), "{typed} must emit no Cmd");
+        let form = extract_log_time(&m).expect("log-time form must still be Some");
+        assert_eq!(
+            form.status,
+            LogTimeStatus::Error("Enter a positive number of hours".into()),
+            "{typed}"
+        );
+    }
+}
+
+// a finite hours buffer still emits exactly one Cmd::SubmitTimeLog.
+#[test]
+fn log_time_submit_non_finite_boundary_keeps_finite_hours_submitting() {
+    let m = detail_model_for_compose("inst", 1, 1);
+    let m = type_log_time_chars(update(m, Msg::LogTimeOpen).0, "1.5");
+    let (_m, cmds) = update(m, Msg::LogTimeSubmit);
+    assert_eq!(cmds.len(), 1, "1.5 hours must emit one Cmd");
+}
+
 // TimeMutationOk clears the overlay AND emits exactly one
 // Cmd::LoadDetail{refresh:true}, the same server-truth refresh as the comment path.
 #[test]
@@ -4458,6 +4487,37 @@ fn estimate_submit_non_numeric_value_sets_error_and_emits_no_cmd() {
     assert!(cmds.is_empty(), "non-numeric value must emit no Cmd");
     let form = extract_estimate(&m).expect("estimate form must still be Some");
     assert!(matches!(form.status, EditStatus::Error(_)));
+}
+
+// a non-finite estimate buffer (inf, NaN, infinity) sets the usual error and emits
+// no Cmd; finite values, zero included, still submit.
+#[test]
+fn estimate_submit_non_finite_value_sets_error_and_emits_no_cmd() {
+    let _guard = DUE_LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
+    crate::i18n::set_language("en");
+    for typed in ["inf", "+inf", "NaN", "nan", "infinity", "Infinity"] {
+        let m = detail_model_for_compose("inst", 1, 1);
+        let m = type_estimate_chars(update(m, Msg::EstimateOpen).0, typed);
+        let (m, cmds) = update(m, Msg::EstimateSubmit);
+        assert!(cmds.is_empty(), "{typed} must emit no Cmd");
+        let form = extract_estimate(&m).expect("estimate form must still be Some");
+        assert_eq!(
+            form.status,
+            EditStatus::Error("Enter a non-negative number of hours".into()),
+            "{typed}"
+        );
+    }
+}
+
+// finite estimates, zero included, still emit exactly one Cmd::SubmitTaskEdit.
+#[test]
+fn estimate_submit_non_finite_boundary_keeps_finite_values_submitting() {
+    for typed in ["1.5", "0"] {
+        let m = detail_model_for_compose("inst", 1, 1);
+        let m = type_estimate_chars(update(m, Msg::EstimateOpen).0, typed);
+        let (_m, cmds) = update(m, Msg::EstimateSubmit);
+        assert_eq!(cmds.len(), 1, "{typed} must emit one Cmd");
+    }
 }
 
 // TaskEditOk clears the overlay AND emits exactly one Cmd::LoadDetail{refresh:true},
