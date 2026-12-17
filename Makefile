@@ -41,6 +41,7 @@ HOST_GID := $(shell id -g)
 
 contract:
 	docker compose run --rm -e AC_UPDATE_CONTRACT=1 dev sh -c 'cargo test committed_ -- --test-threads=1; status=$$?; chown -R $(HOST_UID):$(HOST_GID) contract; exit $$status'
+	python3 -I tools/cli-contract/gen_skill.py --schema contract/schema.json --header .claude/skills/active-collab/header.md --out .claude/skills/active-collab/SKILL.md
 
 fmt:
 	docker compose run --rm dev cargo fmt --check
@@ -94,7 +95,7 @@ help:
 	@echo "  run             Run the dev binary via cargo run"
 	@echo "  test            Run the full test suite"
 	@echo "  comment-policy  Run the comment-policy gate (cargo test --test comment_policy)"
-	@echo "  contract        Regenerate contract/schema.json and contract/mcp-tools.json, owned by you"
+	@echo "  contract        Regenerate the contract snapshots (owned by you) and the agent skill"
 	@echo "  fmt             Check formatting (cargo fmt --check)"
 	@echo "  clippy          Run clippy with -D warnings"
 	@echo "  lint            Run fmt + clippy"

@@ -590,7 +590,12 @@ make contract
 
 It runs `AC_UPDATE_CONTRACT=1 cargo test committed_` in the `dev` container and
 hands the rewritten files back to your user, since the container runs as root
-and a root-owned snapshot would block a later `git switch`.
+and a root-owned snapshot would block a later `git switch`. It then regenerates
+the agent skill, `.claude/skills/active-collab/SKILL.md`, which is the
+hand-written `.claude/skills/active-collab/header.md` followed by a command
+index that `tools/cli-contract/gen_skill.py` generates from
+`contract/schema.json`. Edit the header, never the generated file; CI fails when
+the committed skill differs from what the generator writes.
 
 The contract carries the crate version, so a version bump regenerates
 `contract/schema.json` the same way. On a pull request, CI runs
