@@ -4,9 +4,16 @@
 //! swap, so a caller that only needs to know whether a newer version exists can
 //! use it alone. The download is trusted only through the SHA-256 digest GitHub
 //! reports for the asset, and nothing reaches the install path before it matches.
+//!
+//! The same lookup feeds a once-a-day notice (`with_update_notice`) that a
+//! person at a terminal sees on stderr after a command finishes.
 
 use crate::agent_json::json_line;
-use crate::cli::SelfUpdateArgs;
+use crate::cli::{Command, SelfUpdateArgs, TaskCmd, TimeCmd};
+use crate::config;
+use crate::i18n;
+use crate::store::settings::SettingsRepository;
+use crate::store::Store;
 use anyhow::{anyhow, bail, Context, Result};
 use reqwest::header::ACCEPT;
 use reqwest::Client;
@@ -15,13 +22,28 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use tokio::task::JoinHandle;
 
 /// Where the releases API lives unless `AC_SELF_UPDATE_URL` says otherwise.
 const DEFAULT_BASE_URL: &str = "https://api.github.com/repos/ejklock/active-collab-cli";
 
 /// Environment variable that replaces the releases API base URL.
 const BASE_URL_ENV: &str = "AC_SELF_UPDATE_URL";
+
+/// Settings keys of the update notice: the last lookup attempt and the last
+/// printed notice (Unix seconds), and the latest version the last lookup found.
+const UPDATE_CHECK_AT: &str = "update_check_at";
+const UPDATE_LATEST: &str = "update_latest";
+const UPDATE_NOTICE_AT: &str = "update_notice_at";
+
+const DAY_SECS: u64 = 86_400;
+
+/// How long a finished command waits for a lookup still running.
+const LOOKUP_WAIT: Duration = Duration::from_millis(500);
+
+/// How long the notice's own store connection waits on a lock held elsewhere.
+const LOCK_WAIT: Duration = Duration::from_millis(50);
 
 const DIGEST_PREFIX: &str = "sha256:";
 const SHA256_HEX_LEN: usize = 64;
@@ -111,6 +133,15 @@ impl Release {
     pub fn asset(&self, name: &str) -> Option<&ReleaseAsset> {
         self.assets.iter().find(|asset| asset.name == name)
     }
+}
+
+/// The releases API base URL: `AC_SELF_UPDATE_URL` when set and not empty,
+/// otherwise the project's GitHub repository.
+pub fn base_url() -> String {
+    std::env::var(BASE_URL_ENV)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| DEFAULT_BASE_URL.to_owned())
 }
 
 /// The HTTP client of the update: rustls, a timeout, the default redirect
@@ -463,10 +494,7 @@ pub async fn run(args: &SelfUpdateArgs) -> i32 {
         writeln!(err, "Error: the running version is not MAJOR.MINOR.PATCH").ok();
         return 1;
     };
-    let base = std::env::var(BASE_URL_ENV)
-        .ok()
-        .filter(|value| !value.is_empty())
-        .unwrap_or_else(|| DEFAULT_BASE_URL.to_owned());
+    let base = base_url();
     let request = UpdateRequest {
         base: &base,
         current,
@@ -476,6 +504,184 @@ pub async fn run(args: &SelfUpdateArgs) -> i32 {
         json: args.json,
     };
     self_update_core(&request, &replace_running_binary, &mut out, &mut err).await
+}
+
+/// Whether a once-a-day action is due.
+///
+/// # Arguments
+/// * `stored` - The stored Unix seconds of the last time, if any.
+/// * `now` - The current Unix seconds.
+///
+/// # Returns
+/// True when nothing readable is stored, a day or more has passed, or the stored
+/// time lies in the future.
+pub fn daily_is_due(stored: Option<&str>, now: u64) -> bool {
+    match stored.and_then(|text| text.parse::<u64>().ok()) {
+        Some(at) => at > now || now - at >= DAY_SECS,
+        None => true,
+    }
+}
+
+/// The update notice for a stored latest version.
+///
+/// # Arguments
+/// * `latest` - The stored latest version text, if any.
+/// * `current` - The running version.
+///
+/// # Returns
+/// The translated notice, or `None` unless `latest` parses and is newer than `current`.
+pub fn update_notice_text(latest: Option<&str>, current: Version) -> Option<String> {
+    let latest = Version::parse(latest?)?;
+    (latest > current).then(|| {
+        i18n::fill(
+            &i18n::t(
+                "A new version of ac is available: {latest} (installed: {current}). Run \"ac self-update\" to update.",
+            ),
+            &[
+                ("{latest}", &latest.to_string()),
+                ("{current}", &current.to_string()),
+            ],
+        )
+    })
+}
+
+/// Whether a run may look up and print the update notice.
+///
+/// # Arguments
+/// * `command` - The parsed command.
+/// * `stderr_is_terminal` - Whether stderr is a terminal.
+/// * `opt_out` - The value of `AC_NO_UPDATE_CHECK`, if set.
+///
+/// # Returns
+/// True for a person at a terminal running a command that prints no JSON.
+pub fn update_notice_eligible(
+    command: &Command,
+    stderr_is_terminal: bool,
+    opt_out: Option<&str>,
+) -> bool {
+    let opted_out = opt_out.is_some_and(|value| !value.is_empty() && value != "0");
+    stderr_is_terminal && !opted_out && !serves_machines(command)
+}
+
+/// Whether a command's output is read by a program: it prints JSON or speaks a
+/// protocol, or it is the update itself.
+fn serves_machines(command: &Command) -> bool {
+    match command {
+        Command::Setup(_) => false,
+        Command::Get(args) => args.display.json,
+        Command::Current(args) => args.json,
+        Command::Mine(args) => args.json,
+        Command::Browse(args) => args.json,
+        Command::Comment(args) => args.json,
+        Command::Time(opts) => time_prints_json(&opts.subcommand),
+        Command::Task(opts) => task_prints_json(&opts.subcommand),
+        Command::Skill(_) | Command::Mcp | Command::Schema | Command::SelfUpdate(_) => true,
+    }
+}
+
+fn time_prints_json(command: &TimeCmd) -> bool {
+    match command {
+        TimeCmd::Log(args) => args.json,
+        TimeCmd::Report(_) => false,
+    }
+}
+
+fn task_prints_json(command: &TaskCmd) -> bool {
+    match command {
+        TaskCmd::Create(args) => args.json,
+        TaskCmd::Set(args) => args.json,
+        TaskCmd::Attach(args) => args.json,
+    }
+}
+
+fn unix_now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs())
+}
+
+/// Look up the latest release version; any failure is `None`.
+async fn look_up_latest(base: String) -> Option<Version> {
+    let client = http_client().ok()?;
+    latest_release(&client, &base)
+        .await
+        .ok()
+        .map(|release| release.version)
+}
+
+/// Store the attempt time and start a lookup when one is due.
+///
+/// The attempt time is stored first, so a slow or offline network costs the
+/// wait at most once a day; when it cannot be stored no lookup starts.
+fn start_lookup(
+    settings: &SettingsRepository<'_>,
+    now: u64,
+) -> Option<JoinHandle<Option<Version>>> {
+    let stored = settings.get(UPDATE_CHECK_AT, None).ok().flatten();
+    if !daily_is_due(stored.as_deref(), now) {
+        return None;
+    }
+    settings.set(UPDATE_CHECK_AT, &now.to_string()).ok()?;
+    Some(tokio::spawn(look_up_latest(base_url())))
+}
+
+/// Write the update notice to `err` when one is newer and a day has passed
+/// since the last, and store when it was written.
+fn announce(settings: &SettingsRepository<'_>, now: u64, err: &mut dyn Write) {
+    let stored = |key| settings.get(key, None).ok().flatten();
+    if !daily_is_due(stored(UPDATE_NOTICE_AT).as_deref(), now) {
+        return;
+    }
+    let Some(current) = Version::parse(env!("CARGO_PKG_VERSION")) else {
+        return;
+    };
+    let Some(text) = update_notice_text(stored(UPDATE_LATEST).as_deref(), current) else {
+        return;
+    };
+    if writeln!(err, "{text}").is_ok() {
+        settings.set(UPDATE_NOTICE_AT, &now.to_string()).ok();
+    }
+}
+
+/// Run `work` with a once-a-day release lookup beside it, then print the update
+/// notice to stderr when a newer release is known.
+///
+/// The lookup starts before `work` and runs alongside it; once `work` is done
+/// the wait for it is bounded, and a lookup that is still running is left
+/// behind. A store or network failure is silent and `work`'s result is returned
+/// unchanged; the notice's store connection gives up on a locked store after a
+/// short wait, so a lock held elsewhere never stretches the run.
+///
+/// # Arguments
+/// * `eligible` - Whether this run may look up and print; when false nothing is opened or requested.
+/// * `work` - The command.
+///
+/// # Returns
+/// What `work` returns.
+pub async fn with_update_notice<F>(eligible: bool, work: F) -> i32
+where
+    F: std::future::Future<Output = i32>,
+{
+    let store = eligible
+        .then(|| Store::open(&config::load()).ok())
+        .flatten();
+    let Some(store) = store else {
+        return work.await;
+    };
+    // The command's own connections keep the store's long wait; the notice
+    // is optional, so on this connection a lock held elsewhere is given up on
+    // quickly instead of stretching the run.
+    store.conn().busy_timeout(LOCK_WAIT).ok();
+    let settings = SettingsRepository::new(store.conn());
+    let lookup = start_lookup(&settings, unix_now());
+    let code = work.await;
+    if let Some(handle) = lookup {
+        if let Ok(Ok(Some(latest))) = tokio::time::timeout(LOOKUP_WAIT, handle).await {
+            settings.set(UPDATE_LATEST, &latest.to_string()).ok();
+        }
+    }
+    announce(&settings, unix_now(), &mut std::io::stderr());
+    code
 }
 
 #[cfg(test)]

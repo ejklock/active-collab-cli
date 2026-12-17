@@ -260,5 +260,6 @@
   "Ctrl+S send · Ctrl+O attach · Esc cancel": "Ctrl+S enviar · Ctrl+O anexar · Esc cancelar",
   "Enter add · Backspace on empty removes last · Esc close": "Enter adicionar · Backspace vazio remove o último · Esc fechar",
   "File": "Arquivo",
-  "edit or Ctrl+S to retry": "edite ou Ctrl+S para tentar de novo"
+  "edit or Ctrl+S to retry": "edite ou Ctrl+S para tentar de novo",
+  "A new version of ac is available: {latest} (installed: {current}). Run \"ac self-update\" to update.": "Há uma nova versão do ac disponível: {latest} (instalada: {current}). Execute \"ac self-update\" para atualizar."
 }

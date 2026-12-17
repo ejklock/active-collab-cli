@@ -31,6 +31,12 @@ version numbers are a separate line and do not continue into the Rust crate
   GitHub reports; a missing or mismatched digest replaces nothing. `--check`
   only reports whether a newer release exists, and `--json` prints
   `current`, `latest` and `updated`.
+- At a terminal, `ac` tells you once a day, on stderr after the command,
+  that a newer release exists. The GitHub lookup runs at most once a day
+  alongside the command and never holds its exit more than about half a
+  second. `--json`, `ac mcp`, `schema`, `skill`, `self-update`, a
+  non-terminal stderr and `AC_NO_UPDATE_CHECK` (any value but `0`) skip
+  both the lookup and the notice.
 
 ## [0.12.11] - 2026-12-16
 

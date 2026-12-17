@@ -309,3 +309,189 @@ fn self_update_swap_leaves_the_target_and_the_directory_intact_when_the_rename_f
     assert_eq!(std::fs::read(target.join("inner")).unwrap(), b"kept");
     assert_eq!(names_in(dir.path()), ["active-collab"]);
 }
+
+const NOW: u64 = 1_800_000_000;
+const DAY: u64 = 86_400;
+
+#[test]
+fn update_check_is_due_when_nothing_is_stored() {
+    assert!(daily_is_due(None, NOW));
+}
+
+#[test]
+fn update_check_is_due_only_from_one_full_day_after_the_stored_time() {
+    for (age, due) in [
+        (0, false),
+        (1, false),
+        (DAY - 1, false),
+        (DAY, true),
+        (DAY + 1, true),
+        (10 * DAY, true),
+    ] {
+        let stored = (NOW - age).to_string();
+        assert_eq!(daily_is_due(Some(&stored), NOW), due, "age {age} s");
+    }
+}
+
+#[test]
+fn update_check_is_due_when_the_stored_time_is_in_the_future() {
+    for ahead in [1, 10, DAY, 100 * DAY] {
+        let stored = (NOW + ahead).to_string();
+        assert!(daily_is_due(Some(&stored), NOW), "{ahead} s ahead");
+    }
+}
+
+#[test]
+fn update_check_is_due_when_the_stored_value_is_not_an_integer() {
+    for stored in [
+        "",
+        "yesterday",
+        "1.5",
+        "-5",
+        " 1800000000",
+        "1800000000 ",
+        "0x10",
+        "1e9",
+    ] {
+        assert!(daily_is_due(Some(stored), NOW), "{stored:?}");
+    }
+}
+
+static NOTICE_LANGUAGE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn notice_in(language: &str, latest: Option<&str>, current: &str) -> Option<String> {
+    let _guard = NOTICE_LANGUAGE.lock().unwrap_or_else(|e| e.into_inner());
+    crate::i18n::set_language(language);
+    let notice = update_notice_text(latest, version(current));
+    crate::i18n::set_language("en");
+    notice
+}
+
+#[test]
+fn update_notice_text_names_both_versions_and_the_update_command() {
+    assert_eq!(
+        notice_in("en", Some("0.13.0"), "0.12.11").as_deref(),
+        Some(
+            "A new version of ac is available: 0.13.0 (installed: 0.12.11). \
+             Run \"ac self-update\" to update."
+        )
+    );
+}
+
+#[test]
+fn update_notice_text_is_absent_unless_the_stored_latest_is_newer() {
+    for (latest, current) in [
+        (Some("0.12.11"), "0.12.11"),
+        (Some("0.12.10"), "0.12.11"),
+        (Some("0.9.0"), "0.12.11"),
+        (Some("v0.12.11"), "0.12.11"),
+        (Some(""), "0.12.11"),
+        (Some("latest"), "0.12.11"),
+        (Some("0.13"), "0.12.11"),
+        (Some("0.13.0-rc.1"), "0.12.11"),
+        (None, "0.12.11"),
+    ] {
+        assert_eq!(notice_in("en", latest, current), None, "{latest:?}");
+    }
+}
+
+#[test]
+fn update_notice_text_follows_the_active_language() {
+    assert_eq!(
+        notice_in("pt_BR", Some("0.13.0"), "0.12.11").as_deref(),
+        Some(
+            "Há uma nova versão do ac disponível: 0.13.0 (instalada: 0.12.11). \
+             Execute \"ac self-update\" para atualizar."
+        )
+    );
+}
+
+fn parsed(line: &str) -> Command {
+    use clap::Parser;
+    let argv = std::iter::once("ac").chain(line.split_whitespace());
+    crate::cli::Cli::try_parse_from(argv)
+        .unwrap_or_else(|e| panic!("{line:?} did not parse: {e}"))
+        .command
+        .unwrap_or_else(|| panic!("{line:?} parsed to no command"))
+}
+
+#[test]
+fn update_notice_eligible_for_a_person_at_a_terminal_running_a_plain_command() {
+    for line in [
+        "setup list",
+        "setup language",
+        "get 10/101",
+        "current",
+        "mine",
+        "browse",
+        "comment 10/101 -m hello",
+        "time log 10/101 --hours 1",
+        "time report --period month",
+        "task create --project 10 --name n",
+        "task set 10/101 --status open",
+        "task attach 10/101 --attach f.txt",
+    ] {
+        assert!(update_notice_eligible(&parsed(line), true, None), "{line}");
+    }
+}
+
+#[test]
+fn update_notice_eligible_never_when_stderr_is_not_a_terminal() {
+    for line in ["setup list", "get 10/101", "mine", "browse"] {
+        assert!(
+            !update_notice_eligible(&parsed(line), false, None),
+            "{line}"
+        );
+    }
+}
+
+#[test]
+fn update_notice_eligible_never_with_a_json_flag() {
+    for line in [
+        "get 10/101 --json",
+        "current --json",
+        "mine --json",
+        "browse --json",
+        "comment 10/101 -m hello --json",
+        "time log 10/101 --hours 1 --json",
+        "task create --project 10 --name n --json",
+        "task set 10/101 --status open --json",
+        "task attach 10/101 --attach f.txt --json",
+    ] {
+        assert!(!update_notice_eligible(&parsed(line), true, None), "{line}");
+    }
+}
+
+#[test]
+fn update_notice_eligible_never_for_the_standalone_commands() {
+    for line in [
+        "mcp",
+        "schema",
+        "skill",
+        "skill list",
+        "self-update",
+        "self-update --check",
+        "self-update --json",
+    ] {
+        assert!(!update_notice_eligible(&parsed(line), true, None), "{line}");
+    }
+}
+
+#[test]
+fn update_notice_eligible_honours_the_opt_out_variable() {
+    let command = parsed("setup list");
+    for (opt_out, eligible) in [
+        (None, true),
+        (Some(""), true),
+        (Some("0"), true),
+        (Some("1"), false),
+        (Some("true"), false),
+        (Some("yes"), false),
+    ] {
+        assert_eq!(
+            update_notice_eligible(&command, true, opt_out),
+            eligible,
+            "{opt_out:?}"
+        );
+    }
+}

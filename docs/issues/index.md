@@ -22,7 +22,6 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0111 — The --json help of ac get and ac current says raw task JSON](0111-the-json-help-of-ac-get-and-ac-current-says-raw-task-json.md) - open
 * [0112 — Export the ac contract with ac schema and fail CI on breaking drift](0112-export-the-ac-contract-with-ac-schema-and-fail-ci-on-breaking-drift.md) - open
 * [0113 — A mistyped subcommand is read as a task reference and never gets a suggestion](0113-a-mistyped-subcommand-is-read-as-a-task-reference-and-never-gets-a-suggestion.md) - open
-* [0114 — ac updates itself from the latest release and tells you when one is available](0114-ac-updates-itself-from-the-latest-release-and-tells-you-when-one-is-available.md) - open
 
 ## Closed
 
@@ -122,3 +121,4 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0107 — Attach local files to comments and tasks from the CLI, MCP and TUI](0107-attach-local-files-to-comments-and-tasks-from-the-cli-mcp-and-tui.md) - closed
 * [0108 — Load active-collab-agent as an OpenCode 2 plugin](0108-load-active-collab-agent-as-an-opencode-2-plugin.md) - closed
 * [0109 — Refresh the mine screen's date on reload](0109-refresh-the-mine-screen-s-date-on-reload.md) - closed
+* [0114 — ac updates itself from the latest release and tells you when one is available](0114-ac-updates-itself-from-the-latest-release-and-tells-you-when-one-is-available.md) - closed

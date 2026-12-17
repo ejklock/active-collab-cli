@@ -60,14 +60,14 @@ async fn run(program: &str, raw_argv: Vec<String>) -> i32 {
             BareNoCommandAction::RunMine => {
                 init_language();
                 init_theme();
-                dispatch(Command::Mine(cli::MineArgs {
+                let command = Command::Mine(cli::MineArgs {
                     instance: None,
                     json: false,
                     label: Vec::new(),
                     task_list: None,
                     phase: None,
-                }))
-                .await
+                });
+                self_update::with_update_notice(notice_eligible(&command), dispatch(command)).await
             }
             BareNoCommandAction::HelpExit2 => {
                 cli::command_as(program).print_help().ok();
@@ -84,7 +84,16 @@ async fn run(program: &str, raw_argv: Vec<String>) -> i32 {
         init_theme();
     }
 
-    dispatch(command).await
+    self_update::with_update_notice(notice_eligible(&command), dispatch(command)).await
+}
+
+/// Whether this run may look up the latest release and print the update notice.
+fn notice_eligible(command: &Command) -> bool {
+    self_update::update_notice_eligible(
+        command,
+        std::io::stderr().is_terminal(),
+        std::env::var("AC_NO_UPDATE_CHECK").ok().as_deref(),
+    )
 }
 
 /// Read ACTIVE_COLLAB_LANG env + DB `language` setting, then call `i18n::set_language`.

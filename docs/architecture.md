@@ -43,7 +43,8 @@ flowchart TD
     contract -->|output schemas| agent_json["agent_json.rs\ntyped --json outputs (Serialize + JsonSchema)\nTaskOutput · MineOutput · BrowseOutput"]
     cmd_task --> agent_json
     cmd_mine --> agent_json
-    main --> self_update["self_update.rs\nac self-update · --check\nlatest_release (GitHub releases/latest) · asset by OS and arch\nSHA-256 against the asset digest · atomic rename over the canonical path (self-replace on Windows only)\nown token-free client that follows redirects"]
+    main --> self_update["self_update.rs\nac self-update · --check\nlatest_release (GitHub releases/latest) · asset by OS and arch\nSHA-256 against the asset digest · atomic rename over the canonical path (self-replace on Windows only)\nown token-free client that follows redirects\nwith_update_notice · daily lookup alongside the command (wait ≤ 500 ms)\nnotice on a terminal stderr after the command · keys update_check_at · update_latest · update_notice_at"]
+    self_update -->|update keys| store
     contract -->|output schema| self_update
     cli --> commands
     main --> mcp["mcp/mod.rs\nac mcp · rmcp stdio server\nac_read · ac_write (flat schema, operation enum) · ac_download_attachments\nskills.rs · the active-collab skill as a resource and over the skills extension\ntasks · ac_download_attachments, the time report and uploads run as cancellable tasks with progress"]
@@ -203,7 +204,7 @@ flowchart TD
 - **client/http** is the only outbound-network boundary to an ActiveCollab instance; **token
   host isolation** is enforced here and gate-checked by a negative test (PRD NFR). The one
   other outbound client is `self_update`'s, which talks only to the GitHub releases API and
-  its download redirect, carries no token and never opens the store
+  its download redirect and carries no token; `ac self-update` never opens the store, and the daily notice only reads and writes its three `update_*` settings keys
   ([issue 0114](issues/0114-ac-updates-itself-from-the-latest-release-and-tells-you-when-one-is-available.md)).
 - **store** owns all persistence; no other module opens the SQLite file.
 - **mine and browse share one TEA core**: `run_app` (async) seeds from `mine_model`
