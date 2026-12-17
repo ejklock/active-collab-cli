@@ -319,6 +319,7 @@ fn schema_prints_the_contract_with_one_entry_per_runnable_path() {
             "skill",
             "mcp",
             "schema",
+            "self-update",
         ]
     );
 }
@@ -559,5 +560,583 @@ async fn mine_and_browse_json_lines_conform_to_the_schema_output_for_browse() {
             project["tasks"].as_array().unwrap().len(),
             "{project}"
         );
+    }
+}
+
+#[cfg(unix)]
+mod self_update_e2e {
+    use super::{assert_conforms, schema_command, schema_contract, stderr_of, stdout_of, Env};
+    use serde_json::{json, Value};
+    use std::path::PathBuf;
+    use std::process::{Command, Output};
+    use std::sync::OnceLock;
+    use tempfile::TempDir;
+    use wiremock::matchers::{method, path};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    const ASSET_NAME: &str = if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        "active-collab-linux-x86_64"
+    } else if cfg!(all(target_os = "linux", target_arch = "aarch64")) {
+        "active-collab-linux-arm64"
+    } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
+        "active-collab-macos-x86_64"
+    } else {
+        "active-collab-macos-arm64"
+    };
+
+    /// The release asset: a script that prints the version it stands for.
+    const NEW_BINARY: &[u8] = b"#!/bin/sh\necho \"active-collab 99.0.0\"\n";
+
+    /// SHA-256 of `NEW_BINARY`, from `sha256sum`.
+    const NEW_BINARY_DIGEST: &str =
+        "sha256:fc82654fd3ea29762741f1317649a4a1608aeb60179a4a85ebea89cdac692168";
+
+    const RUNNING_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+    fn built_binary() -> &'static [u8] {
+        static BYTES: OnceLock<Vec<u8>> = OnceLock::new();
+        BYTES.get_or_init(|| std::fs::read(env!("CARGO_BIN_EXE_ac")).unwrap())
+    }
+
+    /// A copy of the built binary named `active-collab`, with an `ac` symlink
+    /// to it, in a directory of its own.
+    struct Install {
+        dir: TempDir,
+        bin: PathBuf,
+        alias: PathBuf,
+    }
+
+    impl Install {
+        fn new() -> Install {
+            let dir = TempDir::new().unwrap();
+            let bin_dir = dir.path().join("bin");
+            std::fs::create_dir(&bin_dir).unwrap();
+            std::fs::create_dir(dir.path().join("tmp")).unwrap();
+            let bin = bin_dir.join("active-collab");
+            std::fs::copy(env!("CARGO_BIN_EXE_ac"), &bin).unwrap();
+            let alias = bin_dir.join("ac");
+            std::os::unix::fs::symlink("active-collab", &alias).unwrap();
+            Install { dir, bin, alias }
+        }
+
+        fn absent_store_dir(&self) -> PathBuf {
+            self.dir.path().join("absent")
+        }
+
+        fn self_update(&self, server: &MockServer, args: &[&str]) -> Output {
+            self.self_update_through(&self.alias, server, args)
+        }
+
+        fn self_update_through(
+            &self,
+            program: &std::path::Path,
+            server: &MockServer,
+            args: &[&str],
+        ) -> Output {
+            Command::new(program)
+                .arg("self-update")
+                .args(args)
+                .env("AC_SELF_UPDATE_URL", server.uri())
+                .env("ACTIVE_COLLAB_DB", self.absent_store_dir().join("ac.db"))
+                .env("HOME", self.dir.path())
+                .env("TMPDIR", self.dir.path().join("tmp"))
+                .current_dir(self.dir.path())
+                .output()
+                .unwrap()
+        }
+
+        fn listing(&self) -> Vec<String> {
+            let mut names: Vec<String> = std::fs::read_dir(self.bin.parent().unwrap())
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+                .collect();
+            names.sort();
+            names
+        }
+
+        fn assert_untouched(&self) {
+            assert!(
+                std::fs::read(&self.bin).unwrap() == built_binary(),
+                "the installed binary changed"
+            );
+            assert_eq!(self.listing(), ["ac", "active-collab"]);
+        }
+
+        fn assert_replaced(&self) {
+            assert_eq!(std::fs::read(&self.bin).unwrap(), NEW_BINARY);
+            assert_eq!(self.listing(), ["ac", "active-collab"]);
+        }
+    }
+
+    fn asset_entry(name: &str, url: &str, digest: Option<Value>) -> Value {
+        let mut entry = json!({ "name": name, "browser_download_url": url });
+        if let Some(digest) = digest {
+            entry["digest"] = digest;
+        }
+        entry
+    }
+
+    async fn mount_release_document(server: &MockServer, status: u16, body: Value) {
+        Mock::given(method("GET"))
+            .and(path("/releases/latest"))
+            .respond_with(ResponseTemplate::new(status).set_body_json(body))
+            .mount(server)
+            .await;
+    }
+
+    async fn mount_latest(server: &MockServer, tag: &str, digest: Option<Value>) {
+        let uri = server.uri();
+        let body = json!({
+            "tag_name": tag,
+            "assets": [
+                asset_entry(
+                    "active-collab-other-platform",
+                    &format!("{uri}/download/other"),
+                    Some(json!(NEW_BINARY_DIGEST)),
+                ),
+                asset_entry(ASSET_NAME, &format!("{uri}/download/{ASSET_NAME}"), digest),
+            ],
+        });
+        mount_release_document(server, 200, body).await;
+    }
+
+    async fn mount_asset(server: &MockServer, bytes: &[u8]) {
+        Mock::given(method("GET"))
+            .and(path(format!("/download/{ASSET_NAME}")))
+            .respond_with(
+                ResponseTemplate::new(302)
+                    .insert_header("location", format!("{}/cdn/asset", server.uri())),
+            )
+            .mount(server)
+            .await;
+        Mock::given(method("GET"))
+            .and(path("/cdn/asset"))
+            .respond_with(ResponseTemplate::new(200).set_body_bytes(bytes.to_vec()))
+            .mount(server)
+            .await;
+    }
+
+    async fn release_server(tag: &str) -> MockServer {
+        let server = MockServer::start().await;
+        mount_latest(&server, tag, Some(json!(NEW_BINARY_DIGEST))).await;
+        mount_asset(&server, NEW_BINARY).await;
+        server
+    }
+
+    async fn asset_requests(server: &MockServer) -> usize {
+        server
+            .received_requests()
+            .await
+            .unwrap()
+            .iter()
+            .filter(|request| {
+                request.url.path().starts_with("/download/") || request.url.path() == "/cdn/asset"
+            })
+            .count()
+    }
+
+    fn assert_refused(install: &Install, output: &Output, cause: &str) {
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        assert!(stderr_of(output).contains(cause), "{output:?}");
+        assert_eq!(stdout_of(output), "", "{output:?}");
+        install.assert_untouched();
+    }
+
+    fn running_parts() -> [u64; 3] {
+        let parts: Vec<u64> = RUNNING_VERSION
+            .split('.')
+            .map(|part| part.parse().unwrap())
+            .collect();
+        [parts[0], parts[1], parts[2]]
+    }
+
+    fn newer_by(step: &str) -> String {
+        let [major, minor, patch] = running_parts();
+        match step {
+            "patch" => format!("{major}.{minor}.{}", patch + 1),
+            "minor" => format!("{major}.{}.0", minor + 1),
+            _ => format!("{}.0.0", major + 1),
+        }
+    }
+
+    #[tokio::test]
+    async fn self_update_replaces_the_binary_behind_the_alias_and_keeps_the_symlink() {
+        let server = release_server("v99.0.0").await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &[]);
+
+        assert!(output.status.success(), "{output:?}");
+        assert!(std::fs::symlink_metadata(&install.alias)
+            .unwrap()
+            .file_type()
+            .is_symlink());
+        assert_eq!(
+            std::fs::read_link(&install.alias).unwrap(),
+            PathBuf::from("active-collab")
+        );
+        install.assert_replaced();
+        let mode = std::os::unix::fs::PermissionsExt::mode(
+            &std::fs::metadata(&install.bin).unwrap().permissions(),
+        );
+        assert!(mode & 0o111 != 0, "not executable: {mode:o}");
+        let version = Command::new(&install.alias)
+            .arg("--version")
+            .output()
+            .unwrap();
+        assert!(stdout_of(&version).contains("99.0.0"), "{version:?}");
+        let requests = server.received_requests().await.unwrap();
+        assert!(requests.len() >= 3, "{requests:?}");
+        for request in &requests {
+            let agent = request
+                .headers
+                .get("user-agent")
+                .map(|value| value.to_str().unwrap().to_owned());
+            assert!(
+                agent.is_some_and(|agent| agent.starts_with("ac/")),
+                "{request:?}"
+            );
+            assert!(
+                !request.headers.contains_key("x-angie-authapitoken"),
+                "{request:?}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn self_update_replaces_the_real_binary_through_a_chain_of_links() {
+        let server = release_server("v99.0.0").await;
+        let install = Install::new();
+        let outer_dir = install.dir.path().join("outer");
+        std::fs::create_dir(&outer_dir).unwrap();
+        let outer = outer_dir.join("ac");
+        std::os::unix::fs::symlink(&install.alias, &outer).unwrap();
+
+        let output = install.self_update_through(&outer, &server, &[]);
+
+        assert!(output.status.success(), "{output:?}");
+        assert_eq!(std::fs::read_link(&outer).unwrap(), install.alias);
+        assert_eq!(
+            std::fs::read_link(&install.alias).unwrap(),
+            PathBuf::from("active-collab")
+        );
+        install.assert_replaced();
+        let mode = std::os::unix::fs::PermissionsExt::mode(
+            &std::fs::metadata(&install.bin).unwrap().permissions(),
+        );
+        assert!(mode & 0o111 != 0, "not executable: {mode:o}");
+        assert_eq!(
+            std::fs::read_dir(&outer_dir).unwrap().count(),
+            1,
+            "outer directory holds more than the link"
+        );
+        let version = Command::new(&outer).arg("--version").output().unwrap();
+        assert!(stdout_of(&version).contains("99.0.0"), "{version:?}");
+    }
+
+    #[tokio::test]
+    async fn self_update_refuses_a_download_that_differs_from_the_digest() {
+        let server = MockServer::start().await;
+        mount_latest(&server, "v99.0.0", Some(json!(NEW_BINARY_DIGEST))).await;
+        mount_asset(&server, b"#!/bin/sh\necho tampered\n").await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &[]);
+
+        assert_refused(&install, &output, "does not match");
+    }
+
+    #[tokio::test]
+    async fn self_update_refuses_an_asset_with_no_digest_field() {
+        let server = MockServer::start().await;
+        mount_latest(&server, "v99.0.0", None).await;
+        mount_asset(&server, NEW_BINARY).await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &[]);
+
+        assert_refused(&install, &output, "no digest");
+    }
+
+    #[tokio::test]
+    async fn self_update_refuses_an_asset_with_a_null_digest() {
+        let server = MockServer::start().await;
+        mount_latest(&server, "v99.0.0", Some(Value::Null)).await;
+        mount_asset(&server, NEW_BINARY).await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &[]);
+
+        assert_refused(&install, &output, "no digest");
+    }
+
+    #[tokio::test]
+    async fn self_update_refuses_a_digest_of_another_algorithm() {
+        let server = MockServer::start().await;
+        let sha512 = format!("sha512:{}", "ab".repeat(64));
+        mount_latest(&server, "v99.0.0", Some(json!(sha512))).await;
+        mount_asset(&server, NEW_BINARY).await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &[]);
+
+        assert_refused(&install, &output, "unsupported digest");
+    }
+
+    #[tokio::test]
+    async fn self_update_refuses_a_release_with_no_asset_for_this_platform() {
+        let server = MockServer::start().await;
+        let body = json!({
+            "tag_name": "v99.0.0",
+            "assets": [asset_entry(
+                "active-collab-other-platform",
+                &format!("{}/download/other", server.uri()),
+                Some(json!(NEW_BINARY_DIGEST)),
+            )],
+        });
+        mount_release_document(&server, 200, body).await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &[]);
+
+        assert_refused(&install, &output, ASSET_NAME);
+    }
+
+    #[tokio::test]
+    async fn self_update_refuses_when_the_release_lookup_answers_404() {
+        let server = MockServer::start().await;
+        mount_release_document(&server, 404, json!({ "message": "Not Found" })).await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &[]);
+
+        assert_refused(&install, &output, "404");
+    }
+
+    #[tokio::test]
+    async fn self_update_refuses_a_release_lookup_that_is_not_json() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/releases/latest"))
+            .respond_with(ResponseTemplate::new(200).set_body_string("{not json"))
+            .mount(&server)
+            .await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &[]);
+
+        assert_refused(&install, &output, "latest release");
+    }
+
+    #[tokio::test]
+    async fn self_update_refuses_when_the_download_answers_500() {
+        let server = MockServer::start().await;
+        mount_latest(&server, "v99.0.0", Some(json!(NEW_BINARY_DIGEST))).await;
+        Mock::given(method("GET"))
+            .and(path(format!("/download/{ASSET_NAME}")))
+            .respond_with(ResponseTemplate::new(500))
+            .mount(&server)
+            .await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &[]);
+
+        assert_refused(&install, &output, "500");
+    }
+
+    #[tokio::test]
+    async fn self_update_version_says_it_is_up_to_date_when_equal_with_or_without_the_v_prefix() {
+        for tag in [RUNNING_VERSION.to_owned(), format!("v{RUNNING_VERSION}")] {
+            let server = release_server(&tag).await;
+            let install = Install::new();
+
+            let output = install.self_update(&server, &[]);
+
+            assert!(output.status.success(), "{tag}: {output:?}");
+            let said = format!("{}{}", stdout_of(&output), stderr_of(&output));
+            assert!(said.contains("up to date"), "{tag}: {said}");
+            assert_eq!(asset_requests(&server).await, 0, "{tag}");
+            install.assert_untouched();
+        }
+    }
+
+    #[tokio::test]
+    async fn self_update_version_replaces_when_the_release_is_newer_by_patch_minor_or_major() {
+        for step in ["patch", "minor", "major"] {
+            let server = release_server(&newer_by(step)).await;
+            let install = Install::new();
+
+            let output = install.self_update(&server, &[]);
+
+            assert!(output.status.success(), "{step}: {output:?}");
+            install.assert_replaced();
+        }
+    }
+
+    #[tokio::test]
+    async fn self_update_version_leaves_a_newer_running_version_alone() {
+        let server = release_server("v0.0.1").await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &[]);
+
+        assert!(output.status.success(), "{output:?}");
+        assert_eq!(asset_requests(&server).await, 0);
+        install.assert_untouched();
+    }
+
+    #[tokio::test]
+    async fn self_update_version_refuses_a_malformed_tag() {
+        for tag in ["nightly", "v1.2", "1.2.3.4", "v1.2.x", ""] {
+            let server = release_server(tag).await;
+            let install = Install::new();
+
+            let output = install.self_update(&server, &[]);
+
+            assert_refused(&install, &output, "tag");
+            assert_eq!(asset_requests(&server).await, 0, "{tag:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn self_update_check_names_both_versions_for_a_newer_release_and_fetches_nothing() {
+        let server = release_server("v99.0.0").await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &["--check"]);
+
+        assert!(output.status.success(), "{output:?}");
+        let said = stdout_of(&output);
+        assert!(
+            said.contains(RUNNING_VERSION) && said.contains("99.0.0"),
+            "{said}"
+        );
+        assert_eq!(asset_requests(&server).await, 0);
+        install.assert_untouched();
+    }
+
+    #[tokio::test]
+    async fn self_update_check_names_both_versions_when_the_install_is_current() {
+        let server = release_server(RUNNING_VERSION).await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &["--check"]);
+
+        assert!(output.status.success(), "{output:?}");
+        let said = stdout_of(&output);
+        assert!(said.matches(RUNNING_VERSION).count() >= 2, "{said}");
+        assert_eq!(asset_requests(&server).await, 0);
+        install.assert_untouched();
+    }
+
+    #[tokio::test]
+    async fn self_update_check_still_fails_on_a_malformed_tag() {
+        let server = release_server("nightly").await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &["--check"]);
+
+        assert_refused(&install, &output, "tag");
+    }
+
+    #[tokio::test]
+    async fn self_update_check_still_fails_when_the_release_lookup_fails() {
+        let server = MockServer::start().await;
+        mount_release_document(&server, 500, json!({})).await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &["--check"]);
+
+        assert_refused(&install, &output, "500");
+    }
+
+    fn only_json_line(output: &Output) -> Value {
+        let text = stdout_of(output);
+        assert_eq!(text.lines().count(), 1, "{output:?}");
+        assert!(text.ends_with('\n'), "{text:?}");
+        serde_json::from_str(&text).unwrap()
+    }
+
+    fn self_update_output_schema() -> Value {
+        let env = Env::new(&[]);
+        schema_command(&schema_contract(&env), "self-update")["output"].clone()
+    }
+
+    #[tokio::test]
+    async fn self_update_json_prints_one_conforming_line_after_a_replacement() {
+        let server = release_server("v99.0.0").await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &["--json"]);
+
+        assert!(output.status.success(), "{output:?}");
+        let line = only_json_line(&output);
+        assert_conforms(&line, &self_update_output_schema(), "self-update");
+        assert_eq!(
+            line,
+            json!({ "current": RUNNING_VERSION, "latest": "99.0.0", "updated": true })
+        );
+        install.assert_replaced();
+    }
+
+    #[tokio::test]
+    async fn self_update_json_reports_no_update_when_the_install_is_current() {
+        let server = release_server(&format!("v{RUNNING_VERSION}")).await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &["--json"]);
+
+        assert!(output.status.success(), "{output:?}");
+        let line = only_json_line(&output);
+        assert_conforms(&line, &self_update_output_schema(), "self-update");
+        assert_eq!(
+            line,
+            json!({ "current": RUNNING_VERSION, "latest": RUNNING_VERSION, "updated": false })
+        );
+    }
+
+    #[tokio::test]
+    async fn self_update_json_reports_no_update_with_check() {
+        let server = release_server("v99.0.0").await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &["--check", "--json"]);
+
+        assert!(output.status.success(), "{output:?}");
+        let line = only_json_line(&output);
+        assert_conforms(&line, &self_update_output_schema(), "self-update");
+        assert_eq!(
+            line,
+            json!({ "current": RUNNING_VERSION, "latest": "99.0.0", "updated": false })
+        );
+        install.assert_untouched();
+    }
+
+    #[tokio::test]
+    async fn self_update_json_writes_nothing_to_stdout_on_an_error() {
+        let server = MockServer::start().await;
+        mount_latest(&server, "v99.0.0", None).await;
+        mount_asset(&server, NEW_BINARY).await;
+        let install = Install::new();
+
+        let output = install.self_update(&server, &["--json"]);
+
+        assert_refused(&install, &output, "no digest");
+    }
+
+    #[tokio::test]
+    async fn self_update_swap_never_opens_the_settings_store() {
+        for args in [&[][..], &["--check"][..], &["--json"][..]] {
+            let server = release_server("v99.0.0").await;
+            let install = Install::new();
+
+            let output = install.self_update(&server, args);
+
+            assert!(output.status.success(), "{args:?}: {output:?}");
+            assert!(
+                !install.absent_store_dir().exists(),
+                "{args:?}: the store directory was created"
+            );
+        }
     }
 }
