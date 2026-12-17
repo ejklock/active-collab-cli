@@ -1643,7 +1643,64 @@
         }
       ],
       "mutating": true,
-      "output": null,
+      "output": {
+        "anyOf": [
+          {
+            "description": "A comment that was posted.",
+            "properties": {
+              "attachments": {
+                "description": "The attached file names in upload order; present only when files were attached.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "comment_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "ok": {
+                "const": true,
+                "type": "boolean"
+              },
+              "project_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "task_id": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "ok",
+              "comment_id",
+              "task_id",
+              "project_id"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "The failure object of a write command, the same for every command.",
+            "properties": {
+              "error": {
+                "description": "Why the write did not happen.",
+                "type": "string"
+              },
+              "ok": {
+                "const": false,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ok",
+              "error"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "The command's success object, or the failure object."
+      },
       "path": "comment",
       "requires": [
         "network",
@@ -1721,7 +1778,62 @@
         }
       ],
       "mutating": true,
-      "output": null,
+      "output": {
+        "anyOf": [
+          {
+            "description": "A time record that was logged.",
+            "properties": {
+              "hours": {
+                "format": "double",
+                "type": "number"
+              },
+              "ok": {
+                "const": true,
+                "type": "boolean"
+              },
+              "project_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "task_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "time_record_id": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "ok",
+              "time_record_id",
+              "task_id",
+              "project_id",
+              "hours"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "The failure object of a write command, the same for every command.",
+            "properties": {
+              "error": {
+                "description": "Why the write did not happen.",
+                "type": "string"
+              },
+              "ok": {
+                "const": false,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ok",
+              "error"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "The command's success object, or the failure object."
+      },
       "path": "time log",
       "requires": [
         "network",
@@ -1882,7 +1994,80 @@
         }
       ],
       "mutating": true,
-      "output": null,
+      "output": {
+        "anyOf": [
+          {
+            "description": "A task that was created; only the optional fields the caller gave are present.",
+            "properties": {
+              "assignee_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "estimate": {
+                "format": "double",
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "ok": {
+                "const": true,
+                "type": "boolean"
+              },
+              "project_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "ref": {
+                "description": "What `ac get` takes: `PROJECT_ID/TASK_ID`.",
+                "type": "string"
+              },
+              "task_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "task_list": {
+                "type": "string"
+              },
+              "task_list_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "ref",
+              "task_id",
+              "project_id",
+              "name",
+              "url"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "The failure object of a write command, the same for every command.",
+            "properties": {
+              "error": {
+                "description": "Why the write did not happen.",
+                "type": "string"
+              },
+              "ok": {
+                "const": false,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ok",
+              "error"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "The command's success object, or the failure object."
+      },
       "path": "task create",
       "requires": [
         "network",
@@ -1960,7 +2145,75 @@
         }
       ],
       "mutating": true,
-      "output": null,
+      "output": {
+        "anyOf": [
+          {
+            "description": "A task edit that was applied; only the fields the caller gave are present.",
+            "properties": {
+              "assignee_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "estimate": {
+                "format": "double",
+                "type": "number"
+              },
+              "ok": {
+                "const": true,
+                "type": "boolean"
+              },
+              "project_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "status": {
+                "description": "Whether a task is still open or already completed.",
+                "enum": [
+                  "open",
+                  "completed"
+                ],
+                "type": "string"
+              },
+              "task_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "task_list": {
+                "type": "string"
+              },
+              "task_list_id": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "ok",
+              "task_id",
+              "project_id"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "The failure object of a write command, the same for every command.",
+            "properties": {
+              "error": {
+                "description": "Why the write did not happen.",
+                "type": "string"
+              },
+              "ok": {
+                "const": false,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ok",
+              "error"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "The command's success object, or the failure object."
+      },
       "path": "task set",
       "requires": [
         "network",
@@ -2011,7 +2264,60 @@
         }
       ],
       "mutating": true,
-      "output": null,
+      "output": {
+        "anyOf": [
+          {
+            "description": "Files that were attached to a task.",
+            "properties": {
+              "attachments": {
+                "description": "The attached file names in upload order.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "ok": {
+                "const": true,
+                "type": "boolean"
+              },
+              "project_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "task_id": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "ok",
+              "task_id",
+              "project_id",
+              "attachments"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "The failure object of a write command, the same for every command.",
+            "properties": {
+              "error": {
+                "description": "Why the write did not happen.",
+                "type": "string"
+              },
+              "ok": {
+                "const": false,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ok",
+              "error"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "The command's success object, or the failure object."
+      },
       "path": "task attach",
       "requires": [
         "network",

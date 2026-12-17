@@ -22,6 +22,9 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0111 — The --json help of ac get and ac current says raw task JSON](0111-the-json-help-of-ac-get-and-ac-current-says-raw-task-json.md) - open
 * [0112 — Export the ac contract with ac schema and fail CI on breaking drift](0112-export-the-ac-contract-with-ac-schema-and-fail-ci-on-breaking-drift.md) - open
 * [0113 — A mistyped subcommand is read as a task reference and never gets a suggestion](0113-a-mistyped-subcommand-is-read-as-a-task-reference-and-never-gets-a-suggestion.md) - open
+* [0115 — install.sh refuses Linux arm64 although the release publishes it](0115-install-sh-refuses-linux-arm64-although-the-release-publishes-it.md) - open
+* [0116 — Files the dev container creates in the repository are owned by root](0116-files-the-dev-container-creates-in-the-repository-are-owned-by-root.md) - open
+* [0117 — time log and task set accept NaN and infinite hours](0117-time-log-and-task-set-accept-nan-and-infinite-hours.md) - open
 
 ## Closed
 

@@ -50,7 +50,7 @@ commands, exposed through the existing `--json` flag.
    declared as a struct deriving `Serialize` and `schemars::JsonSchema`, so its
    JSON Schema in `ac schema` is derived from the same declaration
    ([ADR 0079](0079-each-json-output-is-a-typed-struct-whose-json-schema-is-derived-with-schemars.md));
-   the `get` / `current`, `mine` and `browse` objects are typed; the write results still build `Value`.
+   every `--json` output is typed: the `get` / `current`, `mine` and `browse` objects, and each write command's line as `WriteOutput<T>`, its success object or the shared failure object `{"ok":false,"error":...}`.
 5. **`ref` is round-trippable.** Every task carries `"ref": "PROJECT_ID/TASK_ID"`,
    the exact form `get` accepts, so an agent can chain `browse`/`mine` → `get`.
 

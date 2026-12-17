@@ -1,7 +1,8 @@
 use serde_json::Value;
 use std::io::Write;
 use std::process::{Output, Stdio};
-use wiremock::MockServer;
+use wiremock::matchers::{method, path as url_path};
+use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[path = "support/ac_env.rs"]
 mod ac_env;
@@ -380,38 +381,80 @@ fn declared_kinds(schema: &Value) -> Vec<&str> {
     }
 }
 
-fn assert_declared_keys(map: &serde_json::Map<String, Value>, schema: &Value, at: &str) {
+fn undeclared_keys(
+    map: &serde_json::Map<String, Value>,
+    schema: &Value,
+    at: &str,
+) -> Option<String> {
     for required in schema["required"].as_array().into_iter().flatten() {
         let key = required.as_str().unwrap();
-        assert!(map.contains_key(key), "{at}: required key {key} is missing");
+        if !map.contains_key(key) {
+            return Some(format!("{at}: required key {key} is missing"));
+        }
     }
-    for key in map.keys() {
-        assert!(
-            schema["properties"].get(key).is_some(),
-            "{at}: key {key} is not in the schema properties"
-        );
-    }
+    map.keys()
+        .find(|key| schema["properties"].get(key.as_str()).is_none())
+        .map(|key| format!("{at}: key {key} is not in the schema properties"))
 }
 
 /// Checks `value` against the parts of a schema the outputs use: object
-/// `properties` and `required`, array `items`, and a `type` that may be a list.
+/// `properties` and `required`, array `items`, a `type` that may be a list,
+/// a `const`, and an `anyOf` of which one branch must hold.
 fn assert_conforms(value: &Value, schema: &Value, at: &str) {
+    if let Some(problem) = nonconformity(value, schema, at) {
+        panic!("{problem}");
+    }
+}
+
+/// The first way `value` departs from `schema`, or `None` when it conforms.
+fn nonconformity(value: &Value, schema: &Value, at: &str) -> Option<String> {
+    match schema["anyOf"].as_array() {
+        Some(branches) => no_branch_holds(value, branches, at),
+        None => shape_problem(value, schema, at).or_else(|| nested_problem(value, schema, at)),
+    }
+}
+
+fn no_branch_holds(value: &Value, branches: &[Value], at: &str) -> Option<String> {
+    let problems: Vec<String> = branches
+        .iter()
+        .filter_map(|branch| nonconformity(value, branch, at))
+        .collect();
+    (problems.len() == branches.len()).then(|| {
+        format!(
+            "{at}: matches none of the {} anyOf branches: {problems:?}",
+            branches.len()
+        )
+    })
+}
+
+/// The `const` and the `type` of `schema`, checked on `value` alone.
+fn shape_problem(value: &Value, schema: &Value, at: &str) -> Option<String> {
+    if let Some(expected) = schema.get("const").filter(|expected| *expected != value) {
+        return Some(format!(
+            "{at}: {value} where the schema says const {expected}"
+        ));
+    }
     let kinds = declared_kinds(schema);
     let kind = json_kind(value);
-    assert!(
-        kinds.contains(&kind) || (kind == "integer" && kinds.contains(&"number")),
-        "{at}: a {kind} where the schema says {kinds:?}"
-    );
-    if let (Value::Object(map), true) = (value, schema["properties"].is_object()) {
-        assert_declared_keys(map, schema, at);
-        for (key, inner) in map {
-            assert_conforms(inner, &schema["properties"][key], &format!("{at}.{key}"));
+    let declared = kinds.contains(&kind) || (kind == "integer" && kinds.contains(&"number"));
+    (!declared).then(|| format!("{at}: a {kind} where the schema says {kinds:?}"))
+}
+
+/// The object keys and array items of `value`, checked against their schemas.
+fn nested_problem(value: &Value, schema: &Value, at: &str) -> Option<String> {
+    match value {
+        Value::Object(map) if schema["properties"].is_object() => undeclared_keys(map, schema, at)
+            .or_else(|| {
+                map.iter().find_map(|(key, inner)| {
+                    nonconformity(inner, &schema["properties"][key], &format!("{at}.{key}"))
+                })
+            }),
+        Value::Array(items) if schema["items"].is_object() => {
+            items.iter().enumerate().find_map(|(index, item)| {
+                nonconformity(item, &schema["items"], &format!("{at}[{index}]"))
+            })
         }
-    }
-    if let (Value::Array(items), true) = (value, schema["items"].is_object()) {
-        for (index, item) in items.iter().enumerate() {
-            assert_conforms(item, &schema["items"], &format!("{at}[{index}]"));
-        }
+        _ => None,
     }
 }
 
@@ -561,6 +604,219 @@ async fn mine_and_browse_json_lines_conform_to_the_schema_output_for_browse() {
             "{project}"
         );
     }
+}
+
+const UPLOAD_CODE: &str = "upload-code-1";
+
+async fn mount_upload(server: &MockServer) {
+    Mock::given(method("POST"))
+        .and(url_path("/api/v1/upload-files"))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_json(serde_json::json!([{ "code": UPLOAD_CODE }])),
+        )
+        .mount(server)
+        .await;
+}
+
+fn write_file(env: &Env, name: &str) -> String {
+    let file = env.dir.path().join(name);
+    std::fs::write(&file, "attached bytes").unwrap();
+    file.to_str().unwrap().to_owned()
+}
+
+/// The `--json` line of a command that must fail, read from stdout.
+fn failure_line(env: &Env, args: &[&str]) -> Value {
+    let output = run(env, args);
+    assert!(!output.status.success(), "{output:?}");
+    serde_json::from_str(&stdout_of(&output)).unwrap_or_else(|_| panic!("{output:?}"))
+}
+
+#[tokio::test]
+async fn write_json_lines_conform_to_the_schema_output_for_a_plain_comment() {
+    let (_server, env) = seeded_env().await;
+    let schema = command_output_schema(&env, "comment");
+    let line = json_of(&env, &["comment", "10/101", "-m", "Deployed", "--json"]);
+
+    assert_conforms(&line, &schema, "comment");
+    assert_eq!(line["ok"], true, "{line}");
+    assert!(line.get("attachments").is_none(), "{line}");
+}
+
+#[tokio::test]
+async fn write_json_lines_conform_to_the_schema_output_for_a_comment_with_an_attachment() {
+    let (server, env) = seeded_env().await;
+    mount_upload(&server).await;
+    let schema = command_output_schema(&env, "comment");
+    let file = write_file(&env, "note.txt");
+    let line = json_of(
+        &env,
+        &[
+            "comment", "10/101", "-m", "See file", "--attach", &file, "--json",
+        ],
+    );
+
+    assert_conforms(&line, &schema, "comment");
+    assert_eq!(
+        line["attachments"],
+        serde_json::json!(["note.txt"]),
+        "{line}"
+    );
+}
+
+#[tokio::test]
+async fn write_json_lines_conform_to_the_schema_output_for_a_time_record() {
+    let (_server, env) = seeded_env().await;
+    let schema = command_output_schema(&env, "time log");
+    for (hours, printed) in [("2", r#""hours":2}"#), ("1.5", r#""hours":1.5}"#)] {
+        let raw = env.cli(&["time", "log", "10/101", "--hours", hours, "--json"]);
+        let line: Value = serde_json::from_str(&raw).unwrap();
+
+        assert_conforms(&line, &schema, "time log");
+        assert!(raw.trim_end().ends_with(printed), "{raw}");
+    }
+}
+
+#[tokio::test]
+async fn write_json_lines_conform_to_the_schema_output_for_a_task_set_of_one_field_and_of_several()
+{
+    let (_server, env) = seeded_env().await;
+    let schema = command_output_schema(&env, "task set");
+    let one = json_of(
+        &env,
+        &["task", "set", "10/101", "--status", "completed", "--json"],
+    );
+    assert_conforms(&one, &schema, "task set");
+    assert_eq!(one["status"], "completed", "{one}");
+    assert!(one.get("estimate").is_none(), "{one}");
+
+    let several = json_of(
+        &env,
+        &[
+            "task",
+            "set",
+            "10/101",
+            "--assignee",
+            "7",
+            "--estimate",
+            "3",
+            "--list",
+            "review",
+            "--json",
+        ],
+    );
+    assert_conforms(&several, &schema, "task set");
+    assert_eq!(several["assignee_id"], 7, "{several}");
+    assert_eq!(several["estimate"], 3, "{several}");
+    assert_eq!(several["task_list"], "Review", "{several}");
+}
+
+#[tokio::test]
+async fn write_json_lines_conform_to_the_schema_output_for_a_task_attach() {
+    let (server, env) = seeded_env().await;
+    mount_upload(&server).await;
+    let schema = command_output_schema(&env, "task attach");
+    let file = write_file(&env, "spec.txt");
+    let line = json_of(
+        &env,
+        &["task", "attach", "10/101", "--attach", &file, "--json"],
+    );
+
+    assert_conforms(&line, &schema, "task attach");
+    assert_eq!(
+        line["attachments"],
+        serde_json::json!(["spec.txt"]),
+        "{line}"
+    );
+}
+
+#[tokio::test]
+async fn write_json_lines_conform_to_the_schema_output_for_a_created_task() {
+    let (_server, env) = seeded_env().await;
+    let schema = command_output_schema(&env, "task create");
+    let bare = json_of(
+        &env,
+        &[
+            "task",
+            "create",
+            "--project",
+            "10",
+            "--name",
+            "New",
+            "--json",
+        ],
+    );
+    assert_conforms(&bare, &schema, "task create");
+    assert_eq!(bare["ref"], format!("10/{CREATED_TASK_ID}"), "{bare}");
+
+    let full = json_of(
+        &env,
+        &[
+            "task",
+            "create",
+            "--project",
+            "10",
+            "--name",
+            "New",
+            "--estimate",
+            "2",
+            "--list",
+            "review",
+            "--json",
+        ],
+    );
+    assert_conforms(&full, &schema, "task create");
+    assert_eq!(full["task_list"], "Review", "{full}");
+}
+
+#[tokio::test]
+async fn write_json_lines_conform_to_the_schema_output_for_the_failure_of_a_comment_and_a_task_set()
+{
+    let (_server, env) = seeded_env().await;
+    for (path, args) in [
+        (
+            "comment",
+            ["comment", "10/999", "-m", "Hi", "--json"].as_slice(),
+        ),
+        (
+            "task set",
+            ["task", "set", "10/999", "--status", "completed", "--json"].as_slice(),
+        ),
+    ] {
+        let line = failure_line(&env, args);
+
+        assert_conforms(&line, &command_output_schema(&env, path), path);
+        assert_eq!(line["ok"], false, "{path}: {line}");
+        assert!(line["error"].is_string(), "{path}: {line}");
+    }
+}
+
+#[test]
+#[should_panic(expected = "matches none of the 2 anyOf branches")]
+fn write_json_lines_conform_rejects_a_success_line_missing_a_required_key() {
+    let env = Env::new(&[]);
+    let schema = command_output_schema(&env, "comment");
+
+    assert_conforms(&serde_json::json!({ "ok": true }), &schema, "comment");
+}
+
+#[test]
+#[should_panic(expected = "matches none of the 2 anyOf branches")]
+fn write_json_lines_conform_rejects_a_line_that_mixes_the_success_and_failure_shapes() {
+    let env = Env::new(&[]);
+    let schema = command_output_schema(&env, "task set");
+    let mixed = serde_json::json!({ "ok": false, "error": "x", "task_id": 1, "project_id": 2 });
+
+    assert_conforms(&mixed, &schema, "task set");
+}
+
+#[test]
+#[should_panic(expected = "where the schema says const false")]
+fn write_json_lines_conform_rejects_a_failure_shape_that_says_ok_true() {
+    let env = Env::new(&[]);
+    let schema = command_output_schema(&env, "comment");
+    let contradicting = serde_json::json!({ "ok": true, "error": "x" });
+
+    assert_conforms(&contradicting, &schema, "comment");
 }
 
 #[cfg(unix)]

@@ -218,12 +218,20 @@ fn mentions_key(value: &Value, key: &str) -> bool {
     }
 }
 
+fn has_json_flag(command: &Value) -> bool {
+    command["flags"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|flag| flag["name"] == "json")
+}
+
 #[test]
-fn schema_types_the_output_of_get_current_mine_browse_and_self_update_and_leaves_the_others_null() {
+fn schema_types_the_output_of_every_command_with_a_json_flag_and_leaves_the_others_null() {
     let contract = schema();
     for command in contract["commands"].as_array().unwrap() {
         let path = command["path"].as_str().unwrap();
-        let typed = matches!(path, "get" | "current" | "mine" | "browse" | "self-update");
+        let typed = has_json_flag(command);
         assert_eq!(command["output"].is_object(), typed, "{path}");
         assert_eq!(command["output"].is_null(), !typed, "{path}");
     }
@@ -427,4 +435,141 @@ fn contract_parses_self_update_as_its_command_and_never_as_a_task_reference() {
         .unwrap();
     let sub = bare.subcommand_matches("self-update").unwrap();
     assert!(!sub.get_flag("check") && !sub.get_flag("json"));
+}
+
+fn sorted_strings(value: &Value) -> Vec<String> {
+    let mut found: Vec<String> = value
+        .as_array()
+        .unwrap_or_else(|| panic!("not a list: {value}"))
+        .iter()
+        .map(|item| item.as_str().unwrap().to_owned())
+        .collect();
+    found.sort_unstable();
+    found
+}
+
+fn property_names(object: &Value) -> Vec<String> {
+    let mut names: Vec<String> = object["properties"]
+        .as_object()
+        .unwrap_or_else(|| panic!("no properties in {object}"))
+        .keys()
+        .cloned()
+        .collect();
+    names.sort_unstable();
+    names
+}
+
+/// The branch of an `anyOf` whose `ok` property is the constant `ok`.
+fn branch_with_ok(output: &Value, ok: bool) -> Value {
+    let branches = output["anyOf"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no anyOf in {output}"));
+    assert_eq!(branches.len(), 2, "{output}");
+    let matching: Vec<&Value> = branches
+        .iter()
+        .filter(|branch| branch["properties"]["ok"]["const"] == ok)
+        .collect();
+    assert_eq!(matching.len(), 1, "ok = {ok} in {output}");
+    matching[0].clone()
+}
+
+fn assert_write_output(path: &str, required: &[&str], optional: &[&str]) {
+    let output = contract_command(&schema(), path)["output"].clone();
+    assert!(output.is_object(), "{path}: no output schema");
+
+    let success = branch_with_ok(&output, true);
+    assert_eq!(success["type"], "object", "{path}");
+    assert_eq!(success["properties"]["ok"]["type"], "boolean", "{path}");
+    assert_eq!(sorted_strings(&success["required"]), required, "{path}");
+    let mut every_key: Vec<&str> = required.iter().chain(optional).copied().collect();
+    every_key.sort_unstable();
+    assert_eq!(property_names(&success), every_key, "{path}");
+
+    let failure = branch_with_ok(&output, false);
+    assert_eq!(failure["type"], "object", "{path}");
+    assert_eq!(
+        sorted_strings(&failure["required"]),
+        ["error", "ok"],
+        "{path}"
+    );
+    assert_eq!(property_names(&failure), ["error", "ok"], "{path}");
+    assert_eq!(failure["properties"]["error"]["type"], "string", "{path}");
+
+    for key in ["$schema", "$ref", "$defs", "title"] {
+        assert!(!mentions_key(&output, key), "{path}: {key} in {output}");
+    }
+}
+
+#[test]
+fn contract_types_the_comment_output_as_a_success_with_optional_attachments_or_a_failure() {
+    assert_write_output(
+        "comment",
+        &["comment_id", "ok", "project_id", "task_id"],
+        &["attachments"],
+    );
+    let output = contract_command(&schema(), "comment")["output"].clone();
+    let attachments = &branch_with_ok(&output, true)["properties"]["attachments"];
+    assert_eq!(attachments["type"], "array");
+    assert_eq!(attachments["items"]["type"], "string");
+}
+
+#[test]
+fn contract_types_the_time_log_output_with_hours_as_a_number() {
+    assert_write_output(
+        "time log",
+        &["hours", "ok", "project_id", "task_id", "time_record_id"],
+        &[],
+    );
+    let output = contract_command(&schema(), "time log")["output"].clone();
+    let success = branch_with_ok(&output, true);
+    assert_eq!(success["properties"]["hours"]["type"], "number");
+    assert_eq!(success["properties"]["time_record_id"]["type"], "integer");
+}
+
+#[test]
+fn contract_types_the_task_set_output_with_only_the_applied_fields_optional() {
+    assert_write_output(
+        "task set",
+        &["ok", "project_id", "task_id"],
+        &[
+            "assignee_id",
+            "estimate",
+            "status",
+            "task_list",
+            "task_list_id",
+        ],
+    );
+    let output = contract_command(&schema(), "task set")["output"].clone();
+    let success = branch_with_ok(&output, true);
+    assert_eq!(success["properties"]["estimate"]["type"], "number");
+    assert_eq!(
+        sorted_strings(&success["properties"]["status"]["enum"]),
+        ["completed", "open"]
+    );
+}
+
+#[test]
+fn contract_types_the_task_attach_output_with_the_attached_names_required() {
+    assert_write_output(
+        "task attach",
+        &["attachments", "ok", "project_id", "task_id"],
+        &[],
+    );
+}
+
+#[test]
+fn contract_types_the_task_create_output_with_the_ref_and_the_url_required() {
+    assert_write_output(
+        "task create",
+        &["name", "ok", "project_id", "ref", "task_id", "url"],
+        &["assignee_id", "estimate", "task_list", "task_list_id"],
+    );
+}
+
+#[test]
+fn contract_leaves_time_report_without_an_output_schema() {
+    let report = contract_command(&schema(), "time report");
+
+    assert!(report["output"].is_null());
+    assert!(!has_json_flag(&report));
 }

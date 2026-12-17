@@ -40,7 +40,7 @@ flowchart TD
     main --> cli["cli (clap)"]
     main --> contract["contract.rs\nac schema · COMMANDS metadata (examples · mutating · requires · output)\nschema() walks the clap tree · check_metadata guard\nsnapshots contract/schema.json · contract/mcp-tools.json"]
     contract -->|help examples| cli
-    contract -->|output schemas| agent_json["agent_json.rs\ntyped --json outputs (Serialize + JsonSchema)\nTaskOutput · MineOutput · BrowseOutput"]
+    contract -->|output schemas| agent_json["agent_json.rs\ntyped --json outputs (Serialize + JsonSchema)\nTaskOutput · MineOutput · BrowseOutput\nWriteOutput (write success or failure)"]
     cmd_task --> agent_json
     cmd_mine --> agent_json
     main --> self_update["self_update.rs\nac self-update · --check\nlatest_release (GitHub releases/latest) · asset by OS and arch\nSHA-256 against the asset digest · atomic rename over the canonical path (self-replace on Windows only)\nown token-free client that follows redirects\nwith_update_notice · daily lookup alongside the command (wait ≤ 500 ms)\nnotice on a terminal stderr after the command · keys update_check_at · update_latest · update_notice_at"]
@@ -166,7 +166,7 @@ flowchart TD
   `ac schema` builds the contract in `src/contract.rs` from the clap tree (commands, flags) plus
   one `COMMANDS` metadata table (examples, `mutating`, `requires`, `output`); the same table
   appends the examples to each `--help`. A command's `output` is the `schemars` schema of the
-  struct its `--json` line serializes (`agent_json::TaskOutput` for `get`/`current`, `MineOutput` for `mine`, `BrowseOutput` for `browse`), so the
+  struct its `--json` line serializes (`agent_json::TaskOutput` for `get`/`current`, `MineOutput` for `mine`, `BrowseOutput` for `browse`, `WriteOutput<T>` for each write command: its success struct or the shared failure object), so the
   printed line and the schema cannot name different fields. Fitness: `every_command_has_metadata`
   fails on a command without an entry; `committed_contract_matches_the_current_contract` and the MCP
   tool-list snapshot test fail on any drift of `contract/schema.json` or `contract/mcp-tools.json`
