@@ -205,28 +205,7 @@ fn pt_br_catalog_completeness_all_oracle_keys_present() {
         "Language set to '{code}'.",
         "Current language: {code}",
         "Settings",
-        "Fetch ActiveCollab tasks from one or more configured instances.",
-        "Manage instance configuration.",
-        "Register an ActiveCollab instance.",
-        "Unique name (prompted if omitted, interactive).",
-        "Base URL, e.g. https://collab.example.com.",
-        "Email for token exchange.",
-        "List configured instances (no tokens).",
-        "Remove an instance.",
-        "Test connectivity.",
-        "Test only this instance.",
-        "Show or set the display language.",
         "Language code to set ({supported}). Omit to show current.",
-        "Fetch and display a task.",
-        "Fetch the task from the current git branch.",
-        "List open tasks assigned to you.",
-        "Limit to this instance.",
-        "Interactive TUI browser for your tasks.",
-        "Force a named instance.",
-        "Print PROJECT/TASK<TAB>name only.",
-        "Print curated minified JSON for agent/LLM consumption; never launches the TUI.",
-        "Ignore cache and re-fetch.",
-        "Task URL or PROJECT_ID/TASK_ID (e.g. 665/75159).",
         "Language",
         "Active instance",
         "English",
@@ -290,4 +269,40 @@ fn fill_handles_non_ascii_text_and_values() {
 #[test]
 fn fill_copies_an_unclosed_brace_at_the_end() {
     assert_eq!(fill("{a} tail {", &[("{a}", "1")]), "1 tail {");
+}
+
+fn help_texts(command: &clap::Command, texts: &mut Vec<String>) {
+    let about = [command.get_about(), command.get_long_about()];
+    let args = command
+        .get_arguments()
+        .flat_map(|arg| [arg.get_help(), arg.get_long_help()]);
+    texts.extend(
+        about
+            .into_iter()
+            .chain(args)
+            .flatten()
+            .map(|text| text.to_string()),
+    );
+    for sub in command.get_subcommands() {
+        help_texts(sub, texts);
+    }
+}
+
+#[test]
+fn no_catalog_key_is_a_help_text_because_help_is_never_translated() {
+    let mut texts = Vec::new();
+    help_texts(&crate::cli::command_as("ac"), &mut texts);
+    let help: std::collections::HashSet<&str> = texts
+        .iter()
+        .map(|text| text.trim_end_matches('.'))
+        .collect();
+    let mut dead: Vec<&String> = pt_br_catalog()
+        .keys()
+        .filter(|key| help.contains(key.trim_end_matches('.')))
+        .collect();
+    dead.sort();
+    assert!(
+        dead.is_empty(),
+        "catalog keys that only match --help text: {dead:#?}"
+    );
 }
