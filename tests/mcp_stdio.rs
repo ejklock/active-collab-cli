@@ -1002,6 +1002,37 @@ impl RawSession {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn non_finite_hours_and_estimates_are_refused_and_send_nothing() {
+    let server = MockServer::start().await;
+    let task = report_task();
+    let target = reference(&task);
+    mount_seeded(&server, &Fixture::seeded()).await;
+    let env = Env::new(&[("alpha", &server, Fixture::seeded().user_id)]);
+    let client = env.connect().await;
+
+    // JSON has no number for NaN or infinity and the tool schema asks for a
+    // number, so the spellings a caller can send are strings or null.
+    let refused = [
+        json!({ "operation": "log_time", "ref": target, "hours": "inf" }),
+        json!({ "operation": "log_time", "ref": target, "hours": "-Infinity" }),
+        json!({ "operation": "log_time", "ref": target, "hours": "NaN" }),
+        json!({ "operation": "log_time", "ref": target, "hours": f64::INFINITY }),
+        json!({ "operation": "set_task", "ref": target, "estimate": "inf" }),
+        json!({ "operation": "set_task", "ref": target, "estimate": "NaN" }),
+    ];
+    for args in refused {
+        match call(&client, "ac_write", args.clone()).await {
+            Err(ServiceError::McpError(error)) => {
+                assert_eq!(error.code, ErrorCode::INVALID_PARAMS, "{args}");
+            }
+            other => panic!("{args} should be invalid_params, got {other:?}"),
+        }
+    }
+    assert!(server.received_requests().await.unwrap().is_empty());
+    client.cancel().await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn stdout_carries_only_protocol_frames() {
     let server = MockServer::start().await;
     let task = report_task();

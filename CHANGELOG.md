@@ -43,6 +43,9 @@ version numbers are a separate line and do not continue into the Rust crate
 
 - `install.sh` installs on Linux arm64 (`active-collab-linux-arm64`), which
   the release already published, instead of refusing the architecture.
+- `ac time log --hours`, `ac task set --estimate`, their MCP operations and
+  the TUI's log-time and estimate inputs reject `NaN` and infinite values
+  with the existing error instead of sending them to ActiveCollab.
 
 ## [0.12.11] - 2026-12-16
 

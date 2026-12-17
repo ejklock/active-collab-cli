@@ -2,7 +2,7 @@
 type: Issue
 title: time log and task set accept NaN and infinite hours
 description: time log --hours and task set --estimate check only the sign, so NaN and inf pass validation and can reach the API and the --json result; reject non-finite values as task create does.
-status: open
+status: closed
 timestamp: 2026-12-17T03:41:08Z
 ---
 
@@ -14,7 +14,7 @@ timestamp: 2026-12-17T03:41:08Z
 
 ## Scope
 
-Included: `time log` and `task set` (CLI and the MCP `log_time` and `set_task` operations, which share these cores) reject a non-finite number with the same usage error as a negative one.
+Included: `time log` and `task set` (CLI and the MCP `log_time` and `set_task` operations, which share these cores) reject a non-finite number with the same usage error as a negative one; the TUI's log-time and estimate inputs (`src/tui/model.rs`, which already filter `NaN` by comparison but let `inf` through) reject it with their existing message.
 
 Excluded: other numeric flags.
 
@@ -24,4 +24,4 @@ Excluded: other numeric flags.
 
 ## Acceptance
 
-- A1 — `--hours NaN`, `--hours inf` and `--estimate inf` exit 2 with the existing error, send no request, and print nothing on stdout.
+- A1 — `--hours NaN`, `--hours inf` and `--estimate inf` exit 2 with the existing error, send no request, and print nothing on stdout; typing `inf` in the TUI's log-time or estimate input shows the existing error and sends nothing. The MCP `log_time` and `set_task` operations share the CLI cores, so the core check covers them; JSON cannot carry a non-finite number (string spellings get `invalid arguments`, an overflowing literal is issue 0118), so over MCP the proof is that no non-finite spelling reaches ActiveCollab.
