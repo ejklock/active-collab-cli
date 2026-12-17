@@ -1,6 +1,10 @@
 ---
 name: active-collab
 description: Read ActiveCollab task data — a task, your assignments, comments, or projects — as machine-readable JSON from the `ac` CLI, non-interactively without the TUI. Use when an agent or script needs to fetch a task by id or URL, list the logged-in user's open tasks, read the task for the current git branch, or browse projects, and wants structured JSON instead of the interactive terminal UI. Covers `ac get`, `ac current`, `ac mine`, and `ac browse` with `--json` — the curated minified schemas, the round-trippable `ref`, and the cache/`--no-comments` flags. Also covers posting a comment with `ac comment`, whose body is plain text by default (a blank line starts a new paragraph, a newline is a line break) and can be posted as raw HTML unchanged with the opt-in `--html` flag, and creating a task with `ac task create`.
+metadata:
+  cli-version: "0.12.11"
+  schema-version: "1"
+  generated-by: "gen_skill.py (do not edit; edit the header and regenerate)"
 ---
 
 # ac --json — agent read contract
@@ -35,7 +39,7 @@ The parameters of each operation are in the section `MCP server — ac mcp` belo
 When those tools are not available, run the `ac` commands documented below.
 `ac browse` has no MCP operation, so it always runs in the CLI.
 
-## Commands
+## Read commands
 
 | Command | Emits | TUI? |
 |---|---|---|
@@ -131,6 +135,10 @@ ac get 665/75159 --json        # → the full task object for that ref
 - `estimate_hours`, `logged_week_hours` (your hours on the task this Monday–Sunday,
   rounded to 2 decimals) and `logged_total_hours` (the task's total logged hours) are
   strings formatted like `get`'s hours; each is `null` when unknown or not estimated.
+- The filters combine. `--label` matches the exact label name, case-insensitive; repeat it to
+  require every one. `--task-list` takes a list id (all digits) or a list name
+  (case-insensitive, any project); an unmatched name yields `count` 0. `--phase` takes one
+  of the four phase keys exactly.
 
 ### `browse` — projects with their open tasks
 
@@ -139,21 +147,6 @@ ac get 665/75159 --json        # → the full task object for that ref
   {"project_id":665,"project_name":"...","instance":"work","task_count":3,
    "tasks":[{"ref":"665/75159","task_number":75159,"task_id":75159,"name":"..."}]}]}
 ```
-
-## Flags
-
-| Flag | Effect | Applies to |
-|---|---|---|
-| `--json` | curated minified JSON; non-interactive | `get`, `current`, `mine`, `browse` |
-| `--no-comments` | omit the `comments` array (emits `[]`) | `get`, `current` |
-| `--refresh` | ignore the cache and re-fetch | `get`, `current` |
-| `--no-dependencies` | skip the dependencies lookup (`parents` and `children` are `null`) | `get`, `current` |
-| `--instance <name>` | limit to one configured instance | `mine`, `browse`, `get`, `current` |
-| `--label <name>` | keep tasks carrying the label (exact name, case-insensitive); repeat to require every one | `mine` |
-| `--task-list <name\|id>` | keep tasks in the list: all digits = list id, else the list name (case-insensitive, any project); an unmatched name yields `count` 0 | `mine` |
-| `--phase <key>` | keep tasks in one board phase: `to_do`, `in_progress`, `in_review` or `ready_for_release` (exact keys; combines with `--label` and `--task-list`) | `mine` |
-| `--download-attachments` | fetch every task attachment, comment attachment and inline image to a local directory | `get`, `current` |
-| `--attachments-dir <DIR>` | override the download destination (default: a per-task path under the OS temp dir) | `get`, `current` |
 
 The `get`/`current` JSON path is **cache-aware** and honours `--refresh` and
 `--no-comments`. The human (non-`--json`) output of every command is unchanged.
@@ -322,3 +315,128 @@ args = ["mcp"]
   rename or drop fails a test, so these shapes are stable.
 - Need the raw upstream ActiveCollab API payload? Use the upstream API directly;
   this CLI's `--json` is the **curated contract**, not a passthrough.
+
+## Commands
+
+Generated from `ac schema` (v0.12.11). Run `ac <command> --help` for every flag and more examples.
+
+- `ac setup add` — Register an ActiveCollab instance _(mutating: changes ActiveCollab or local files; needs network, fs)_
+  - `--name <value>` — Unique name (prompted if omitted, interactive)
+  - `--url <value>` — Base URL, e.g. https://collab.example.com
+  - `--email <value>` — Email for token exchange
+  - e.g. `ac setup add`
+- `ac setup list` — List configured instances (no tokens) _(needs fs)_
+  - e.g. `ac setup list`
+- `ac setup remove` — Remove an instance _(mutating: changes ActiveCollab or local files; needs fs)_
+  - `--name <value>` (required) — Name of the instance to remove
+  - e.g. `ac setup remove --name work`
+- `ac setup test` — Test connectivity _(needs network, fs)_
+  - `--name <value>` — Test only this instance
+  - e.g. `ac setup test`
+- `ac setup language [code]` — Show or set the display language _(mutating: changes ActiveCollab or local files; needs fs)_
+  - e.g. `ac setup language`
+- `ac setup theme [code]` — Show or set the color theme (angie, slate, nord) _(mutating: changes ActiveCollab or local files; needs fs)_
+  - e.g. `ac setup theme`
+- `ac setup board` — Show, set or reset the keywords that place tasks in board phases _(needs fs)_
+  - e.g. `ac setup board`
+- `ac setup board set <column>` — Replace the list or label keywords of one column _(mutating: changes ActiveCollab or local files; needs fs)_
+  - `--lists <value>` — Comma-separated task list name keywords; an empty value clears them
+  - `--labels <value>` — Comma-separated STATUS label keywords; an empty value clears them
+  - e.g. `ac setup board set in_progress --lists Doing,Development`
+- `ac setup board reset` — Restore the built-in keywords _(mutating: changes ActiveCollab or local files; needs fs)_
+  - e.g. `ac setup board reset`
+- `ac get <ref>` — Fetch and display a task _(needs network, fs)_
+  - `--instance <value>` — Force a named instance
+  - `--short` — Print PROJECT/TASK<TAB>name only
+  - `--no-comments` — Suppress comments
+  - `--json` — Print raw task JSON
+  - `--refresh` — Ignore cache and re-fetch
+  - `--download-attachments` — Download task attachments and inline images to a local directory
+  - `--attachments-dir <value>` — Destination directory for --download-attachments (defaults to a per-task temp path)
+  - `--no-dependencies` — With --json, skip the parents/children lookup (both print null)
+  - e.g. `ac get 665/75159`
+- `ac current` — Fetch the task from the current git branch _(needs network, fs, exec:git)_
+  - `--instance <value>` — Force a named instance
+  - `--short` — Print PROJECT/TASK<TAB>name only
+  - `--no-comments` — Suppress comments
+  - `--json` — Print raw task JSON
+  - `--refresh` — Ignore cache and re-fetch
+  - `--download-attachments` — Download task attachments and inline images to a local directory
+  - `--attachments-dir <value>` — Destination directory for --download-attachments (defaults to a per-task temp path)
+  - `--no-dependencies` — With --json, skip the parents/children lookup (both print null)
+  - e.g. `ac current`
+- `ac mine` — List open tasks assigned to you _(needs network, fs)_
+  - `--instance <value>` — Limit to this instance
+  - `--json` — Print curated minified JSON for agent/LLM consumption; never launches the TUI
+  - `--label <value>` — Keep only tasks carrying this label (name, case-insensitive); repeat to require several
+  - `--task-list <value>` — Keep only tasks in this task list, by id (all digits) or name (case-insensitive)
+  - `--phase <value>` — Keep only tasks in this board phase
+  - e.g. `ac mine`
+- `ac browse` — Interactive TUI browser for your tasks _(needs network, fs)_
+  - `--instance <value>` — Force a named instance
+  - `--json` — Print curated minified JSON for agent/LLM consumption; never launches the TUI
+  - e.g. `ac browse`
+- `ac comment [task_ref]` — Post a comment to a task as the logged-in user _(mutating: changes ActiveCollab or local files; needs network, fs, exec:git)_
+  - `-m/--message <value>` — Comment body. When omitted, the body is read from stdin
+  - `--json` — Print curated minified JSON write result for agent/LLM consumption
+  - `--html` — Post the body unchanged, skipping the default plain-text-to-HTML encoding. The caller is responsible for valid markup
+  - `--attach <value>` — Attach a local file to the comment; repeat for more files. With at least one file the body may be empty
+  - `--instance <value>` — Force a named instance
+  - e.g. `ac comment 665/75159 -m "Deployed to staging"`
+- `ac time log [task_ref]` — Log time against a task as the logged-in user _(mutating: changes ActiveCollab or local files; needs network, fs, exec:git)_
+  - `--hours <value>` (required) — Hours to log (must be a positive number)
+  - `--date <value>` — Record date (YYYY-MM-DD). Defaults to today
+  - `--summary <value>` — Free-text summary for the time record
+  - `--job-type <value>` — Job type id or name. Defaults to the instance's default job type
+  - `--json` — Print curated minified JSON write result for agent/LLM consumption
+  - `--instance <value>` — Force a named instance
+  - e.g. `ac time log 665/75159 --hours 1.5 --summary "Code review"`
+- `ac time report` — Write the logged-in user's hours report for a period to an XLSX or CSV file _(mutating: changes ActiveCollab or local files; needs network, fs)_
+  - `--start <value>` — First day of the period (DD-MM-YYYY)
+  - `--end <value>` — Last day of the period, inclusive (DD-MM-YYYY)
+  - `--period <value>` — Current month, fortnight (1-15 or 16-end) or ISO week
+  - `--format <value>` (default xlsx) — Output file format
+  - `--instance <value>` — Force a named instance
+  - e.g. `ac time report --period month`
+- `ac task create` — Create a task in a project as the logged-in user _(mutating: changes ActiveCollab or local files; needs network, fs)_
+  - `--project <value>` (required) — Numeric id of the project the task goes in
+  - `--name <value>` (required) — Task name
+  - `-m/--body <value>` — Task description, as plain text; `-` reads it from stdin
+  - `--html` — Send the body unchanged, skipping the default plain-text-to-HTML encoding. The caller is responsible for valid markup
+  - `--list <value>` — Task list of the project: a numeric list id, or a list name matched exactly, ignoring case
+  - `--assignee <value>` — Assignee: a numeric user id, or a name matched against the instance's users
+  - `--estimate <value>` — Time estimate, in hours (zero or positive)
+  - `--json` — Print curated minified JSON write result for agent/LLM consumption
+  - `--instance <value>` — Force a named instance
+  - e.g. `ac task create --project 665 --name "Fix login redirect"`
+- `ac task set [task_ref]` — Set the status, assignee, time estimate, and/or task list on a task _(mutating: changes ActiveCollab or local files; needs network, fs, exec:git)_
+  - `--status <value>` — New status: open or completed (also accepts complete/done/closed/reopen/todo)
+  - `--assignee <value>` — New assignee: a numeric user id, or a name matched against the instance's users
+  - `--estimate <value>` — New time estimate, in hours (zero or positive)
+  - `--list <value>` — Move the task to a task list of its project: a numeric list id, or a list name matched exactly, ignoring case
+  - `--json` — Print curated minified JSON write result for agent/LLM consumption
+  - `--instance <value>` — Force a named instance
+  - e.g. `ac task set 665/75159 --status completed`
+- `ac task attach [task_ref]` — Attach local files directly to a task _(mutating: changes ActiveCollab or local files; needs network, fs, exec:git)_
+  - `--attach <value>` (required) — A local file to attach; repeat for more files. All upload or none is attached
+  - `--json` — Print curated minified JSON write result for agent/LLM consumption
+  - `--instance <value>` — Force a named instance
+  - e.g. `ac task attach 665/75159 --attach ./report.pdf`
+- `ac skill [name]` — Print an embedded agent skill (ac skill list | ac skill <name>)
+  - e.g. `ac skill list`
+- `ac mcp` — Serve the CLI as MCP tools over stdio (ac_read, ac_write, ac_download_attachments) _(mutating: changes ActiveCollab or local files; needs network, fs, exec:git)_
+  - e.g. `ac mcp`
+- `ac schema` — Print the machine-readable contract of this CLI: commands, flags, exit codes and output schemas
+  - e.g. `ac schema`
+- `ac self-update` — Replace this binary with the latest GitHub release for its platform _(mutating: changes ActiveCollab or local files; needs network, fs)_
+  - `--check` — Only report whether a newer release exists; download and replace nothing
+  - `--json` — Print the result as one JSON line: the running version, the latest and whether it updated
+  - e.g. `ac self-update`
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | SUCCESS |
+| 1 | ERROR |
+| 2 | INVALID_USAGE |

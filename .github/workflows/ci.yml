@@ -38,6 +38,14 @@ jobs:
             echo "origin/${BASE_REF} has no contract/schema.json yet; nothing to compare."
           fi
 
+      - name: Agent skill matches its header and the contract
+        # The committed SKILL.md must be exactly header.md plus the command index
+        # generated from contract/schema.json. On a stale file, run the generator
+        # without --check (or `make contract`) and commit the result. It builds nothing.
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -I -m unittest discover -s tools/cli-contract -p 'test_gen_skill.py'
+          python3 -I tools/cli-contract/gen_skill.py --schema contract/schema.json --header .claude/skills/active-collab/header.md --out .claude/skills/active-collab/SKILL.md --check
+
       - name: Install the pinned Rust toolchain
         run: rustup toolchain install
 

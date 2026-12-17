@@ -45,6 +45,7 @@ Two facts make a better design possible:
 
 ## Decision
 
+
 **The `ac` binary is the single source of truth for the agent skill, exposed
 through a new `ac skill` command. Per-harness files are thin pointers to it, not
 copies of the contract.**
@@ -87,6 +88,19 @@ copies of the contract.**
    The stub text is single-homed inside `install-skill.sh` (heredoc per format), so
    the pointer wording also has one home. The installer targets the current
    directory for repo-local install and honours a `--dir` override.
+
+5. **The skill's reference part is generated from the command contract.** The
+   canonical `.claude/skills/active-collab/SKILL.md` is built, not hand-edited:
+   `tools/cli-contract/gen_skill.py` writes the hand-written
+   `.claude/skills/active-collab/header.md` (frontmatter and the prose on MCP, the
+   `ref`, the `--json` schemas, comments and task creation) followed by a command
+   index generated from `contract/schema.json`: every command with its arguments,
+   flags (a `<value>` placeholder and default where they apply), first example, a
+   mutating tag and its requirements, then the exit codes. The `check` CI job runs the
+   generator with `--check` and fails when the committed file differs; `make contract`
+   regenerates it with the snapshots. This keeps item 2's single home, since the binary
+   still embeds that one file, and removes the hand-kept flag table that could drift from
+   the CLI ([issue 0112](/issues/0112-export-the-ac-contract-with-ac-schema-and-fail-ci-on-breaking-drift.md)).
 
 ## Alternatives considered
 

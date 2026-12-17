@@ -23,6 +23,10 @@ version numbers are a separate line and do not continue into the Rust crate
   examples, and the root help lists the exit codes. The contract and the MCP
   tool list are committed under `contract/`, and a pull request that breaks the
   contract without a version bump fails CI.
+- The `active-collab` agent skill's command reference (every command with its
+  arguments, flags, defaults, first example, and the exit codes) is generated
+  from the command contract, so it lists every command and flag `ac` has, and
+  CI fails when the committed skill falls out of date.
 - `ac task create --project <id> --name <name>` creates a task, with an optional
   `--body` (plain text, raw with `--html`, stdin with `-`), `--list`, `--assignee`
   and `--estimate`. `--json` prints the new task's `ref`, ids and `url`.

@@ -153,7 +153,10 @@ flowchart TD
   [BDR 0031](/bdr/0031-ac-skill-command.md)): the `ac skill` command reads a pure,
   network-free `src/commands/skill.rs` registry whose `active-collab` body is
   `include_str!`-embedded from the **one** canonical `.claude/skills/active-collab/SKILL.md`
-  (the same file Claude Code, OpenCode, and pi read natively) — so the `--json` contract
+  (the same file Claude Code, OpenCode, and pi read natively). That file is generated:
+  `tools/cli-contract/gen_skill.py` writes the hand-written `header.md` followed by a
+  command index built from `contract/schema.json`, and the `check` CI job runs it with
+  `--check` — so the `--json` contract
   ([ADR 0011](/adr/0011-agent-json-output-contract.md)) has a single home. Every other
   harness (Codex, Copilot, Cursor) integrates via a thin stub that defers to
   `ac skill active-collab` rather than copying the contract, written at each harness's path by
