@@ -3,7 +3,6 @@ use crate::config::Config;
 use crate::i18n::set_language;
 use crate::render;
 use crate::store::Store;
-use std::sync::Mutex;
 use tempfile::TempDir;
 use wiremock::matchers::{body_json, header, method, path, path_regex};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -14,8 +13,6 @@ fn mine_outcome_code(outcome: MineOutcome) -> i32 {
         MineOutcome::TuiLaunch { .. } => panic!("expected Done, got TuiLaunch"),
     }
 }
-
-static LANG_MUTEX: Mutex<()> = Mutex::new(());
 
 fn make_store() -> (TempDir, Store) {
     let dir = TempDir::new().unwrap();
@@ -2733,11 +2730,9 @@ fn setup_list_empty_emits_pt_br_message_when_language_is_pt_br() {
     let repo = InstanceRepository::new(store.conn());
     let mut out = Vec::new();
 
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("pt_BR");
     let code = setup_list(&repo, &mut out);
     set_language("en");
-    drop(_guard);
 
     assert_eq!(code, 0);
     let s = output_str(&out);
@@ -4039,11 +4034,9 @@ async fn comment_core_html_flag_401_prints_reauth_message() {
 // i18n — message resolves through t(); pt-BR maps to translated string
 #[test]
 fn reauth_message_resolves_in_pt_br() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("pt_BR");
     let msg = crate::i18n::t("Token invalid or revoked — run `ac setup add` to re-authenticate.");
     set_language("en");
-    drop(_guard);
 
     assert!(
         msg.contains("reautenticar"),
@@ -4057,10 +4050,8 @@ fn reauth_message_resolves_in_pt_br() {
 
 #[test]
 fn reauth_message_english_key_is_identity() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("en");
     let msg = crate::i18n::t("Token invalid or revoked — run `ac setup add` to re-authenticate.");
-    drop(_guard);
 
     assert_eq!(
         msg, "Token invalid or revoked — run `ac setup add` to re-authenticate.",
@@ -4831,10 +4822,8 @@ struct CoreRun {
     requests: usize,
 }
 
-/// Runs `f` to completion in English: the lock keeps tests that switch language
-/// from interleaving, and the guard lives outside the async body.
+/// Runs `f` to completion in English.
 fn run_in_english<F: std::future::Future<Output = CoreRun>>(f: F) -> CoreRun {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("en");
     tokio::runtime::Builder::new_current_thread()
         .enable_all()

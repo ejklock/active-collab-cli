@@ -8,10 +8,6 @@ use crate::tui::theme;
 use ratatui::{backend::TestBackend, layout::Rect, Terminal};
 use serde_json::json;
 use std::collections::HashMap;
-use std::sync::Mutex;
-
-/// Serialize tests that change the global display language.
-static LANG_MUTEX: Mutex<()> = Mutex::new(());
 
 fn make_instance(name: &str, email: &str) -> Instance {
     Instance {
@@ -286,7 +282,6 @@ fn build_and_render_detail_with_assets(
 // Header shows "Projeto" (pt-BR) and NOT "Tarefas".
 #[test]
 fn draw_projects_single_name_column_no_task_count() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("pt_BR");
     let groups = make_groups(&["My Project"]);
     let buf = render_projects_to_buf(&groups, 0, 80, 10);
@@ -306,7 +301,6 @@ fn draw_projects_single_name_column_no_task_count() {
 // The card content line begins with '#<task_number>' and includes the task name.
 #[test]
 fn draw_tasks_card_layout_no_nome_header_has_bordered_card() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("pt_BR");
     let tasks = make_tasks(&["My Task"]);
     let buf = render_tasks_to_buf(&tasks, 0, 80, 10);
@@ -339,7 +333,6 @@ fn draw_tasks_card_layout_no_nome_header_has_bordered_card() {
 // The title uses format!(" {} ", t("Projects")) — spaces are added by format, not by the key.
 #[test]
 fn draw_projects_title_renders_in_pt_br() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("pt_BR");
     let groups = make_groups(&["A Project"]);
     let buf = render_projects_to_buf(&groups, 0, 80, 10);
@@ -355,7 +348,6 @@ fn draw_projects_title_renders_in_pt_br() {
 // mine_model sets project_name = t("My Tasks"); draw_tasks shows it as the window title.
 #[test]
 fn draw_my_tasks_title_renders_in_pt_br() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("pt_BR");
     let title = crate::i18n::t("My Tasks");
     let tasks = make_tasks(&["A Task"]);
@@ -500,7 +492,6 @@ fn draw_tasks_no_ellipsis_on_narrow_terminal() {
 
 #[test]
 fn draw_projects_at_width_40_does_not_panic() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("pt_BR");
     let groups = make_groups(&["Short Project"]);
     let buf = render_projects_to_buf(&groups, 0, 40, 10);
@@ -675,7 +666,6 @@ fn draw_projects_selection_symbol_absent_on_non_selected_rows() {
 // V1-A1: Projects header is a single column — no 'Tarefas' (Tasks) column.
 #[test]
 fn draw_projects_header_row_present() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("pt_BR");
     let groups = make_groups(&["My Project"]);
     let buf = render_projects_to_buf(&groups, 0, 80, 10);
@@ -810,7 +800,6 @@ fn draw_detail_no_panic_at_wide_width() {
 
 #[test]
 fn draw_detail_with_assets_renders_panel_and_asset_names() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("en");
     let attachments = &[
         ("report.pdf", "https://example.com/report.pdf"),
@@ -1091,7 +1080,6 @@ mod view_size_guard {
     #[test]
     fn viewport_below_threshold_renders_only_too_small_message() {
         use crate::i18n::set_language;
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let backend = TestBackend::new(20, 5);
         let mut terminal = Terminal::new(backend).unwrap();
@@ -1118,7 +1106,6 @@ mod view_size_guard {
     #[test]
     fn viewport_at_or_above_threshold_renders_normal_screen_without_guard_message() {
         use crate::i18n::set_language;
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let backend = TestBackend::new(80, 24);
         let mut terminal = Terminal::new(backend).unwrap();
@@ -1201,7 +1188,6 @@ fn draw_tasks_single_line_card_height_is_five_rows() {
 // Expected label contains the count and the 'Vence em' prefix (pt-BR).
 #[test]
 fn draw_tasks_due_line_shows_relative_due_text() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("pt_BR");
     let task = TaskRow {
         task_id: 1,
@@ -1346,7 +1332,6 @@ fn draw_tasks_near_due_task_due_cells_carry_yellow_fg() {
 // a task with no due_on shows 'sem data' on line 2 with neither red nor yellow fg.
 #[test]
 fn draw_tasks_no_due_shows_sem_data_with_default_style() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("pt_BR");
     let task = TaskRow {
         task_id: 1,
@@ -1483,7 +1468,6 @@ fn draw_tasks_selected_card_due_line_keeps_color_on_selection_bg() {
 // '<relative due> · <project name>'. Verified against the REAL TestBackend buffer.
 #[test]
 fn draw_tasks_due_line_with_project_name_shows_due_separator_project() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("pt_BR");
     let task = TaskRow {
         task_id: 1,
@@ -1636,7 +1620,6 @@ fn draw_tasks_due_line_project_portion_has_default_style_not_due_color() {
 // with NO trailing ' · ' separator (graceful cold-cache degrade).
 #[test]
 fn draw_tasks_due_line_without_project_name_shows_no_separator() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("pt_BR");
     let task = TaskRow {
         task_id: 1,
@@ -1715,7 +1698,6 @@ fn draw_projects_wide_terminal_short_name_no_ellipsis() {
 // V1-A1: Projects renders single-column header — no 'Instance' column.
 #[test]
 fn draw_projects_renders_single_column_header() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("pt_BR");
     let groups = make_groups_with_instance(&[("Acme Corp", "prod-inst")]);
     let buf = render_projects_to_buf(&groups, 0, 80, 10);
@@ -1915,7 +1897,6 @@ fn build_detail_lines_reflow_at_different_widths_changes_output() {
 // their own panel this count would increase and the test would fail.
 #[test]
 fn draw_detail_renders_single_global_content_block() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("en");
     let task = json!({
         "name": "Test Task",
@@ -1962,7 +1943,6 @@ fn draw_detail_renders_single_global_content_block() {
 // The title appears exactly once (via the row), not as a separate floating header.
 #[test]
 fn draw_detail_title_row_present_after_task_row_in_details_panel() {
-    let _guard = LANG_MUTEX.lock().unwrap();
     set_language("en");
     let task = json!({
         "name": "OSV-Scanner",
@@ -2472,7 +2452,6 @@ fn view_multi_instance_header_shows_extra_suffix() {
 // U5a-A3: too-small guard still suppresses header+footer at sub-minimum sizes.
 #[test]
 fn view_too_small_suppresses_header_and_footer() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("en");
     use crate::tui::model::{Model, Screen};
     use crate::tui::view::view;
@@ -3195,7 +3174,6 @@ mod footer_refresh_hint {
     // and does NOT show any 'Updated at' text.
     #[test]
     fn projects_footer_shows_refresh_token_in_en_when_last_loaded_none() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = projects_model_with_last_loaded(None);
         let content = render_model(&model);
@@ -3213,7 +3191,6 @@ mod footer_refresh_hint {
     // R1-A1: footer on a Projects screen (last_loaded=None) shows 'r atualizar' in pt_BR.
     #[test]
     fn projects_footer_shows_refresh_token_in_pt_br_when_last_loaded_none() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = projects_model_with_last_loaded(None);
         let content = render_model(&model);
@@ -3231,7 +3208,6 @@ mod footer_refresh_hint {
     // R1-A1: footer on a Detail screen without assets shows 'r refresh'.
     #[test]
     fn detail_footer_without_assets_shows_refresh_token() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = Model {
             stack: vec![Screen::Detail {
@@ -3277,7 +3253,6 @@ mod footer_refresh_hint {
     #[test]
     fn detail_footer_with_assets_shows_refresh_token() {
         use crate::render::Asset;
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = Model {
             stack: vec![Screen::Detail {
@@ -3326,7 +3301,6 @@ mod footer_refresh_hint {
     #[test]
     fn footer_shows_date_and_time_after_load_msg_en() {
         use crate::tui::model::update;
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = projects_model_with_last_loaded(None);
         let (model, _) = update(
@@ -3357,7 +3331,6 @@ mod footer_refresh_hint {
     #[test]
     fn footer_shows_atualizado_em_date_time_in_pt_br() {
         use crate::tui::model::update;
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = projects_model_with_last_loaded(None);
         let (model, _) = update(
@@ -3382,7 +3355,6 @@ mod footer_refresh_hint {
     // R1-A2: when last_loaded is None, no 'Updated at' or timestamp appears in the footer.
     #[test]
     fn footer_no_timestamp_text_when_last_loaded_none() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = projects_model_with_last_loaded(None);
         let content = render_model(&model);
@@ -3401,7 +3373,6 @@ mod footer_refresh_hint {
     #[test]
     fn footer_datetime_updates_after_second_load() {
         use crate::tui::model::update;
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
 
         let model = projects_model_with_last_loaded(None);
@@ -3574,7 +3545,6 @@ mod footer_refresh_hint {
     #[test]
     fn footer_shows_date_time_after_loaded_detail_msg() {
         use crate::tui::model::update;
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = Model {
             stack: vec![Screen::Detail {
@@ -3782,7 +3752,6 @@ mod v6_view {
     // V6-A5 (Sc6): V3 selection indicator ('SELEÇÃO') is gone — no longer shown.
     #[test]
     fn v3_selection_indicator_not_shown_in_footer() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = projects_model(false);
         let content = render_view(&model);
@@ -3796,7 +3765,6 @@ mod v6_view {
     // V6-A2: footer shows 'COPIADO' indicator when copied_feedback=true (pt_BR).
     #[test]
     fn footer_shows_copied_indicator_when_copied_feedback_true() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = projects_model(true);
         let content = render_view(&model);
@@ -3810,7 +3778,6 @@ mod v6_view {
     // V6-A2: footer omits 'COPIADO' indicator when copied_feedback=false.
     #[test]
     fn footer_omits_copied_indicator_when_copied_feedback_false() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = projects_model(false);
         let content = render_view(&model);
@@ -3824,7 +3791,6 @@ mod v6_view {
     // V6-A5 (Sc6): 's selection' hint no longer appears in footer — V3 removed.
     #[test]
     fn footer_hint_does_not_contain_s_selection_after_v3_removed() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = projects_model(false);
         let content = render_view(&model);
@@ -4579,8 +4545,6 @@ mod w1_chrome_wrap {
         // At width=40 the hint "↑/↓ navigate  Enter select  r refresh  Esc/b back  q quit  s selection" (72 chars)
         // and timestamp "Updated at 15/01/2024 14:30" (27 chars) do not co-fit on one 40-col line.
         // They are stacked: hint wraps across multiple lines, then timestamp below.
-        // Acquire LANG_MUTEX to prevent concurrent pt_BR tests from tainting this English-language render.
-        let _lang = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         crate::i18n::set_language("en");
         let header = Header {
             name: None,
@@ -4667,8 +4631,6 @@ mod w1_chrome_wrap {
     fn draw_detail_wrapped_asset_shows_body_and_artifacts_no_injected_name() {
         use crate::i18n::t;
 
-        // Acquire LANG_MUTEX to prevent concurrent pt_BR tests from tainting this render.
-        let _lang = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         crate::i18n::set_language("en");
         // At width=20 the inline content inner is 20-2=18, inline_content_width=18-1=17 cols.
         // "[1] ↗ " = 7 cols, label_width = 10 cols.
@@ -4755,7 +4717,6 @@ mod w1_chrome_wrap {
 fn draw_detail_assets_card_last_interior_line_is_italic_hint() {
     use crate::i18n::set_language;
     use ratatui::style::Modifier;
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("pt_BR");
 
     let width = 80u16;
@@ -5029,7 +4990,6 @@ fn footer_plan_detail_auth_error_carries_reauth_status() {
     use crate::tui::footer::plan;
     use crate::tui::model::{DetailOverlay, Screen};
 
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("en");
 
     let screen = Screen::Detail {
@@ -5664,7 +5624,6 @@ mod asset_panel_inline {
 // would increase and the test would fail.
 #[test]
 fn draw_detail_assets_inline_adds_no_extra_box() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("en");
 
     let attachments = &[("report.pdf", "https://example.com/report.pdf")];
@@ -5716,7 +5675,6 @@ fn draw_detail_empty_assets_no_inline_section() {
 // The section header is t("Artifacts") which maps to "Anexos" in pt-BR.
 #[test]
 fn draw_detail_assets_inline_ptbr_artifacts_label() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("pt_BR");
 
     let attachments = &[("relatorio.pdf", "https://example.com/relatorio.pdf")];
@@ -5748,7 +5706,6 @@ fn draw_detail_assets_inline_ptbr_artifacts_label() {
 #[test]
 fn asset_row_cells_carry_link_style_structural_not_url_detection() {
     use ratatui::style::Modifier;
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("en");
 
     // "report.pdf" contains no URL token — link color must come from the structural Link run.
@@ -5876,11 +5833,6 @@ mod compose_render {
     use std::collections::HashMap;
     use tui_textarea::TextArea;
 
-    // Reuse the file-level LANG_MUTEX (not a module-local one) so language-mutating
-    // tests in this module serialize with every other module's language-mutating
-    // tests instead of racing on the shared global i18n state.
-    use super::LANG_MUTEX;
-
     fn compose_editing(text: &str) -> Compose {
         Compose {
             kind: ComposeKind::New,
@@ -5959,7 +5911,6 @@ mod compose_render {
     // over the thread via view(); the buffer text and in-box hint appear in the modal.
     #[test]
     fn compose_active_shows_label_buffer_and_hint() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::Compose(compose_editing("hello")));
         let buf = render_via_view(&model, 80, 24);
@@ -5982,7 +5933,6 @@ mod compose_render {
     // Multiline compose buffer — both lines visible in the modal.
     #[test]
     fn compose_active_multiline_buffer_both_lines_visible() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::Compose(compose_editing(
             "line one\nline two",
@@ -6004,7 +5954,6 @@ mod compose_render {
     // and the modal hint does not appear in raw draw_detail output.
     #[test]
     fn compose_inactive_shows_no_compose_content() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::None);
         let buf = render_via_view(&model, 80, 24);
@@ -6023,7 +5972,6 @@ mod compose_render {
     // Edit compose opens modal titled 'Edit comment' pre-filled.
     #[test]
     fn compose_edit_renders_edit_title_and_prefilled_buffer() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::Compose(compose_edit_existing(
             42,
@@ -6045,7 +5993,6 @@ mod compose_render {
     // Compose active shows localized modal title.
     #[test]
     fn compose_active_shows_localized_hint_in_pt_br() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = make_detail_model(DetailOverlay::Compose(compose_editing("texto")));
         let buf = render_via_view(&model, 80, 24);
@@ -6070,7 +6017,6 @@ mod compose_render {
     #[test]
     fn compose_editor_widget_renders_visible_caret_and_current_line_highlight() {
         use ratatui::style::Modifier;
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::Compose(compose_editing("hello")));
         let buf = render_via_view(&model, 80, 24);
@@ -6106,7 +6052,6 @@ mod compose_render {
     #[test]
     fn compose_modal_backdrop_cells_carry_dim_modifier() {
         use ratatui::style::Modifier;
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::Compose(compose_editing("hi")));
         let buf = render_via_view(&model, 80, 24);
@@ -6132,7 +6077,6 @@ mod compose_render {
     // borders (which use a different style). Geometry is never assumed.
     #[test]
     fn compose_modal_renders_at_70_percent_of_frame() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::Compose(compose_editing("hello")));
         let backend = ratatui::backend::TestBackend::new(100, 40);
@@ -6198,7 +6142,6 @@ mod compose_render {
     #[test]
     fn compose_modal_backdrop_cell_carries_dim_and_surface_base_bg() {
         use ratatui::style::Modifier;
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::Compose(compose_editing("hi")));
         let buf = render_via_view(&model, 80, 24);
@@ -6234,7 +6177,6 @@ mod compose_render {
 
     #[test]
     fn picked_files_are_listed_under_the_text() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::Compose(compose_with_files(
             &["qa/report.html", "shot.png"],
@@ -6248,7 +6190,6 @@ mod compose_render {
 
     #[test]
     fn the_open_path_field_shows_what_is_typed() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::Compose(compose_with_files(
             &[],
@@ -6261,7 +6202,6 @@ mod compose_render {
 
     #[test]
     fn a_failed_upload_shows_its_reason_after_the_generic_error() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut compose = compose_with_files(&["a.txt"], None);
         compose.status = ComposeStatus::Error("cannot attach a.txt: missing".to_owned());
@@ -6278,7 +6218,6 @@ mod compose_render {
 
     #[test]
     fn a_failed_send_says_it_can_be_retried() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut compose = compose_editing("x");
         compose.status = ComposeStatus::Error("Failed to post comment".to_owned());
@@ -6295,7 +6234,6 @@ mod compose_render {
 
     #[test]
     fn a_new_comment_hint_offers_attaching_and_an_edit_does_not() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let new = buf_text(&render_via_view(
             &make_detail_model(DetailOverlay::Compose(compose_editing("x"))),
@@ -6324,8 +6262,6 @@ mod log_time_render {
     use ratatui::{backend::TestBackend, Terminal};
     use serde_json::Value;
     use std::collections::HashMap;
-
-    use super::LANG_MUTEX;
 
     fn editing_form(hours: &str, summary: &str, field: LogTimeField) -> LogTimeForm {
         LogTimeForm {
@@ -6396,7 +6332,6 @@ mod log_time_render {
     // the editing hint.
     #[test]
     fn log_time_active_shows_title_fields_and_hint() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::LogTime(editing_form(
             "1.5",
@@ -6435,7 +6370,6 @@ mod log_time_render {
     // the modal shows the Submitting status text while the form is submitting.
     #[test]
     fn log_time_submitting_shows_sending_status() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut form = editing_form("1", "", LogTimeField::Hours);
         form.status = LogTimeStatus::Submitting;
@@ -6452,7 +6386,6 @@ mod log_time_render {
     // log-time inactive — no log-time content leaks into the render.
     #[test]
     fn log_time_inactive_shows_no_log_time_content() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::None);
         let buf = render_via_view(&model, 80, 24);
@@ -6475,8 +6408,6 @@ mod estimate_edit_render {
     use ratatui::{backend::TestBackend, Terminal};
     use serde_json::Value;
     use std::collections::HashMap;
-
-    use super::LANG_MUTEX;
 
     fn editing_form(value: &str) -> EstimateForm {
         EstimateForm {
@@ -6545,7 +6476,6 @@ mod estimate_edit_render {
     // editing hint.
     #[test]
     fn estimate_edit_active_shows_title_field_and_hint() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::EstimateEdit(editing_form("4.5")));
         let buf = render_via_view(&model, 80, 24);
@@ -6572,7 +6502,6 @@ mod estimate_edit_render {
     // the modal shows the Submitting status text while the form is submitting.
     #[test]
     fn estimate_edit_submitting_shows_sending_status() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut form = editing_form("2");
         form.status = EditStatus::Submitting;
@@ -6589,7 +6518,6 @@ mod estimate_edit_render {
     // estimate-edit inactive — no estimate-edit content leaks into the render.
     #[test]
     fn estimate_edit_inactive_shows_no_estimate_content() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::None);
         let buf = render_via_view(&model, 80, 24);
@@ -6612,8 +6540,6 @@ mod status_confirm_render {
     use ratatui::{backend::TestBackend, Terminal};
     use serde_json::Value;
     use std::collections::HashMap;
-
-    use super::LANG_MUTEX;
 
     fn make_detail_model(overlay: DetailOverlay) -> Model {
         Model {
@@ -6674,7 +6600,6 @@ mod status_confirm_render {
     // completed_target=true shows the "mark as completed" prompt.
     #[test]
     fn status_confirm_targeting_completion_shows_complete_prompt() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::StatusConfirm {
             completed_target: true,
@@ -6700,7 +6625,6 @@ mod status_confirm_render {
     // completed_target=false shows the "reopen" prompt.
     #[test]
     fn status_confirm_targeting_reopen_shows_reopen_prompt() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::StatusConfirm {
             completed_target: false,
@@ -6718,7 +6642,6 @@ mod status_confirm_render {
     // the modal shows the Submitting status text while the form is submitting.
     #[test]
     fn status_confirm_submitting_shows_sending_status() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::StatusConfirm {
             completed_target: true,
@@ -6736,7 +6659,6 @@ mod status_confirm_render {
     // status-confirm inactive — no status-confirm content leaks into the render.
     #[test]
     fn status_confirm_inactive_shows_no_status_confirm_content() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::None);
         let buf = render_via_view(&model, 80, 24);
@@ -6760,8 +6682,6 @@ mod assignee_picker_render {
     use ratatui::{backend::TestBackend, Terminal};
     use serde_json::Value;
     use std::collections::HashMap;
-
-    use super::LANG_MUTEX;
 
     pub(super) fn make_detail_model(overlay: DetailOverlay) -> Model {
         Model {
@@ -6830,7 +6750,6 @@ mod assignee_picker_render {
     // the modal shows the title, every candidate name, and the navigate/confirm hint.
     #[test]
     fn assignee_picker_active_shows_title_candidates_and_hint() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::AssigneePicker {
             candidates: two_candidates(),
@@ -6862,7 +6781,6 @@ mod assignee_picker_render {
     // the highlighted row is marked distinctly from the non-selected rows.
     #[test]
     fn assignee_picker_marks_the_selected_row() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::AssigneePicker {
             candidates: two_candidates(),
@@ -6886,7 +6804,6 @@ mod assignee_picker_render {
     // an empty candidate list shows the empty-directory state.
     #[test]
     fn assignee_picker_with_no_candidates_shows_empty_state() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::AssigneePicker {
             candidates: vec![],
@@ -6906,7 +6823,6 @@ mod assignee_picker_render {
     // the modal shows the Submitting status text while the picker is submitting.
     #[test]
     fn assignee_picker_submitting_shows_sending_status() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::AssigneePicker {
             candidates: two_candidates(),
@@ -6926,7 +6842,6 @@ mod assignee_picker_render {
     // a non-empty filter renders the search line with the typed text.
     #[test]
     fn assignee_picker_shows_search_line_with_filter_text() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::AssigneePicker {
             candidates: two_candidates(),
@@ -6946,7 +6861,6 @@ mod assignee_picker_render {
     // the list shows only the filtered rows, with the selected one marked.
     #[test]
     fn assignee_picker_filters_candidates_and_marks_selection() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::AssigneePicker {
             candidates: two_candidates(),
@@ -6970,7 +6884,6 @@ mod assignee_picker_render {
     // a filter that matches nothing shows the empty-match line.
     #[test]
     fn assignee_picker_with_no_filter_matches_shows_empty_match_state() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::AssigneePicker {
             candidates: two_candidates(),
@@ -6994,7 +6907,6 @@ mod assignee_picker_render {
     // the in-modal hint describes the new keys — move, type to filter, confirm, cancel.
     #[test]
     fn assignee_picker_hint_describes_filter_keys() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::AssigneePicker {
             candidates: two_candidates(),
@@ -7022,7 +6934,6 @@ mod assignee_picker_render {
     // assignee-picker inactive — no assignee-picker content leaks into the render.
     #[test]
     fn assignee_picker_inactive_shows_no_assignee_picker_content() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::None);
         let buf = render_via_view(&model, 80, 24);
@@ -7040,7 +6951,6 @@ mod assignee_picker_render {
 
 mod task_list_picker_render {
     use super::assignee_picker_render::{buf_text, make_detail_model, render_via_view};
-    use super::LANG_MUTEX;
     use crate::i18n::set_language;
     use crate::tui::footer::hint_for_screen;
     use crate::tui::model::{DetailOverlay, EditStatus, TaskListLoad, TaskListPicker};
@@ -7062,7 +6972,6 @@ mod task_list_picker_render {
     }
 
     fn rendered(picker: TaskListPicker, width: u16) -> String {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::TaskListPicker(picker));
         buf_text(&render_via_view(&model, width, 24))
@@ -7102,7 +7011,6 @@ mod task_list_picker_render {
 
     #[test]
     fn task_list_picker_render_hint_names_only_escape_in_portuguese_while_loading() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = make_detail_model(DetailOverlay::TaskListPicker(picker(
             TaskListLoad::Loading,
@@ -7158,7 +7066,6 @@ mod task_list_picker_render {
 
     #[test]
     fn task_list_picker_render_leaves_the_footer_to_the_modal() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::TaskListPicker(picker(
             TaskListLoad::Ready,
@@ -7171,7 +7078,6 @@ mod task_list_picker_render {
 
     #[test]
     fn task_list_picker_render_detail_hint_names_the_key_in_english_and_portuguese() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         let model = make_detail_model(DetailOverlay::None);
         set_language("en");
         let english = hint_for_screen(model.top().unwrap());
@@ -7184,7 +7090,6 @@ mod task_list_picker_render {
 
     #[test]
     fn task_list_picker_render_translates_its_lines_to_portuguese() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = make_detail_model(DetailOverlay::TaskListPicker(picker(
             TaskListLoad::Loading,
@@ -7278,11 +7183,6 @@ mod confirm_modal_buttons {
     use serde_json::Value;
     use std::collections::HashMap;
 
-    // Reuse the file-level LANG_MUTEX (not a module-local one) so language-mutating
-    // tests in this module serialize with every other module's language-mutating
-    // tests instead of racing on the shared global i18n state.
-    use super::LANG_MUTEX;
-
     fn make_confirm_model(comment_id: i64) -> Model {
         Model {
             stack: vec![Screen::Detail {
@@ -7349,7 +7249,6 @@ mod confirm_modal_buttons {
     #[test]
     fn confirm_modal_renders_title_and_buttons_pt_br() {
         use ratatui::style::Modifier;
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = make_confirm_model(42);
         let (buf, _) = render_confirm_buf_and_targets(&model, 80, 24);
@@ -7387,7 +7286,6 @@ mod confirm_modal_buttons {
     #[test]
     fn plain_click_on_buffer_located_confirm_button_emits_delete() {
         use crate::tui::model::{update, Msg};
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut model = make_confirm_model(77);
         model.viewport = (80, 24);
@@ -7465,7 +7363,6 @@ mod confirm_modal_buttons {
     #[test]
     fn plain_click_outside_buttons_does_not_delete_or_select() {
         use crate::tui::model::{update, Msg};
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut model = make_confirm_model(77);
         model.viewport = (80, 24);
@@ -7504,7 +7401,6 @@ mod confirm_modal_buttons {
     #[test]
     fn plain_click_on_buffer_located_cancel_button_clears_confirm() {
         use crate::tui::model::{update, Msg};
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut model = make_confirm_model(77);
         model.viewport = (80, 24);
@@ -7548,11 +7444,6 @@ mod yes_no_confirm_labels {
     use ratatui::{backend::TestBackend, Terminal};
     use serde_json::Value;
     use std::collections::HashMap;
-
-    // Reuse the file-level LANG_MUTEX (not a module-local one) so language-mutating
-    // tests in this module serialize with every other module's language-mutating
-    // tests instead of racing on the shared global i18n state.
-    use super::LANG_MUTEX;
 
     fn make_confirm_model(comment_id: i64) -> Model {
         Model {
@@ -7619,7 +7510,6 @@ mod yes_no_confirm_labels {
     // asserted against the real rendered TestBackend buffer.
     #[test]
     fn confirm_modal_hint_row_shows_sim_and_nao_in_pt_br() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = make_confirm_model(42);
         let (buf, _) = render_and_collect(&model, 80, 24);
@@ -7646,7 +7536,6 @@ mod yes_no_confirm_labels {
     // in English locale the hint row shows [Yes] and [No].
     #[test]
     fn confirm_modal_hint_row_shows_yes_and_no_in_english() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_confirm_model(42);
         let (buf, _) = render_and_collect(&model, 80, 24);
@@ -7666,7 +7555,6 @@ mod yes_no_confirm_labels {
     // Swapping the targets would break this test (mutation floor).
     #[test]
     fn sim_target_is_confirm_and_nao_target_is_cancel() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = make_confirm_model(55);
         let (buf, btn_targets) = render_and_collect(&model, 80, 24);
@@ -7726,7 +7614,6 @@ mod yes_no_confirm_labels {
     #[test]
     fn click_sim_dispatches_delete_click_nao_dispatches_cancel() {
         use crate::tui::model::{update, Cmd, Msg};
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut model = make_confirm_model(99);
         model.viewport = (80, 24);
@@ -7798,7 +7685,6 @@ mod yes_no_confirm_labels {
     #[test]
     fn confirm_msg_confirms_and_cancel_msg_cancels_in_confirm_modal() {
         use crate::tui::model::{update, Cmd, Msg};
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
 
         let mut model_confirm = make_confirm_model(33);
@@ -7839,8 +7725,6 @@ mod yes_no_confirm_labels {
     //            t("No") resolves to "Não" in pt-BR and "No" in English (identity).
     #[test]
     fn i18n_yes_no_keys_resolve_correctly() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
-
         set_language("pt_BR");
         assert_eq!(t("Yes"), "Sim", "pt-BR: t(\"Yes\") must be \"Sim\"");
         assert_eq!(t("No"), "N\u{00e3}o", "pt-BR: t(\"No\") must be \"Não\"");
@@ -8340,7 +8224,6 @@ mod contextual_footer {
     // browsing mode shows the browse hint.
     #[test]
     fn detail_footer_browsing_mode_shows_browse_hint() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_detail_model(DetailOverlay::None, None, vec![], None, false);
         set_language("en");
@@ -8380,7 +8263,6 @@ mod contextual_footer {
     fn detail_hint_browsing_mode_contains_assignee_affordance() {
         use crate::tui::footer::hint_for_screen;
         use crate::tui::model::Screen;
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = Screen::Detail {
             instance: "inst".into(),
@@ -8415,7 +8297,6 @@ mod contextual_footer {
     // the browse hint — the modal owns its own hint (one-home rule, mirrors compose).
     #[test]
     fn detail_footer_logging_time_mode_shows_browse_hint() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_detail_model(
             DetailOverlay::LogTime(editing_log_time()),
@@ -8440,7 +8321,6 @@ mod contextual_footer {
     // the browse hint — the modal owns its own hint (one-home rule, mirrors log time).
     #[test]
     fn detail_footer_estimate_edit_mode_shows_browse_hint() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_detail_model(
             DetailOverlay::EstimateEdit(EstimateForm {
@@ -8468,7 +8348,6 @@ mod contextual_footer {
     // the browse hint — the modal owns its own hint (one-home rule, mirrors estimate).
     #[test]
     fn detail_footer_status_confirm_mode_shows_browse_hint() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_detail_model(
             DetailOverlay::StatusConfirm {
@@ -8496,7 +8375,6 @@ mod contextual_footer {
     // the browse hint — the modal owns its own hint (one-home rule, mirrors status).
     #[test]
     fn detail_footer_assignee_picker_mode_shows_browse_hint() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_detail_model(
             DetailOverlay::AssigneePicker {
@@ -8523,7 +8401,6 @@ mod contextual_footer {
     // Ctrl+S/Esc hint appears inside the modal box, NOT in the footer.
     #[test]
     fn detail_footer_composing_mode_shows_compose_hint() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_detail_model(
             DetailOverlay::Compose(editing_compose()),
@@ -8548,7 +8425,6 @@ mod contextual_footer {
     // The modal owns its confirm buttons; the footer shows the browse hint behind the dim.
     #[test]
     fn detail_footer_confirm_delete_mode_shows_confirm_hint() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_detail_model(
             DetailOverlay::ConfirmDelete { comment_id: 10 },
@@ -8578,7 +8454,6 @@ mod contextual_footer {
     // own-comment-focused mode shows the own-focused hint.
     #[test]
     fn detail_footer_own_comment_focused_shows_own_focused_hint() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let comments = vec![own_comment(42)];
         let buf = render_detail_model(DetailOverlay::None, Some(0), comments, Some(42), false);
@@ -8601,7 +8476,6 @@ mod contextual_footer {
     // focused on OTHER user's comment → browsing hint (not own-focused).
     #[test]
     fn detail_footer_other_comment_focused_shows_browse_hint() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let comments = vec![other_comment()];
         let buf = render_detail_model(DetailOverlay::None, Some(0), comments, Some(42), false);
@@ -8621,7 +8495,6 @@ mod contextual_footer {
     // Browse shows j/k move, modal frame adds the compose overlay (Ctrl+S in modal).
     #[test]
     fn detail_footer_hint_switches_when_mode_changes() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf_composing = render_detail_model(
             DetailOverlay::Compose(editing_compose()),
@@ -8652,7 +8525,6 @@ mod contextual_footer {
     // when Submitting (rendered by view() which includes the modal overlay).
     #[test]
     fn detail_footer_status_row_shows_enviando_when_submitting() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let buf = render_detail_model(
             DetailOverlay::Compose(submitting_compose()),
@@ -8672,7 +8544,6 @@ mod contextual_footer {
     // Localized error appears in the compose modal when Error.
     #[test]
     fn detail_footer_status_row_shows_error_when_compose_error() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let buf = render_detail_model(
             DetailOverlay::Compose(error_compose("network failure")),
@@ -8692,7 +8563,6 @@ mod contextual_footer {
     // status row shows 'Copiado ✓' when copied_feedback is set.
     #[test]
     fn detail_footer_status_row_shows_copiado_when_copied_feedback() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let buf = render_detail_model(DetailOverlay::None, None, vec![], None, true);
         set_language("en");
@@ -8706,7 +8576,6 @@ mod contextual_footer {
     // status row is blank when idle (no compose, no copied_feedback).
     #[test]
     fn detail_footer_status_row_is_blank_when_idle() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_detail_model(DetailOverlay::None, None, vec![], None, false);
         set_language("en");
@@ -8733,7 +8602,6 @@ mod contextual_footer {
     // shows the browse hint (footer height is unchanged by compose status).
     #[test]
     fn detail_footer_height_increases_by_one_when_status_present() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let buf_submitting = render_detail_model(
             DetailOverlay::Compose(submitting_compose()),
@@ -8835,7 +8703,6 @@ mod contextual_footer {
     // all new footer/status strings resolve through i18n::t() in pt-BR.
     #[test]
     fn detail_footer_pt_br_browsing_hint_shows_portuguese() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let buf = render_detail_model(DetailOverlay::None, None, vec![], None, false);
         set_language("en");
@@ -8936,7 +8803,6 @@ mod confirm_modal_render {
     // the title "Delete comment?" (or pt-BR equivalent).
     #[test]
     fn confirm_modal_renders_dim_backdrop_and_title() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_with_confirm(Some(42));
         let content = buf_to_string(&buf);
@@ -8962,7 +8828,6 @@ mod confirm_modal_render {
     // confirm modal title is translated.
     #[test]
     fn confirm_modal_title_translates_to_pt_br() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let buf = render_with_confirm(Some(42));
         set_language("en");
@@ -8976,7 +8841,6 @@ mod confirm_modal_render {
     // when confirm_delete is None, the modal is absent (no DIM backdrop).
     #[test]
     fn no_confirm_modal_when_confirm_delete_none() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_with_confirm(None);
         let content = buf_to_string(&buf);
@@ -9004,7 +8868,6 @@ mod confirm_modal_render {
     // modal), but the comment card body lines do NOT carry them as inline affordance tokens.
     #[test]
     fn confirm_buttons_in_modal_not_inline_in_card() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let buf = render_with_confirm(Some(42));
         set_language("en");
@@ -9026,7 +8889,6 @@ mod confirm_modal_render {
     // footer does NOT show the confirm hint when modal is open.
     #[test]
     fn footer_does_not_show_confirm_hint_when_modal_open() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_with_confirm(Some(42));
         let area = buf.area();
@@ -9044,7 +8906,6 @@ mod confirm_modal_render {
     // Confirm modal shows [Yes]/[No] button labels inside the modal.
     #[test]
     fn confirm_modal_shows_button_labels() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let buf = render_with_confirm(Some(42));
         let content = buf_to_string(&buf);
@@ -9223,7 +9084,6 @@ fn ctrl_click_on_editar_cell_opens_compose_edit_regression() {
     use serde_json::json;
     use std::collections::HashMap;
 
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("en");
 
     let width: u16 = 82;
@@ -9435,7 +9295,6 @@ mod auth_error_render {
     // line shows the re-auth message.
     #[test]
     fn detail_load_401_sets_auth_error_and_renders_reauth_message() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = initial_detail_model();
         let (model, _) = update(model, Msg::LoadedDetail(make_detail_load(true)));
@@ -9457,7 +9316,6 @@ mod auth_error_render {
     // A 200 detail-load does not set auth_error.
     #[test]
     fn detail_load_200_does_not_set_auth_error() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = initial_detail_model();
         let (model, _) = update(model, Msg::LoadedDetail(make_detail_load(false)));
@@ -9475,7 +9333,6 @@ mod auth_error_render {
     // Msg::AuthExpired sets auth_error and retains the compose editor content.
     #[test]
     fn auth_expired_sets_auth_error_retains_compose_editor() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let compose = Compose {
             kind: ComposeKind::New,
@@ -9510,7 +9367,6 @@ mod auth_error_render {
     // which is distinct from the generic write-error copy.
     #[test]
     fn auth_expired_renders_reauth_message_not_generic_error() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(true, DetailOverlay::None);
         let buf = render_model(&model);
@@ -9528,7 +9384,6 @@ mod auth_error_render {
     // A subsequent 200 detail load clears auth_error.
     #[test]
     fn subsequent_200_load_clears_auth_error() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = initial_detail_model();
         let (model, _) = update(model, Msg::LoadedDetail(make_detail_load(true)));
@@ -9560,7 +9415,6 @@ mod auth_error_render {
     // Under pt-BR locale the status line renders the pt-BR translation.
     #[test]
     fn auth_error_renders_pt_br_translation() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let model = make_detail_model(true, DetailOverlay::None);
         let buf = render_model(&model);
@@ -9580,7 +9434,6 @@ mod auth_error_render {
     // the source string unchanged when the locale is English.
     #[test]
     fn auth_error_english_key_is_identity() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let translated = crate::i18n::t(AUTH_ERR_EN);
         assert_eq!(
@@ -9593,7 +9446,6 @@ mod auth_error_render {
     // (auth_error priority > compose presence).
     #[test]
     fn auth_error_takes_priority_over_compose_absence_in_status_line() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(true, DetailOverlay::None);
         let buf = render_model(&model);
@@ -9612,7 +9464,6 @@ mod auth_error_render {
     // must cause the re-auth message to disappear — proves the assertion is real.
     #[test]
     fn no_auth_error_means_no_reauth_message_in_status_line() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(false, DetailOverlay::None);
         let buf = render_model(&model);
@@ -9995,11 +9846,6 @@ mod image_viewer_render {
     use serde_json::Value;
     use std::collections::HashMap;
 
-    // Reuse the file-level LANG_MUTEX (not a module-local one) so language-mutating
-    // tests in this module serialize with every other module's language-mutating
-    // tests instead of racing on the shared global i18n state.
-    use super::LANG_MUTEX;
-
     fn make_detail_model(overlay: DetailOverlay) -> Model {
         Model {
             stack: vec![Screen::Detail {
@@ -10060,7 +9906,6 @@ mod image_viewer_render {
     // filename over the backdrop.
     #[test]
     fn loading_viewer_shows_placeholder_and_filename() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::ImageViewer {
             asset: ImageAssetRef {
@@ -10085,7 +9930,6 @@ mod image_viewer_render {
     // A3: Error(reason) renders the failure message instead of the loading placeholder.
     #[test]
     fn error_viewer_shows_failure_message() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::ImageViewer {
             asset: ImageAssetRef {
@@ -10110,7 +9954,6 @@ mod image_viewer_render {
     // A3: the dim backdrop (Modifier::DIM) is present while the viewer is open.
     #[test]
     fn open_viewer_backdrop_carries_dim_modifier() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::ImageViewer {
             asset: ImageAssetRef {
@@ -10141,7 +9984,6 @@ mod image_viewer_render {
     // The image viewer box must clear that ceiling by a wide margin.
     #[test]
     fn viewer_box_is_near_full_not_seventy_percent() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = make_detail_model(DetailOverlay::ImageViewer {
             asset: ImageAssetRef {
@@ -10531,8 +10373,6 @@ mod report_render {
     use crate::tui::view::{render_report_modal, view};
     use ratatui::{backend::TestBackend, Terminal};
 
-    use super::LANG_MUTEX;
-
     const MODAL_HINT: &str = "Enter export";
 
     fn form() -> ReportForm {
@@ -10584,7 +10424,6 @@ mod report_render {
 
     #[test]
     fn report_render_open_modal_shows_title_instance_options_format_and_range() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let text = render_modal_text(&form());
         for needle in [
@@ -10605,7 +10444,6 @@ mod report_render {
 
     #[test]
     fn report_render_preset_range_follows_the_selected_period() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut f = form();
         f.period = ReportPeriodChoice::Biweekly;
@@ -10617,7 +10455,6 @@ mod report_render {
 
     #[test]
     fn report_render_custom_shows_start_and_end_with_the_focused_one_marked() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut f = form();
         f.period = ReportPeriodChoice::Custom;
@@ -10635,7 +10472,6 @@ mod report_render {
 
     #[test]
     fn report_render_shows_exporting_success_and_error_statuses() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut f = form();
         f.status = ReportStatus::Exporting;
@@ -10653,7 +10489,6 @@ mod report_render {
 
     #[test]
     fn report_render_pt_br_translates_the_period_options() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let mut f = form();
         f.period = ReportPeriodChoice::Custom;
@@ -10666,7 +10501,6 @@ mod report_render {
 
     #[test]
     fn report_render_browse_footer_advertises_h_and_the_modal_owns_its_hint() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let closed = render_view_text(&browse_model(None));
         assert!(closed.contains("H report"), "{closed}");
@@ -10705,7 +10539,6 @@ fn mine_hours_task(
 
 #[test]
 fn mine_hours_display_card_shows_estimate_week_and_total() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("en");
     let task = mine_hours_task(Some(4.0), Some(1.5), Some(7.25));
     let content = buf_to_string(&render_tasks_to_buf(&[task], 0, 80, 10));
@@ -10716,7 +10549,6 @@ fn mine_hours_display_card_shows_estimate_week_and_total() {
 
 #[test]
 fn mine_hours_display_card_marks_unknown_values_with_a_dash() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("en");
     let task = mine_hours_task(None, None, None);
     let content = buf_to_string(&render_tasks_to_buf(&[task], 0, 80, 10));
@@ -10727,7 +10559,6 @@ fn mine_hours_display_card_marks_unknown_values_with_a_dash() {
 
 #[test]
 fn mine_hours_display_card_labels_are_translated_in_pt_br() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("pt_BR");
     let task = mine_hours_task(Some(4.0), Some(1.5), Some(7.25));
     let content = buf_to_string(&render_tasks_to_buf(&[task], 0, 80, 10));
@@ -10739,7 +10570,6 @@ fn mine_hours_display_card_labels_are_translated_in_pt_br() {
 
 #[test]
 fn mine_hours_display_card_keeps_name_and_due_text_at_40_and_120_columns() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("en");
     let (due_text, _) = crate::tui::model::relative_due(Some("2025-06-17"), today_fixed());
     for width in [40u16, 120] {
@@ -10782,7 +10612,7 @@ fn mine_hours_display_card_is_five_rows_tall() {
 }
 
 mod mine_bucket_drawing {
-    use super::{buf_to_string, set_language, LANG_MUTEX};
+    use super::{buf_to_string, set_language};
     use crate::render::MineTableRow;
     use crate::tui::model::{init_mine_on, update, Header, Model, Msg, Screen};
     use crate::tui::screens::draw_tasks;
@@ -10865,7 +10695,6 @@ mod mine_bucket_drawing {
 
     #[test]
     fn mine_reload_on_a_later_day_renders_the_overdue_header_and_due_text() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let rows = || vec![row(1, Some("2026-11-11"), None, None)];
         let mut model = mine(rows(), 100, 30);
@@ -10884,7 +10713,6 @@ mod mine_bucket_drawing {
 
     #[test]
     fn mine_reload_on_the_same_day_renders_the_same_headers_and_due_text() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let rows = || vec![row(1, Some("2026-11-11"), None, None)];
         let model = mine(rows(), 100, 30);
@@ -10897,7 +10725,6 @@ mod mine_bucket_drawing {
 
     #[test]
     fn mine_list_bucket_headers_appear_only_for_non_empty_buckets() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut model = mine(
             vec![
@@ -10917,7 +10744,6 @@ mod mine_bucket_drawing {
 
     #[test]
     fn mine_list_bucket_headers_show_dash_for_unknown_week_hours_then_the_sum() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut model = mine(vec![row(1, Some("2026-11-01"), None, Some(7.0))], 100, 30);
         let screen = draw(&mut model, 100, 30);
@@ -10941,7 +10767,6 @@ mod mine_bucket_drawing {
 
     #[test]
     fn mine_list_bucket_headers_use_the_portuguese_labels() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let mut model = mine(
             vec![
@@ -11034,7 +10859,6 @@ mod mine_bucket_drawing {
 
     #[test]
     fn mine_list_bucket_headers_keep_full_cards_without_a_fresh_height_cache() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let tasks = grouped_tasks();
         let real_w = inner_w(100);
@@ -11074,7 +10898,6 @@ mod mine_bucket_drawing {
 
     #[test]
     fn mine_list_bucket_headers_carry_the_column_header_style() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let tasks = grouped_tasks();
         let (screen, _, terminal) = draw_grouped(&tasks, &[], &[], usize::MAX, 100);
@@ -11100,7 +10923,6 @@ mod mine_bucket_drawing {
 
     #[test]
     fn mine_list_bucket_headers_are_not_drawn_on_a_browse_list() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let tasks = super::make_tasks(&["First", "Second"]);
         let mut terminal = Terminal::new(TestBackend::new(80, 20)).unwrap();
@@ -11133,7 +10955,6 @@ mod mine_bucket_drawing {
 
     #[test]
     fn mine_list_bucket_layout_click_on_a_header_row_selects_nothing() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut model = mine(
             vec![
@@ -11163,7 +10984,6 @@ mod mine_bucket_drawing {
 
     #[test]
     fn mine_list_bucket_layout_click_on_the_card_under_a_header_opens_that_task() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut model = mine(
             vec![
@@ -11255,7 +11075,6 @@ mod detail_download_footer {
     }
 
     fn rendered(download: Option<DownloadState>, auth_error: bool, copied: bool) -> String {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         screen_text(&detail(download, auth_error, copied))
     }
@@ -11285,7 +11104,6 @@ mod detail_download_footer {
 
     #[test]
     fn detail_download_footer_shows_the_whole_tilde_destination_at_80_columns() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = detail(
             Some(DownloadState::Finished(DownloadOutcome::Done {
@@ -11369,7 +11187,6 @@ mod detail_download_footer {
 
     #[test]
     fn detail_download_footer_is_translated_in_pt_br() {
-        let _guard = super::LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         let shown = |download| {
             set_language("pt_BR");
             let text = screen_text(&detail(download, false, false));
@@ -11397,7 +11214,6 @@ mod detail_download_footer {
 }
 
 mod detail_overlay_render {
-    use super::LANG_MUTEX;
     use crate::i18n::set_language;
     use crate::tui::detail_geometry::Selection;
     use crate::tui::model::{
@@ -11447,7 +11263,6 @@ mod detail_overlay_render {
     }
 
     fn render(model: &Model) -> Buffer {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut terminal = Terminal::new(TestBackend::new(WIDTH, HEIGHT)).unwrap();
         terminal
@@ -11538,7 +11353,7 @@ mod detail_overlay_render {
 }
 
 mod kanban_view_tests {
-    use super::{buf_to_string, LANG_MUTEX};
+    use super::buf_to_string;
     use crate::board::Phase;
     use crate::i18n::set_language;
     use crate::render::buckets::due_bucket;
@@ -11629,7 +11444,6 @@ mod kanban_view_tests {
 
     #[test]
     fn kanban_view_shows_four_phase_columns_with_counts_left_to_right() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&press_v(mine_model()));
         let titles = [
@@ -11656,7 +11470,6 @@ mod kanban_view_tests {
 
     #[test]
     fn kanban_view_second_toggle_restores_the_due_date_list() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let header = due_bucket(None, today()).label();
         let kanban = draw(&press_v(mine_model()));
@@ -11668,7 +11481,6 @@ mod kanban_view_tests {
 
     #[test]
     fn kanban_view_titles_follow_the_display_language() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let screen = draw(&press_v(mine_model()));
         set_language("en");
@@ -11684,7 +11496,6 @@ mod kanban_view_tests {
 
     #[test]
     fn kanban_view_marks_only_the_flagged_card() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&press_v(mine_model()));
         assert_eq!(screen.matches('⚑').count(), 1, "{screen}");
@@ -11692,7 +11503,6 @@ mod kanban_view_tests {
 
     #[test]
     fn kanban_view_key_does_nothing_on_the_browse_task_list() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut model = mine_model();
         if let Some(Screen::Tasks { due_today, .. }) = model.stack.last_mut() {
@@ -11717,7 +11527,6 @@ mod kanban_view_tests {
 
     #[test]
     fn kanban_cards_keep_the_due_date_order_within_a_column() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let rows = vec![
             MineTableRow {
@@ -11735,7 +11544,6 @@ mod kanban_view_tests {
 
     #[test]
     fn kanban_cards_show_reference_due_date_and_estimate() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let rows = vec![MineTableRow {
             due_on: Some("2026-11-28".into()),
@@ -11750,7 +11558,6 @@ mod kanban_view_tests {
 
     #[test]
     fn kanban_cards_cut_a_long_name_to_one_line() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let long = "X".repeat(80);
         let rows = vec![
@@ -11769,7 +11576,6 @@ mod kanban_view_tests {
 
     #[test]
     fn kanban_cards_empty_column_shows_only_its_title_and_zero() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&press_v(mine_model()));
         assert!(screen.contains("IN REVIEW 0"), "{screen}");
@@ -11781,7 +11587,7 @@ mod kanban_view_tests {
 }
 
 mod kanban_chrome_tests {
-    use super::{buf_to_string, LANG_MUTEX};
+    use super::buf_to_string;
     use crate::board::Phase;
     use crate::i18n::set_language;
     use crate::render::MineTableRow;
@@ -11838,7 +11644,6 @@ mod kanban_chrome_tests {
 
     #[test]
     fn kanban_hint_mine_list_footer_shows_the_way_into_the_view_modal() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&mine_model(false), 80, 24);
         assert!(screen.contains("v view"), "{screen}");
@@ -11846,7 +11651,6 @@ mod kanban_chrome_tests {
 
     #[test]
     fn kanban_hint_mine_list_footer_is_translated() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let screen = draw(&mine_model(false), 80, 24);
         set_language("en");
@@ -11856,7 +11660,6 @@ mod kanban_chrome_tests {
 
     #[test]
     fn kanban_hint_browse_task_list_footer_does_not_offer_the_kanban() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut model = mine_model(false);
         if let Some(Screen::Tasks { due_today, .. }) = model.stack.last_mut() {
@@ -11868,7 +11671,6 @@ mod kanban_chrome_tests {
 
     #[test]
     fn kanban_hint_kanban_footer_offers_the_view_modal() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&kanban(mine_model(false)), 80, 24);
         assert!(screen.contains("v view"), "{screen}");
@@ -11877,7 +11679,6 @@ mod kanban_chrome_tests {
 
     #[test]
     fn kanban_marker_shows_while_the_rows_revalidate_and_clears_after_the_load() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = kanban(mine_model(false));
         for (width, height) in [(80, 24), (120, 30)] {
@@ -11898,7 +11699,6 @@ mod kanban_chrome_tests {
 
     #[test]
     fn mine_view_values_footers_fit_eighty_columns_in_both_languages() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         for (language, quit, view) in [("pt_BR", "q sair", "v visão"), ("en", "q quit", "v view")]
         {
             set_language(language);
@@ -11915,7 +11715,6 @@ mod kanban_chrome_tests {
 
     #[test]
     fn kanban_marker_flag_survives_a_narrow_card() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = kanban(mine_model(true));
         for (width, height) in [(80, 24), (104, 30)] {
@@ -11926,7 +11725,7 @@ mod kanban_chrome_tests {
 }
 
 mod mine_refresh_frame_tests {
-    use super::{buf_to_string, LANG_MUTEX};
+    use super::buf_to_string;
     use crate::board::Phase;
     use crate::i18n::set_language;
     use crate::render::MineTableRow;
@@ -11991,7 +11790,6 @@ mod mine_refresh_frame_tests {
 
     #[test]
     fn mine_refresh_frame_list_keeps_the_rows_with_the_marker() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let settled = draw(&settled_list());
         assert!(!settled.contains('↻'), "{settled}");
@@ -12003,7 +11801,6 @@ mod mine_refresh_frame_tests {
 
     #[test]
     fn mine_refresh_frame_kanban_shows_the_columns_with_the_marker_then_clears() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let kanban = update(settled_list(), Msg::ViewModalOpen).0;
         let kanban = update(kanban, Msg::ViewModalDown).0;
@@ -12018,7 +11815,7 @@ mod mine_refresh_frame_tests {
 }
 
 mod view_modal_frame_tests {
-    use super::{buf_to_string, LANG_MUTEX};
+    use super::buf_to_string;
     use crate::board::Phase;
     use crate::i18n::set_language;
     use crate::render::MineTableRow;
@@ -12078,7 +11875,6 @@ mod view_modal_frame_tests {
 
     #[test]
     fn view_modal_opens_on_v_listing_the_three_views() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&press(mine_model(), KeyCode::Char('v')));
         for choice in ["Due-date list", "Horizontal kanban", "Vertical kanban"] {
@@ -12110,7 +11906,6 @@ mod view_modal_frame_tests {
 
     #[test]
     fn view_modal_preselects_the_current_view() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let opened = send(mine_model(), KeyCode::Char('v')).0;
         let screen = draw(&opened);
@@ -12136,7 +11931,6 @@ mod view_modal_frame_tests {
 
     #[test]
     fn view_modal_enter_applies_the_highlighted_view_and_saves_it() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let (model, cmds) = send_all(
             mine_model(),
@@ -12156,7 +11950,6 @@ mod view_modal_frame_tests {
 
     #[test]
     fn view_modal_esc_closes_without_a_change_or_a_save() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let before = draw(&mine_model());
         let (model, cmds) = send_all(
@@ -12170,7 +11963,6 @@ mod view_modal_frame_tests {
 
     #[test]
     fn view_modal_keeps_other_keys_from_the_screen_behind() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let open = send(mine_model(), KeyCode::Char('v')).0;
         let before = draw(&open);
@@ -12192,7 +11984,6 @@ mod view_modal_frame_tests {
 
     #[test]
     fn view_modal_ignores_pointer_and_scroll_messages_behind_it() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let open = send(mine_model(), KeyCode::Char('v')).0;
         let before = draw(&open);
@@ -12205,7 +11996,6 @@ mod view_modal_frame_tests {
 
     #[test]
     fn view_modal_ignores_clicks_on_the_list_card_behind_it() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let selected = |model: &Model| match model.stack.last() {
             Some(Screen::Tasks { selected, .. }) => *selected,
@@ -12256,7 +12046,6 @@ mod view_modal_frame_tests {
 
     #[test]
     fn view_modal_reads_in_portuguese() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let screen = draw(&press(mine_model(), KeyCode::Char('v')));
         set_language("en");
@@ -12272,7 +12061,6 @@ mod view_modal_frame_tests {
 
     #[test]
     fn view_modal_does_not_open_on_the_browse_task_list() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let mut model = mine_model();
         if let Some(Screen::Tasks { due_today, .. }) = model.stack.last_mut() {
@@ -12284,7 +12072,7 @@ mod view_modal_frame_tests {
 }
 
 mod kanban_vertical_frame_tests {
-    use super::{buf_to_string, LANG_MUTEX};
+    use super::buf_to_string;
     use crate::board::Phase;
     use crate::i18n::set_language;
     use crate::render::MineTableRow;
@@ -12378,7 +12166,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn kanban_vertical_frame_draws_one_header_per_phase_top_to_bottom() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&settled(vertical()), 120, 30);
         let headers = [
@@ -12397,7 +12184,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn kanban_vertical_frame_stacks_the_cards_of_a_phase_under_its_header() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&settled(vertical()), 120, 30);
         let order = [
@@ -12422,7 +12208,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn kanban_vertical_frame_empty_phase_shows_its_header_and_zero_with_no_card() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&settled(vertical()), 120, 30);
         let review = line_of(&screen, "IN REVIEW 0");
@@ -12473,7 +12258,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn vertical_boxes_carry_the_phase_title_and_count_in_the_top_border() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         for (width, height) in [(100, 30), (80, 24)] {
             let (screen, _) = boxes(width, height);
@@ -12486,7 +12270,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn vertical_boxes_separate_the_cards_with_a_dashed_line_and_no_card_corners() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let (screen, _) = boxes(100, 30);
         let lines: Vec<&str> = screen.lines().collect();
@@ -12518,7 +12301,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn vertical_boxes_draw_an_empty_phase_with_both_borders_and_no_card() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let (screen, _) = boxes(100, 30);
         let lines: Vec<&str> = screen.lines().collect();
@@ -12536,7 +12318,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn vertical_boxes_mark_the_flag_and_highlight_only_the_selected_card() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let (screen, buffer) = boxes(100, 30);
         assert_eq!(screen.matches('⚑').count(), 1, "{screen}");
@@ -12554,7 +12335,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn vertical_boxes_keep_the_selected_card_on_screen_and_cut_the_box_at_the_edge() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = (0..4).fold(settled(vertical()), |m, _| update(m, Msg::Down).0);
         let screen = draw(&model, 100, 14);
@@ -12574,7 +12354,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn kanban_vertical_frame_shows_a_long_name_at_full_width_without_an_overflow_count() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let long = "Y".repeat(70);
         let model = init_mine_in_view(
@@ -12591,7 +12370,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn kanban_vertical_frame_marks_the_flagged_card_and_the_revalidating_first_header() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let revalidating = draw(&vertical(), 120, 30);
         assert_eq!(revalidating.matches('⚑').count(), 1, "{revalidating}");
@@ -12603,7 +12381,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn kanban_vertical_frame_footer_reads_the_vertical_hints_within_eighty_columns() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         for (language, hint) in [
             (
                 "en",
@@ -12624,7 +12401,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn kanban_vertical_navigation_scrolls_to_keep_the_selected_card_drawn() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let before = draw(&settled(vertical()), 80, 12);
         assert!(before.contains("Alpha todo"), "{before}");
@@ -12637,7 +12413,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn kanban_vertical_frame_cards_are_drawn_at_the_minimum_width() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&settled(vertical()), 80, 24);
         assert!(screen.contains("Alpha todo"), "{screen}");
@@ -12668,7 +12443,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn vertical_due_line_colours_only_the_due_text() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = init_mine_in_view(
             Header::from_instances(&[], None),
@@ -12708,7 +12482,6 @@ mod kanban_vertical_frame_tests {
 
     #[test]
     fn list_due_text_counts_days_from_the_date_the_screen_was_opened() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let model = init_mine_in_view(
             Header::from_instances(&[], None),
@@ -12739,7 +12512,6 @@ mod kanban_vertical_frame_tests {
 
 #[test]
 fn vertical_due_line_leaves_the_list_frame_unchanged() {
-    let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     set_language("en");
     let mut overdue = make_tasks(&["Overdue task", "Plain task"]);
     overdue[0].due_on = Some("2025-06-10".into());
@@ -12769,7 +12541,7 @@ fn vertical_due_line_leaves_the_list_frame_unchanged() {
 }
 
 mod kanban_narrow_frame_tests {
-    use super::{buf_to_string, LANG_MUTEX};
+    use super::buf_to_string;
     use crate::board::Phase;
     use crate::i18n::set_language;
     use crate::render::MineTableRow;
@@ -12858,7 +12630,6 @@ mod kanban_narrow_frame_tests {
 
     #[test]
     fn kanban_narrow_tabs_show_the_four_titles_on_one_row_and_the_focused_column_only() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&model(MineView::KanbanHorizontal), 80);
         let titles = [
@@ -12881,7 +12652,6 @@ mod kanban_narrow_frame_tests {
 
     #[test]
     fn kanban_narrow_tabs_follow_the_language() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("pt_BR");
         let screen = draw(&model(MineView::KanbanHorizontal), 80);
         set_language("en");
@@ -12897,7 +12667,6 @@ mod kanban_narrow_frame_tests {
 
     #[test]
     fn kanban_narrow_tabs_right_arrow_switches_the_drawn_column_and_the_highlight() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let before = model(MineView::KanbanHorizontal);
         let first = buffer(&before, 80);
@@ -12922,7 +12691,6 @@ mod kanban_narrow_frame_tests {
 
     #[test]
     fn kanban_narrow_tabs_turn_into_four_columns_at_one_hundred_columns() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let narrow = draw(&model(MineView::KanbanHorizontal), 99);
         assert!(!narrow.contains("Charlie doing"), "{narrow}");
@@ -12935,7 +12703,6 @@ mod kanban_narrow_frame_tests {
 
     #[test]
     fn kanban_narrow_tabs_leave_the_vertical_kanban_unchanged() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         set_language("en");
         let screen = draw(&model(MineView::KanbanVertical), 80);
         let todo = line_index(&screen, "TO DO 2").expect("to do header");
@@ -12946,7 +12713,6 @@ mod kanban_narrow_frame_tests {
 
     #[test]
     fn kanban_footer_move_names_l_on_both_kanbans_within_eighty_columns() {
-        let _guard = LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
         for (language, view_kind, move_hint, quit_hint) in [
             ("en", MineView::KanbanHorizontal, "l move", "q quit"),
             ("en", MineView::KanbanVertical, "l move", "q quit"),
