@@ -3181,11 +3181,8 @@ fn mine_hours_cells(table: &str) -> Vec<String> {
         .collect()
 }
 
-static MINE_HOURS_LANG: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
 #[test]
 fn mine_hours_display_table_shows_estimate_week_and_total() {
-    let _guard = MINE_HOURS_LANG.lock().unwrap();
     crate::i18n::set_language("en");
     let table = render_mine_table(&[mine_hours_row(Some(4.0), Some(1.5), Some(7.25))]);
     let header = table.lines().next().unwrap();
@@ -3198,7 +3195,6 @@ fn mine_hours_display_table_shows_estimate_week_and_total() {
 
 #[test]
 fn mine_hours_display_table_marks_unknown_and_not_estimated_with_a_dash() {
-    let _guard = MINE_HOURS_LANG.lock().unwrap();
     crate::i18n::set_language("en");
     let table = render_mine_table(&[mine_hours_row(None, None, None)]);
     assert_eq!(mine_hours_cells(&table), ["–", "–", "–"]);
@@ -3208,7 +3204,6 @@ fn mine_hours_display_table_marks_unknown_and_not_estimated_with_a_dash() {
 
 #[test]
 fn mine_hours_display_table_separator_covers_the_header_in_both_languages() {
-    let _guard = MINE_HOURS_LANG.lock().unwrap();
     for lang in ["en", "pt_BR"] {
         crate::i18n::set_language(lang);
         let table = render_mine_table(&[mine_hours_row(Some(4.0), Some(1.5), Some(7.25))]);
@@ -3229,7 +3224,6 @@ fn mine_hours_display_table_separator_covers_the_header_in_both_languages() {
 
 #[test]
 fn mine_hours_display_table_header_is_translated_in_pt_br() {
-    let _guard = MINE_HOURS_LANG.lock().unwrap();
     crate::i18n::set_language("pt_BR");
     let table = render_mine_table(&[mine_hours_row(Some(4.0), Some(1.5), Some(7.25))]);
     crate::i18n::set_language("en");
@@ -3272,7 +3266,6 @@ fn bucket_today() -> chrono::NaiveDate {
 
 #[test]
 fn mine_table_buckets_show_only_the_non_empty_buckets_in_order() {
-    let _guard = MINE_HOURS_LANG.lock().unwrap();
     crate::i18n::set_language("en");
     let rows = [
         bucket_row("No date", None, None, Some(1.0), Some(2.0)),
@@ -3294,7 +3287,6 @@ fn mine_table_buckets_show_only_the_non_empty_buckets_in_order() {
 
 #[test]
 fn mine_table_buckets_show_a_dash_for_an_unknown_week_sum() {
-    let _guard = MINE_HOURS_LANG.lock().unwrap();
     crate::i18n::set_language("en");
     let rows = [
         bucket_row("A", Some("2026-11-11"), Some(1.5), None, Some(1.0)),
@@ -3309,7 +3301,6 @@ fn mine_table_buckets_show_a_dash_for_an_unknown_week_sum() {
 
 #[test]
 fn mine_table_buckets_without_rows_print_only_header_and_separator() {
-    let _guard = MINE_HOURS_LANG.lock().unwrap();
     crate::i18n::set_language("en");
     let table = render_mine_table_on(&[], bucket_today());
     assert_eq!(table.lines().count(), 2, "table: {table}");
@@ -3317,7 +3308,6 @@ fn mine_table_buckets_without_rows_print_only_header_and_separator() {
 
 #[test]
 fn mine_table_buckets_use_the_pt_br_labels() {
-    let _guard = MINE_HOURS_LANG.lock().unwrap();
     crate::i18n::set_language("pt_BR");
     let rows = [
         bucket_row("a", Some("2026-11-01"), None, None, None),
@@ -3342,7 +3332,6 @@ fn mine_table_buckets_use_the_pt_br_labels() {
 
 #[test]
 fn mine_table_buckets_strip_control_characters() {
-    let _guard = MINE_HOURS_LANG.lock().unwrap();
     crate::i18n::set_language("en");
     let rows = [bucket_row("evil\u{001b}[2J", None, None, None, None)];
     let table = render_mine_table_on(&rows, bucket_today());

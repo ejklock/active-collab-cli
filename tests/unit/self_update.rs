@@ -357,10 +357,7 @@ fn update_check_is_due_when_the_stored_value_is_not_an_integer() {
     }
 }
 
-static NOTICE_LANGUAGE: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
 fn notice_in(language: &str, latest: Option<&str>, current: &str) -> Option<String> {
-    let _guard = NOTICE_LANGUAGE.lock().unwrap_or_else(|e| e.into_inner());
     crate::i18n::set_language(language);
     let notice = update_notice_text(latest, version(current));
     crate::i18n::set_language("en");

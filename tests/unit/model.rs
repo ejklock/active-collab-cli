@@ -4084,7 +4084,6 @@ fn log_time_submit_non_numeric_hours_sets_error_and_emits_no_cmd() {
 // error and emits no Cmd; finite hours still submit.
 #[test]
 fn log_time_submit_non_finite_hours_sets_error_and_emits_no_cmd() {
-    let _guard = DUE_LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     crate::i18n::set_language("en");
     for typed in ["inf", "-inf", "+inf", "NaN", "nan", "infinity", "Infinity"] {
         let m = detail_model_for_compose("inst", 1, 1);
@@ -4493,7 +4492,6 @@ fn estimate_submit_non_numeric_value_sets_error_and_emits_no_cmd() {
 // no Cmd; finite values, zero included, still submit.
 #[test]
 fn estimate_submit_non_finite_value_sets_error_and_emits_no_cmd() {
-    let _guard = DUE_LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     crate::i18n::set_language("en");
     for typed in ["inf", "+inf", "NaN", "nan", "infinity", "Infinity"] {
         let m = detail_model_for_compose("inst", 1, 1);
@@ -11119,10 +11117,7 @@ mod vertical_cold_launch_tests {
     }
 }
 
-static DUE_LANG_MUTEX: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
 fn due_labels_in(language: &str) -> Vec<(String, DueStyle)> {
-    let _guard = DUE_LANG_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     crate::i18n::set_language(language);
     let today = chrono::NaiveDate::from_ymd_opt(2026, 11, 25).unwrap();
     let labels = [
