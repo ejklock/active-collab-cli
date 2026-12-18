@@ -909,7 +909,7 @@ mod self_update_e2e {
                     result => return result.unwrap(),
                 }
             }
-            panic!("{} stayed busy for 2 s", program.display())
+            panic!("{} stayed busy after 200 tries", program.display())
         }
 
         fn listing(&self) -> Vec<String> {

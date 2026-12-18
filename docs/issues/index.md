@@ -132,3 +132,4 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0122 — install.sh exits 1 on an interrupt instead of 128 plus the signal](0122-install-sh-exits-1-on-an-interrupt-instead-of-128-plus-the-signal.md) - closed
 * [0123 — Locale-dependent unit tests race on the global display language](0123-locale-dependent-unit-tests-race-on-the-global-display-language.md) - closed
 * [0124 — Self-update e2e tests fail with Text file busy when run in parallel](0124-self-update-e2e-tests-fail-with-text-file-busy-when-run-in-parallel.md) - closed
+* [0125 — The config tests race on the ACTIVE_COLLAB_DB environment variable](0125-the-config-tests-race-on-the-active-collab-db-environment-variable.md) - closed

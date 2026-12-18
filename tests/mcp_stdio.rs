@@ -1527,12 +1527,21 @@ async fn dependencies_are_printed_the_same_by_the_cli_and_the_mcp_read() {
 /// Runs `ac current` as if the working directory were a git checkout on
 /// `branch`, by putting a `git` stand-in that reports it first on `PATH`.
 fn current_on_branch(env: &Env, branch: &str, args: &[&str]) -> Value {
-    use std::os::unix::fs::PermissionsExt;
     let bin = env.dir.path().join("bin");
     std::fs::create_dir_all(&bin).unwrap();
     let git = bin.join("git");
-    std::fs::write(&git, format!("#!/bin/sh\necho '{branch}'\n")).unwrap();
-    std::fs::set_permissions(&git, std::fs::Permissions::from_mode(0o755)).unwrap();
+    // A child process writes the stand-in: were this process to hold its write
+    // descriptor, a child forked meanwhile by another test thread could keep it
+    // open and make `ac`'s exec of it fail with "Text file busy".
+    let written = std::process::Command::new("sh")
+        .arg("-c")
+        .arg(r#"printf '#!/bin/sh\necho '"'"'%s'"'"'\n' "$2" > "$1" && chmod 755 "$1""#)
+        .arg("sh")
+        .arg(&git)
+        .arg(branch)
+        .status()
+        .unwrap();
+    assert!(written.success(), "could not write {}", git.display());
     let path = format!(
         "{}:{}",
         bin.display(),
