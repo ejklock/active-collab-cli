@@ -1,18 +1,14 @@
 use super::*;
-use std::env;
 
 #[test]
-fn load_uses_env_var_when_set() {
-    env::set_var("ACTIVE_COLLAB_DB", "/tmp/test-override.db");
-    let cfg = load();
+fn load_uses_the_db_override_when_set() {
+    let cfg = load_with(Some("/tmp/test-override.db".to_owned()));
     assert_eq!(cfg.db_path, PathBuf::from("/tmp/test-override.db"));
-    env::remove_var("ACTIVE_COLLAB_DB");
 }
 
 #[test]
 fn load_falls_back_to_home_config_dir() {
-    env::remove_var("ACTIVE_COLLAB_DB");
-    let cfg = load();
+    let cfg = load_with(None);
     let home = dirs::home_dir().unwrap();
     let expected = home
         .join(".config")
@@ -23,7 +19,6 @@ fn load_falls_back_to_home_config_dir() {
 
 #[test]
 fn task_cache_ttl_hours_is_24() {
-    env::remove_var("ACTIVE_COLLAB_DB");
-    let cfg = load();
+    let cfg = load_with(None);
     assert_eq!(cfg.task_cache_ttl_hours, 24);
 }
