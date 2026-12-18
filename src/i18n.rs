@@ -1,9 +1,41 @@
 use std::collections::HashMap;
-use std::sync::{OnceLock, RwLock};
+use std::sync::OnceLock;
+#[cfg(not(test))]
+use std::sync::RwLock;
 
 pub const SUPPORTED: [&str; 2] = ["en", "pt_BR"];
 
+#[cfg(not(test))]
 static LANGUAGE: RwLock<String> = RwLock::new(String::new());
+
+// Test builds give every thread its own language: each test runs on its own
+// thread, so a test that switches to pt_BR cannot change what a test running
+// beside it translates.
+#[cfg(test)]
+thread_local! {
+    static LANGUAGE: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+}
+
+#[cfg(not(test))]
+fn store_language(lang: &str) {
+    let mut guard = LANGUAGE.write().expect("language lock poisoned");
+    *guard = lang.to_owned();
+}
+
+#[cfg(test)]
+fn store_language(lang: &str) {
+    LANGUAGE.with(|language| *language.borrow_mut() = lang.to_owned());
+}
+
+#[cfg(not(test))]
+fn stored_language() -> String {
+    LANGUAGE.read().expect("language lock poisoned").clone()
+}
+
+#[cfg(test)]
+fn stored_language() -> String {
+    LANGUAGE.with(|language| language.borrow().clone())
+}
 
 static CATALOG: OnceLock<HashMap<String, String>> = OnceLock::new();
 
@@ -44,20 +76,19 @@ pub fn resolve_language(env_value: Option<&str>, db_value: Option<&str>) -> Stri
     "en".to_owned()
 }
 
-/// Set the process-global display language.
+/// Set the process-global display language (per thread in test builds).
 /// Panics only if the lock is poisoned (unrecoverable).
 pub fn set_language(lang: &str) {
-    let mut guard = LANGUAGE.write().expect("language lock poisoned");
-    *guard = lang.to_owned();
+    store_language(lang);
 }
 
 /// Return the current display language code.
 pub fn current_language() -> String {
-    let guard = LANGUAGE.read().expect("language lock poisoned");
-    if guard.is_empty() {
+    let language = stored_language();
+    if language.is_empty() {
         "en".to_owned()
     } else {
-        guard.clone()
+        language
     }
 }
 

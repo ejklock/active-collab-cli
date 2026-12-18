@@ -74,6 +74,23 @@ fn set_and_current_language_round_trip() {
 }
 
 #[test]
+fn a_language_set_by_one_test_thread_does_not_reach_another() {
+    let (set_tx, set_rx) = std::sync::mpsc::channel();
+    let (seen_tx, seen_rx) = std::sync::mpsc::channel::<()>();
+    let setter = std::thread::spawn(move || {
+        set_language("pt_BR");
+        set_tx.send(()).unwrap();
+        seen_rx.recv().unwrap();
+        set_language("en");
+    });
+    set_rx.recv().unwrap();
+    let seen = (current_language(), t("Title"));
+    seen_tx.send(()).unwrap();
+    setter.join().unwrap();
+    assert_eq!(seen, ("en".to_owned(), "Title".to_owned()));
+}
+
+#[test]
 fn t_returns_input_unchanged_under_en() {
     set_language("en");
     assert_eq!(t("Hello"), "Hello");

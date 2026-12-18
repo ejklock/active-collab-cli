@@ -58,9 +58,10 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
 
       - name: Tests
-        # --test-threads=1 is mandatory: locale-dependent tests (i18n / setup
-        # messages) share the process-global LANG via a mutex and flake when run
-        # in parallel. This matches the project's authoritative local invocation.
+        # --test-threads=1 stays: run in parallel, the self-update e2e tests can
+        # exec their fresh copy of the binary while another test thread forks,
+        # and fail with "Text file busy". The locale-dependent tests no longer
+        # need it: test builds keep the display language per thread.
         run: cargo test --quiet -- --test-threads=1
 
       - name: Comment policy gate
