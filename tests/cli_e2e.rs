@@ -889,16 +889,27 @@ mod self_update_e2e {
             server: &MockServer,
             args: &[&str],
         ) -> Output {
-            Command::new(program)
+            let mut command = Command::new(program);
+            command
                 .arg("self-update")
                 .args(args)
                 .env("AC_SELF_UPDATE_URL", server.uri())
                 .env("ACTIVE_COLLAB_DB", self.absent_store_dir().join("ac.db"))
                 .env("HOME", self.dir.path())
                 .env("TMPDIR", self.dir.path().join("tmp"))
-                .current_dir(self.dir.path())
-                .output()
-                .unwrap()
+                .current_dir(self.dir.path());
+            // Install::new wrote this copy moments ago. A child that another test
+            // thread forked meanwhile holds the write descriptor until it execs,
+            // and executing the copy fails with "Text file busy" in that window.
+            for _ in 0..200 {
+                match command.output() {
+                    Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy => {
+                        std::thread::sleep(std::time::Duration::from_millis(10));
+                    }
+                    result => return result.unwrap(),
+                }
+            }
+            panic!("{} stayed busy after 200 tries", program.display())
         }
 
         fn listing(&self) -> Vec<String> {

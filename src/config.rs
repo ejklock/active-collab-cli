@@ -8,15 +8,21 @@ pub struct Config {
 }
 
 pub fn load() -> Config {
-    let db_path = resolve_db_path();
+    load_with(std::env::var("ACTIVE_COLLAB_DB").ok())
+}
+
+/// Build the config from an `ACTIVE_COLLAB_DB` value already read from the environment.
+///
+/// * `db_override` - the variable's value; `None` falls back to the home config dir.
+fn load_with(db_override: Option<String>) -> Config {
     Config {
-        db_path,
+        db_path: resolve_db_path(db_override),
         task_cache_ttl_hours: 24,
     }
 }
 
-fn resolve_db_path() -> PathBuf {
-    if let Ok(val) = std::env::var("ACTIVE_COLLAB_DB") {
+fn resolve_db_path(db_override: Option<String>) -> PathBuf {
+    if let Some(val) = db_override {
         return PathBuf::from(val);
     }
     dirs::home_dir()
