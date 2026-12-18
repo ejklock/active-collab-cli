@@ -20,7 +20,6 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0106 — An edit reply that lands after Back never reloads the ac mine screen](0106-an-edit-reply-that-lands-after-back-never-reloads-the-ac-mine-screen.md) - open
 * [0110 — Create a task from the CLI and MCP](0110-create-a-task-from-the-cli-and-mcp.md) - open
 * [0113 — A mistyped subcommand is read as a task reference and never gets a suggestion](0113-a-mistyped-subcommand-is-read-as-a-task-reference-and-never-gets-a-suggestion.md) - open
-* [0124 — Self-update e2e tests fail with Text file busy when run in parallel](0124-self-update-e2e-tests-fail-with-text-file-busy-when-run-in-parallel.md) - open
 
 ## Closed
 
@@ -132,3 +131,4 @@ TUI/UX work (V/R/ARCH slices), tracing to
 * [0121 — The README says get --json bypasses the cache, but it reads the cache](0121-the-readme-says-get-json-bypasses-the-cache-but-it-reads-the-cache.md) - closed
 * [0122 — install.sh exits 1 on an interrupt instead of 128 plus the signal](0122-install-sh-exits-1-on-an-interrupt-instead-of-128-plus-the-signal.md) - closed
 * [0123 — Locale-dependent unit tests race on the global display language](0123-locale-dependent-unit-tests-race-on-the-global-display-language.md) - closed
+* [0124 — Self-update e2e tests fail with Text file busy when run in parallel](0124-self-update-e2e-tests-fail-with-text-file-busy-when-run-in-parallel.md) - closed
