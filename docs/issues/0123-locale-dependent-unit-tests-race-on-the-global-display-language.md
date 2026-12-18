@@ -10,7 +10,7 @@ timestamp: 2026-12-18T00:11:08Z
 
 ## Problem
 
-The display language is one process-global value (`src/i18n.rs`), and unit tests switch it with `set_language`. Four separate test mutexes (`LANG_MUTEX` in `tests/unit/commands.rs` and `tests/unit/tui_render.rs`, `DUE_LANG_MUTEX`, `MINE_HOURS_LANG`, `NOTICE_LANGUAGE`) do not exclude each other, and many tests read the language with no lock at all, so a parallel `cargo test` fails at random: with the old code, 8 of 10 parallel runs of `cargo test --bin ac i18n` failed (for example `t_translates_known_keys_under_pt_br` got `Title` for `Título`). CI was not affected, since it runs `--test-threads=1`; the bare `cargo test` the project guide documents was.
+The display language is one process-global value (`src/i18n.rs`), and unit tests switch it with `set_language`. Five separate test mutexes (`LANG_MUTEX` in `tests/unit/commands.rs` and `tests/unit/tui_render.rs`, `DUE_LANG_MUTEX`, `MINE_HOURS_LANG`, `NOTICE_LANGUAGE`) do not exclude each other, and many tests read the language with no lock at all, so a parallel `cargo test` fails at random: with the old code, 8 of 10 parallel runs of `cargo test --bin ac i18n` failed (for example `t_translates_known_keys_under_pt_br` got `Title` for `Título`). CI was not affected, since it runs `--test-threads=1`; the bare `cargo test` the project guide documents was.
 
 ## Scope
 

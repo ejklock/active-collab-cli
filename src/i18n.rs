@@ -76,7 +76,7 @@ pub fn resolve_language(env_value: Option<&str>, db_value: Option<&str>) -> Stri
     "en".to_owned()
 }
 
-/// Set the process-global display language.
+/// Set the process-global display language (per thread in test builds).
 /// Panics only if the lock is poisoned (unrecoverable).
 pub fn set_language(lang: &str) {
     store_language(lang);
