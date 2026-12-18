@@ -4822,8 +4822,7 @@ struct CoreRun {
     requests: usize,
 }
 
-/// Runs `f` to completion in English: the lock keeps tests that switch language
-/// from interleaving, and the guard lives outside the async body.
+/// Runs `f` to completion in English.
 fn run_in_english<F: std::future::Future<Output = CoreRun>>(f: F) -> CoreRun {
     set_language("en");
     tokio::runtime::Builder::new_current_thread()
